@@ -87,6 +87,8 @@ document.addEventListener('DOMContentLoaded', () => {
             modalImageUrl: "COVER PHOTO", modalTasteNotes: "TASTING NOTES",
             modalOverallRating: "RATING", modalSuccessFail: "RESULT",
             modalSave: "Save Recipe →", modalCancel: "Cancel",
+            resultFail: "✗ FAIL", resultSuccess: "✓ SUCCESS", modalClose: "Close",
+            phBeanName: "e.g. Ethiopia Yirgacheffe", phOrigin: "e.g. Africa", phTasteNotes: "Floral, peach, bright acidity...",
             recipeSavedSuccess: "Recipe logged! Opening logbook...",
             recipeSavedFail: "Failed to save recipe.",
             confirmExitModal: "Discard this recipe?",
@@ -193,6 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
             modalImageUrl: "겉표지 사진", modalTasteNotes: "테이스팅 노트",
             modalOverallRating: "평점", modalSuccessFail: "결과",
             modalSave: "레시피 저장하기 →", modalCancel: "취소",
+            resultFail: "✗ 실패", resultSuccess: "✓ 성공", modalClose: "닫기",
+            phBeanName: "예: 에티오피아 예가체프", phOrigin: "예: 아프리카", phTasteNotes: "꽃향, 복숭아, 밝은 산미...",
             recipeSavedSuccess: "레시피가 기록되었습니다! 로그북으로 이동합니다...",
             recipeSavedFail: "레시피 저장 실패.",
             confirmExitModal: "이 레시피를 버리겠습니까?",
@@ -299,6 +303,8 @@ document.addEventListener('DOMContentLoaded', () => {
             modalImageUrl: "表紙の写真", modalTasteNotes: "テイスティングノート",
             modalOverallRating: "評価", modalSuccessFail: "結果",
             modalSave: "レシピを保存 →", modalCancel: "キャンセル",
+            resultFail: "✗ 失敗", resultSuccess: "✓ 成功", modalClose: "閉じる",
+            phBeanName: "例: エチオピア イルガチェフェ", phOrigin: "例: アフリカ", phTasteNotes: "フローラル、ピーチ、明るい酸味…",
             recipeSavedSuccess: "レシピを記録しました！ログブックを開きます...",
             recipeSavedFail: "レシピの保存に失敗しました。",
             confirmExitModal: "このレシピを破棄しますか？",
@@ -405,6 +411,8 @@ document.addEventListener('DOMContentLoaded', () => {
             modalImageUrl: "封面照片", modalTasteNotes: "風味筆記",
             modalOverallRating: "評分", modalSuccessFail: "結果",
             modalSave: "儲存配方 →", modalCancel: "取消",
+            resultFail: "✗ 失敗", resultSuccess: "✓ 成功", modalClose: "關閉",
+            phBeanName: "例：衣索比亞 耶加雪菲", phOrigin: "例：非洲", phTasteNotes: "花香、水蜜桃、明亮酸質…",
             recipeSavedSuccess: "已記錄配方！正在開啟筆記...",
             recipeSavedFail: "配方儲存失敗。",
             confirmExitModal: "要捨棄這份配方嗎？",
@@ -1688,6 +1696,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (el.btnStatusNew) el.btnStatusNew.textContent = t.statusNew;
         if (el.btnStatusOpen) el.btnStatusOpen.textContent = t.statusOpen;
+        // 저장 창의 나머지 문구도 언어를 따른다 — 예전엔 취소·결과 버튼·예시 문구가
+        // 마크업의 영어로 남아 한국어 화면에 'Cancel'이 섞였다(QA 2026-12-04).
+        if (el.modalCancel) el.modalCancel.textContent = t.modalCancel;
+        if (el.btnFail) el.btnFail.textContent = t.resultFail;
+        if (el.btnSuccess) el.btnSuccess.textContent = t.resultSuccess;
+        if (el.modalClose) el.modalClose.setAttribute('aria-label', t.modalClose);
+        if (el.modalBeanName) el.modalBeanName.placeholder = t.phBeanName;
+        if (el.modalOrigin) el.modalOrigin.placeholder = t.phOrigin;
+        if (el.modalTasteNotes) el.modalTasteNotes.placeholder = t.phTasteNotes;
         if (el.btnImageUpload) el.btnImageUpload.innerText = uploadedImageData ? t.photoSelected : t.selectPhoto;
         if (el.lblLogbook) el.lblLogbook.textContent = t.viewLogbook;
         const modeTxt = (btn) => btn && btn.querySelector('span:last-child');
