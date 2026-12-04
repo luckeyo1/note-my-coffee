@@ -178,7 +178,9 @@ body {
 }
 .env-info { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-soft); flex-shrink: 0; }
 .env-dot { width: 5px; height: 5px; background: var(--success); border-radius: 50%; }
-.env-hint { font-size: 11px; color: var(--gold); font-weight: 500; text-align: right; line-height: 1.3; }
+/* keep-all: 한글 단어 중간('조정하/세요')에서 끊지 않는다. 그래도 넘치면 anywhere가
+   마지막 수단으로 끊고, balance가 두 줄 길이를 고르게 맞춘다(QA 2026-12-04). */
+.env-hint { font-size: 11px; color: var(--gold); font-weight: 500; text-align: right; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; min-width: 0; }
 
 /* ===== MODE RAIL ===== */
 .mode-rail { display: flex; gap: 8px; margin-bottom: 18px; }
@@ -534,8 +536,11 @@ body.timer-open { overflow: hidden; }
 .save-nudge { text-align: center; font-size: 11px; color: var(--ink-ghost); margin-top: 10px; }
 
 /* ===== MODAL ===== */
-.modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
-.modal.active { opacity: 1; pointer-events: auto; }
+/* 닫힌 모달은 visibility:hidden으로 접근성 트리·탭 순서에서도 빠진다. opacity만 0이면
+   화면에선 사라져도 스크린리더와 Tab 키에는 남아 있었다(QA 2026-12-04, 온보딩 건너뛰기 후).
+   닫힐 때는 페이드가 끝난 뒤(0.3s) 숨기고, 열릴 때는 즉시 보이게 한다. */
+.modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+.modal.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.3s ease, visibility 0s; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(251,250,248,0.5); }
 .modal-content { position: relative; background: var(--panel); width: 100%; max-width: 480px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: 28px 24px 40px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); max-height: 92vh; overflow-y: auto; }
 .modal.active .modal-content { transform: translateY(0); }

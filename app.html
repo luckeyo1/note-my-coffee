@@ -404,7 +404,10 @@
                      accept="image/*"는 삼성 선택창에서 '갤러리'를 빼버리는 알려진 동작이
                      있어 일부러 걸지 않는다. 이미지가 아닌 파일은 main.js의 change
                      핸들러에서 거른다. -->
-                <input type="file" id="modal-image-file" class="visually-hidden-file">
+                <!-- 실제 컨트롤은 아래 라벨(role=button) 하나다. 숨긴 input까지 탭 순서·접근성
+                     트리에 남으면 같은 이름의 '사진 선택하기'가 두 개로 읽힌다(QA 2026-12-04).
+                     라벨 탭은 네이티브로, 키보드는 main.js가 .click()으로 연다. -->
+                <input type="file" id="modal-image-file" class="visually-hidden-file" tabindex="-1" aria-hidden="true">
                 <!-- 버튼 대신 <label for>를 쓴다 — 탭하면 JS .click() 없이 네이티브로
                      사진 선택창이 열려, 안드로이드에서 갤러리가 안 뜨던 문제를 없앤다. -->
                 <label for="modal-image-file" class="result-btn photo-upload-label" id="btn-image-upload" tabindex="0" role="button" style="flex:1;">📷 Choose Photo</label>

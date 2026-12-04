@@ -72,6 +72,31 @@
   function removeInstallPill() {
     if (installPill && installPill.parentNode) installPill.parentNode.removeChild(installPill);
     installPill = null;
+    window.removeEventListener('resize', schedulePillPosition);
+    window.removeEventListener('scroll', schedulePillPosition);
+    document.removeEventListener('transitionend', schedulePillPosition);
+  }
+
+  // 화면 아래에 고정된 바(앱 하단 탭바, 랜딩의 모바일 고정 CTA) 위로 띄운다.
+  // 예전엔 bottom:18px 고정이라 탭바의 '둘러보기'·'기록'을 가려, 닫기 전까지
+  // 탭을 누를 수 없었다(QA 2026-12-04). 고정 CTA는 스크롤에 따라 들어오고 나가므로
+  // 스크롤·리사이즈·트랜지션이 끝날 때마다 다시 잰다.
+  var BOTTOM_BARS = '.tab-bar, .sticky-cta';
+  var pillFrame = 0;
+  function positionInstallPill() {
+    pillFrame = 0;
+    if (!installPill) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var covered = 0;
+    var bars = document.querySelectorAll(BOTTOM_BARS);
+    for (var i = 0; i < bars.length; i++) {
+      var r = bars[i].getBoundingClientRect();
+      if (r.height > 0 && r.top < vh && r.bottom > 0) covered = Math.max(covered, vh - r.top);
+    }
+    installPill.style.bottom = Math.round(covered + (covered ? 12 : 18)) + 'px';
+  }
+  function schedulePillPosition() {
+    if (!pillFrame) pillFrame = window.requestAnimationFrame(positionInstallPill);
   }
 
   function showInstallPill() {
@@ -81,7 +106,9 @@
     installPill = document.createElement('div');
     installPill.id = 'pwa-install-pill';
     installPill.style.cssText =
-      'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9000;' +
+      // z-index 950: 탭바(90)·고정 CTA(190) 위, 모달·설정 시트(1000) 아래 — 열린 창의 버튼을 가리지 않는다.
+      'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:950;' +
+      'transition:bottom 0.25s ease;max-width:calc(100vw - 24px);' +
       'display:flex;align-items:center;gap:4px;padding:6px 6px 6px 16px;' +
       'background:#1C1410;color:#F0E5D5;border:1px solid rgba(200,169,110,0.35);' +
       'border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,0.35);' +
@@ -115,6 +142,10 @@
     installPill.appendChild(installBtn);
     installPill.appendChild(dismissBtn);
     document.body.appendChild(installPill);
+    positionInstallPill();
+    window.addEventListener('resize', schedulePillPosition);
+    window.addEventListener('scroll', schedulePillPosition, { passive: true });
+    document.addEventListener('transitionend', schedulePillPosition);
   }
 
   window.addEventListener('beforeinstallprompt', function (event) {
