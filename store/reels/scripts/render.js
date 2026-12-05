@@ -1,6 +1,6 @@
 // Render store/reels/reel.html frame by frame into an MP4 (1080x1920, 30fps, H.264).
 // The page exposes window.REEL = { duration, fps, ready: Promise, seek(t) }.
-// Usage: node store/reels/scripts/render.js [out.mp4] [--from=sec] [--to=sec] [--still=sec,sec,...]
+// Usage: node store/reels/scripts/render.js [out.mp4] [--page=reel.html] [--from=sec] [--to=sec] [--still=sec,sec,...]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -20,7 +20,7 @@ fs.mkdirSync(path.dirname(out), { recursive: true });
   const page = await ctx.newPage();
   page.on('pageerror', e => console.error('pageerror:', e.message));
   page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
-  await page.goto(ORIGIN + '/store/reels/reel.html?render=1', { waitUntil: 'load' });
+  await page.goto(ORIGIN + '/store/reels/' + (opt('page') || 'reel.html') + '?render=1', { waitUntil: 'load' });
   await page.evaluate(() => window.REEL.ready);
   const { duration, fps } = await page.evaluate(() => ({ duration: window.REEL.duration, fps: window.REEL.fps }));
 

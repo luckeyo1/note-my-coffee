@@ -1,6 +1,8 @@
-# Raw 3x captures (12 MB) — regenerate with scripts/capture-app.js
+# Raw 3x captures — regenerate with scripts/capture-app.js / capture-barista.js
 assets/shots/
+assets/shots-barista/
 # Rendered videos — regenerate with scripts/render.js (final cut is committed explicitly)
 out/*
 !out/.keep
 !out/note-my-coffee-reel.mp4
+!out/note-my-coffee-reel-barista.mp4
