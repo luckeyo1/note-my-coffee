@@ -19,7 +19,7 @@
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
 | `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4` | **완성본**(1편 19.8초 / 2편 22.5초, Pixabay 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
-| `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 검수 |
+| `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
 | `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨) |
 
 ## 다시 만들기 (리포지토리 루트에서)

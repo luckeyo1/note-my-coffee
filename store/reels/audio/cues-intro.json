@@ -3,7 +3,7 @@
   "out": "out/note-my-coffee-reel.mp4",
   "duration": 19.8,
   "master": { "lufs": -14, "tp": -1.5 },
-  "bgm": { "src": "bgm-intro", "from": 19.70, "level": -20, "fadeIn": 0.15, "fadeOut": 1.7, "duck": 2, "duckThreshold": -34,
+  "bgm": { "src": "bgm-intro", "from": 19.70, "level": -20, "fadeIn": 0.06, "fadeOut": 1.7, "duck": 2, "duckThreshold": -34,
            "note": "105 BPM. 곡 36.60초(4마디 프레이즈 시작)가 로고 16.9초에 오도록" },
   "cues": [
     { "src": "espresso", "at": 0.0,   "from": 9.0,  "dur": 1.5,  "level": -23, "fadeOut": 0.4,                  "note": "추출 사진" },
