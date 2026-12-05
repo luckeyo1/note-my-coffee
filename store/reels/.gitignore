@@ -1,0 +1,5 @@
+# Raw 3x captures (12 MB) — regenerate with scripts/capture-app.js
+assets/shots/
+# Rendered videos — regenerate with scripts/render.js (final cut is committed explicitly)
+out/*
+!out/.keep
