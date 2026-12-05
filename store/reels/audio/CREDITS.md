@@ -1,0 +1,26 @@
+# 음원 출처 (Pixabay)
+
+두 릴스의 배경음과 효과음은 모두 Pixabay에서 받습니다. [Pixabay 콘텐츠 라이선스](https://pixabay.com/service/license-summary/)에 따라
+영상 안에서는 출처 표기 없이 상업적으로 쓸 수 있습니다. 다만 원본 파일을 그대로 재배포하는 것은 금지되어 있어서, 이 리포지토리(공개)에는
+파일을 올리지 않습니다. 받은 파일은 아래 이름으로 `store/reels/assets/audio/`에 두면(.gitignore) `scripts/mix-audio.py`가 찾습니다.
+
+| 파일 이름 | 쓰는 곳 | Pixabay 페이지 |
+|---|---|---|
+| `bgm-barista.mp3` | 2편 배경음 | "Coffee Lofi - Chill Lofi Ambient" — Lofi_Music_Library · https://pixabay.com/music/lofi-coffee-lofi-chill-lofi-ambient-458901/ |
+| `bgm-intro.mp3` | 1편 배경음 | "Inspired Acoustic Morning" — BFCMUSIC · https://pixabay.com/music/acoustic-group-inspired-acoustic-morning-252333/ |
+| `espresso.mp3` | 두 편: 타이머가 도는 동안 추출음 | "Coffee Espresso Machine Wave 44100hz" — freesound_community · https://pixabay.com/sound-effects/household-coffee-espresso-machine-wave-44100hz-32002/ |
+| `grinder.mp3` | 2편: "분쇄도만 곱게" | "Coffee Grinder 3" — floraphonic · https://pixabay.com/sound-effects/film-special-effects-coffee-grinder-3-183928/ |
+| `whoosh.mp3` | 화면 전환 | "Wind Swoosh Short" — freesoundeffects · https://pixabay.com/sound-effects/film-special-effects-wind-swoosh-short-289744/ |
+| `click.mp3` | 타이머 정지 · 검색창 | "UI click" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-ui-click-43196/ |
+| `pop.mp3` | 성공 · 저장 버튼 · 다시 추출 | "UI Pop sound" — 47313572 · https://pixabay.com/sound-effects/film-special-effects-ui-pop-sound-316482/ |
+| `bell.mp3` | 엔드카드 로고 | "Clear Bell Notification Sound" — KoiRoylers · https://pixabay.com/sound-effects/film-special-effects-clear-bell-notification-sound-351709/ |
+
+Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
+표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다
+(대안: "Bossa Nova Morning Café" — sleepvolume · https://pixabay.com/music/bossa-nova-bossa-nova-morning-caf%C3%A9-233025/).
+
+선정 과정: 후보는 웹 검색으로 찾았고(Pixabay 페이지는 자동 접속을 막아 직접 열 수 없음), Codex가 기획안을 검수했습니다
+([`REVIEW-codex-audio-plan.md`](./REVIEW-codex-audio-plan.md)). 반영한 것: 효과음을 1편 8개 · 2편 10개로 줄임, `✗ 실패`에는 소리 없음
+(맛 판단은 바리스타의 몫), `✓ 성공`은 작은 팝, 두 로고에 같은 벨, 덕킹은 최대 2dB, 로고가 또렷해지는 1편 16.9초 · 2편 18.95초에 벨.
+반영하지 않은 것: 2편 사진 장면의 그라인더를 추출음으로 모두 바꾸자는 안. 분쇄도 조정은 화면에 나오지 않는 바리스타의 행동이라
+소리로만 전할 수 있으므로, 자막이 뜰 때 0.85초만 그라인더를 울리고 사진(유리잔에 떨어지는 샷)에는 추출음을 이어 붙였습니다.
