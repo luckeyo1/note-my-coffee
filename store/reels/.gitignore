@@ -1,6 +1,8 @@
 # Raw 3x captures — regenerate with scripts/capture-app.js / capture-barista.js
 assets/shots/
 assets/shots-barista/
+# Pixabay audio downloads — usable inside the finished videos, but the license forbids redistributing the files (see audio/CREDITS.md)
+assets/audio/
 # Rendered videos — regenerate with scripts/render.js (final cut is committed explicitly)
 out/*
 !out/.keep

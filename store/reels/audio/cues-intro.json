@@ -1,0 +1,28 @@
+{
+  "video": "out/note-my-coffee-reel.mp4",
+  "out": "out/note-my-coffee-reel.mp4",
+  "duration": 19.8,
+  "master": { "lufs": -14, "tp": -1.5 },
+  "bgm": { "src": "bgm-intro", "from": 0, "gain": -3, "fadeIn": 0.15, "fadeOut": 1.7, "duck": 4, "duckThreshold": -34 },
+  "cues": [
+    { "src": "espresso", "at": 0.0,   "from": 6.0, "dur": 1.5, "gain": -20, "fadeOut": 0.4,  "note": "추출 사진" },
+    { "src": "whoosh",   "at": 1.75,  "align": "peak", "gain": -17,                        "note": "폰 올라옴" },
+    { "src": "click",    "at": 2.35,  "trim": true, "gain": -20,                          "note": "도징 강조" },
+    { "src": "click",    "at": 3.0,   "trim": true, "gain": -20,                          "note": "물 온도 강조" },
+    { "src": "whoosh",   "at": 4.02,  "align": "peak", "gain": -22, "lowpass": 6000,       "note": "타이머 시트" },
+    { "src": "espresso", "at": 4.35,  "from": 6.0, "dur": 1.5, "gain": -15, "fadeIn": 0.1, "fadeOut": 0.15, "note": "타이머 0→34초" },
+    { "src": "click",    "at": 5.75,  "trim": true, "gain": -12,                          "note": "타이머 정지 34.0" },
+    { "src": "pop",      "at": 6.5,   "trim": true, "gain": -18,                          "note": "이 한 잔 기록하기" },
+    { "src": "whoosh",   "at": 7.22,  "align": "peak", "gain": -22, "lowpass": 6000,       "note": "저장 창" },
+    { "src": "pop",      "at": 8.65,  "trim": true, "gain": -17,                          "note": "저장 버튼" },
+    { "src": "whoosh",   "at": 9.57,  "align": "peak", "gain": -19,                        "note": "로그북" },
+    { "src": "click",    "at": 10.55, "trim": true, "gain": -18,                          "note": "검색 결과" },
+    { "src": "whoosh",   "at": 12.45, "align": "peak", "gain": -16,                        "note": "공유 카드로 변함" },
+    { "src": "chime",    "at": 12.9,  "trim": true, "gain": -17,                          "note": "공유 카드 완성" },
+    { "src": "whoosh",   "at": 14.42, "align": "peak", "gain": -21,                        "note": "둘러보기" },
+    { "src": "whoosh",   "at": 15.47, "align": "peak", "gain": -22,                        "note": "공개 레시피" },
+    { "src": "pop",      "at": 15.8,  "trim": true, "gain": -17,                          "note": "가져오기 버튼" },
+    { "src": "whoosh",   "at": 16.72, "align": "peak", "gain": -18,                        "note": "폰 퇴장" },
+    { "src": "chime",    "at": 16.8,  "trim": true, "gain": -11,                          "note": "엔드카드 로고" }
+  ]
+}
