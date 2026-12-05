@@ -8,3 +8,5 @@ out/*
 !out/.keep
 !out/note-my-coffee-reel.mp4
 !out/note-my-coffee-reel-barista.mp4
+# Python bytecode (scripts/mix-audio.py is imported for checks)
+__pycache__/
