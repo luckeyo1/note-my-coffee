@@ -18,10 +18,13 @@ Cue sheet:
              "duck": 4, "duckThreshold": -34 },
     "cues": [ { "src": "whoosh", "at": 4.75, "gain": -16, "align": "peak", "note": "phone away" }, ... ] }
 
-Cue fields: src, at (s in the reel), from (s in the file), dur (s of the file to use), gain (dB),
-fadeIn / fadeOut (s), align ("start" | "peak": the loudest 20 ms lands on `at`), trim (skip the
-file's leading silence so the sound starts on the frame), rate (playback speed, also shifts pitch),
-lowpass / highpass (Hz), note (ignored; what the sound is for).
+Cue fields: src, at (s in the reel), from (s in the file), dur (s of the file to use),
+level (dBFS: the clip's loudest 100 ms is set to this, so files recorded at very different volumes
+mix by the numbers in the sheet), gain (extra dB on top), fadeIn / fadeOut (s),
+align ("start" | "peak": the loudest 20 ms lands on `at`), trim (skip the file's leading silence so
+the sound starts on the frame; true = 30 dB below the clip's peak, or a number of dB),
+rate (playback speed, also shifts pitch), lowpass / highpass (Hz), note (ignored; what it is for).
+For "bgm", level sets the median loudness (400 ms windows) of the part that is used.
 """
 import json
 import subprocess
@@ -72,6 +75,21 @@ def rms_db(x, win):
     return 20 * np.log10(r)
 
 
+def window_rms_db(x, win):
+    """RMS in dBFS of every `win`-sample sliding window (mono sum), via a running sum of squares."""
+    m = x.mean(axis=1).astype(np.float64) ** 2
+    if len(m) <= win:
+        return np.array([10 * np.log10(m.mean() + 1e-12)])
+    c = np.concatenate([[0.0], np.cumsum(m)])
+    return 10 * np.log10((c[win:] - c[:-win]) / win + 1e-12)
+
+
+def to_level(x, target, how="max"):
+    """Scale so the loudest 100 ms window (how="max") or the median 400 ms window (how="median") is `target` dBFS."""
+    cur = window_rms_db(x, SR // 10).max() if how == "max" else np.median(window_rms_db(x, SR * 2 // 5)[:: SR // 20])
+    return x * np.float32(10 ** ((target - cur) / 20))
+
+
 def fades(x, fin, fout):
     n = len(x)
     if fin > 0:
@@ -95,8 +113,10 @@ def render_cue(c, src_dir, total):
                   c.get("lowpass"), c.get("highpass"))
     if c.get("trim"):
         db = rms_db(clip, 240)  # 5 ms
-        on = np.argmax(db > db.max() - 30)
+        on = np.argmax(db > db.max() - (30 if c["trim"] is True else c["trim"]))
         clip = clip[on * 240 :]
+    if "level" in c:
+        clip = to_level(clip, c["level"])
     at = c["at"]
     if c.get("align") == "peak":
         db = rms_db(clip, 960)  # 20 ms
@@ -134,6 +154,8 @@ def mix(sheet, src_dir):
     if b:
         dur = sheet["duration"] - b.get("at", 0.0)
         clip = decode(find_src(b["src"], src_dir), b.get("from", 0.0), dur)
+        if "level" in b:
+            clip = to_level(clip, b["level"], "median")
         clip = fades(clip * np.float32(10 ** (b.get("gain", 0) / 20)), b.get("fadeIn", 0.0), b.get("fadeOut", 0.0))
         place(music, clip, b.get("at", 0.0))
         if b.get("duck"):
@@ -149,16 +171,16 @@ def write_wav(path, x):
 
 
 def loudnorm(wav_in, wav_out, lufs, tp):
-    """Two-pass EBU R128 normalisation (linear when possible)."""
-    flt = f"loudnorm=I={lufs}:TP={tp}:LRA=11"
-    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav_in), "-af", flt + ":print_format=json", "-f", "null", "-"],
-                       capture_output=True, text=True, check=True)
-    m = json.loads(p.stderr[p.stderr.rindex("{") :])
-    flt2 = (f"{flt}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
-            f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav_in), "-af", flt2, "-ar", str(SR), "-c:a", "pcm_f32le",
-                    str(wav_out)], check=True)
-    return m
+    """Gain to `lufs` integrated, then a 4x-oversampled limiter so the true peak (after AAC) stays under `tp`.
+    The limiter takes a little loudness off, so the gain is corrected once and the chain run again."""
+    ceiling = 10 ** ((tp - 1.0) / 20)  # 1 dB of room for the AAC encoder's overshoot
+    gain = lufs - measure(wav_in)["I"]
+    for _ in range(2):
+        flt = (f"volume={gain:.2f}dB,aresample={SR * 4},alimiter=limit={ceiling:.4f}:attack=1:release=60:level=false,"
+               f"aresample={SR}")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav_in), "-af", flt, "-c:a", "pcm_f32le", str(wav_out)],
+                       check=True)
+        gain += lufs - measure(wav_out)["I"]
 
 
 def measure(path):

@@ -18,7 +18,9 @@
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
-| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4` | **완성본**(1편 19.8초 / 2편 22.5초, 무음). 다른 렌더는 커밋하지 않음 |
+| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4` | **완성본**(1편 19.8초 / 2편 22.5초, Pixabay 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
+| `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 검수 |
+| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨) |
 
 ## 다시 만들기 (리포지토리 루트에서)
 
@@ -33,10 +35,17 @@ node store/reels/scripts/render.js out.mp4 --still=4.6,9.6   # 특정 시점 정
 node store/reels/scripts/capture-barista.js                          # → assets/shots-barista
 python3 store/reels/scripts/prep-screens.py shots-barista reel-barista
 node store/reels/scripts/render.js store/reels/out/note-my-coffee-reel-barista.mp4 --page=reel-barista.html
+
+# 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
+python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
+python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
+python3 store/reels/scripts/mix-audio.py audio/cues-barista.json
 ```
 
 Playwright(Chromium)와 ffmpeg가 필요합니다. 로컬 서버 없이 Playwright가 파일을 직접 서빙하고(`scripts/lib-serve.js`),
 Firebase SDK는 막아 둔 채 게스트 모드로 캡처합니다. 날씨는 서울 22.4°C · 습도 48%로 고정합니다.
 상단의 "오늘 N개의 레시피" 배지는 실제 집계를 가져올 수 없어 캡처에서 숨깁니다.
 
-출력: H.264 High, yuv420p, 30fps, 무음 AAC 트랙. 음악은 업로드할 때 인스타그램에서 고릅니다.
+출력: H.264 High, yuv420p, 30fps. `render.js`는 무음 AAC 트랙을 넣고, `mix-audio.py`가 큐 시트대로 배경음과 효과음을 얹어
+−14 LUFS · 트루피크 −1.5 dBTP 이하의 AAC(48kHz, 192k)로 바꿉니다. 배경음은 엔드카드 로고가 곡의 프레이즈 시작에 오도록
+구간을 골랐습니다. 인스타그램에 올릴 때 음악을 따로 더하지 마세요(원본 오디오가 곧 배경음).
