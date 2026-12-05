@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Note My Coffee — 릴스 (1080×1920)</title>
+<!-- 장면 순서와 문구는 STORYBOARD.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js가 프레임 단위로 캡처). -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=block" rel="stylesheet">
 <style>
   :root {
-    --cream: #FCFAF6; --cream-dark: #F4F0E8; --ink: #241C15; --ink-soft: #3B3128; --ink-muted: #5A4F44;
-    --ink-ghost: #7A6E60; --clay: #B4532A; --clay-deep: #9E421D; --ok: #2E7D4F;
+    --cream: #FCFAF6; --cream-dark: #F4F0E8; --ink: #241C15; --ink-muted: #5A4F44; --ink-ghost: #7A6E60;
+    --clay: #B4532A; --clay-on-dark: #D8794E;
     --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
     --mono: 'IBM Plex Mono', ui-monospace, monospace;
   }
@@ -30,39 +31,31 @@
   .cap .ln > span { display: inline-block; }
   .cap h2 { font-size: 86px; line-height: 1.16; font-weight: 760; letter-spacing: -0.035em; }
   .cap h2 em { font-style: normal; color: var(--clay); }
-  .cap p { margin-top: 26px; font-size: 34px; font-weight: 520; color: var(--ink-muted); letter-spacing: -0.01em; }
+  .cap p { margin-top: 24px; font-size: 34px; font-weight: 520; color: var(--ink-muted); letter-spacing: -0.01em; }
   .cap p .ln { padding: 0; }
 
-  /* scene 1 */
-  #hook-photo { left: 0; top: 700px; width: 1080px; height: 670px; overflow: hidden; }
-  #hook-photo img { width: 100%; height: 100%; object-fit: cover; transform-origin: 62% 60%; }
-  #hook-photo::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 120px rgba(20, 14, 10, .35); }
-  #hook-meta { left: 0; right: 0; top: 1405px; text-align: center; font-family: var(--mono); font-size: 30px; color: var(--ink-ghost); letter-spacing: .02em; }
-
-  /* scene 2 */
-  #grid { left: 100px; top: 640px; width: 880px; height: 640px; }
-  .cell { position: absolute; width: 440px; height: 320px; padding: 34px 26px 0 26px; border-top: 2px solid rgba(36, 28, 21, .14); }
-  .cell .lab { font-size: 30px; font-weight: 560; color: var(--ink-muted); display: flex; gap: 14px; align-items: baseline; }
-  .cell .lab b { font-family: var(--mono); font-weight: 500; font-size: 24px; color: var(--clay); }
-  .cell .val { margin-top: 18px; font-family: var(--mono); font-weight: 500; font-size: 128px; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
-  .cell .val small { font-size: 42px; color: var(--ink-ghost); margin-left: 10px; letter-spacing: 0; font-weight: 400; }
-  .cell .bar { margin-top: 28px; height: 8px; background: var(--cream-dark); width: 360px; }
-  .cell .bar i { display: block; height: 100%; background: var(--ink); width: 0; }
-  .cell.t .bar i { background: var(--clay); }
-  #grid-sub { left: 0; right: 0; top: 1335px; text-align: center; font-size: 40px; font-weight: 640; letter-spacing: -0.02em; }
-  #grid-sub span { font-family: var(--mono); font-weight: 500; color: var(--clay); }
+  /* 1. hook */
+  #hook-photo { left: 0; top: 650px; width: 1080px; height: 670px; overflow: hidden; }
+  #hook-photo img { width: 100%; height: 100%; object-fit: cover; transform-origin: 40% 55%; }
+  #hook-photo::after { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20, 14, 10, 0) 45%, rgba(20, 14, 10, .55) 100%); }
+  #readout { left: 72px; top: 1072px; color: var(--cream); z-index: 2; padding: 22px 34px 26px; border-radius: 26px;
+    background: rgba(28, 20, 14, .74); backdrop-filter: blur(10px); box-shadow: 0 16px 34px rgba(20, 14, 10, .25); }
+  #readout .lab { font-size: 28px; font-weight: 600; letter-spacing: .02em; color: var(--clay-on-dark); }
+  #readout .num { font-family: var(--mono); font-weight: 500; font-size: 116px; line-height: 1; letter-spacing: -0.03em; margin-top: 6px; }
+  #readout .num small { font-family: var(--sans); font-size: 44px; font-weight: 600; margin-left: 10px; letter-spacing: 0; }
 
   /* phone */
-  #phone { left: 240px; top: 600px; width: 600px; height: 1270px; border-radius: 72px; padding: 12px;
+  #phone { left: 240px; top: 600px; width: 600px; height: 1270px; border-radius: 72px; padding: 12px; transform-origin: 50% 0;
     background: linear-gradient(145deg, #3a2f26 0%, #1d1611 45%, #2b221b 100%);
     box-shadow: 0 50px 90px rgba(36, 28, 21, .28), 0 12px 24px rgba(36, 28, 21, .18), inset 0 0 0 2px rgba(255, 255, 255, .06); }
   #phone::before { content: ''; position: absolute; right: -5px; top: 300px; width: 5px; height: 120px; border-radius: 0 4px 4px 0; background: #2b221b; }
   #screen { position: relative; width: 576px; height: 1246px; border-radius: 60px; overflow: hidden; background: var(--cream); }
   #screen .layer { position: absolute; left: 0; top: 54px; width: 576px; height: 1192px; overflow: hidden; background: var(--cream); }
-  #screen .layer img.scroll { position: absolute; left: 0; top: 0; width: 576px; }
-  #screen .tab { position: absolute; left: 0; bottom: 0; width: 576px; }
-  #island { position: absolute; left: 50%; top: 12px; width: 140px; height: 38px; margin-left: -70px; border-radius: 19px; background: #120d0a; z-index: 5; }
-  #status { position: absolute; left: 0; top: 0; width: 576px; height: 54px; background: var(--cream); z-index: 4;
+  #screen .layer > img { position: absolute; left: 0; top: 0; width: 576px; }
+  #screen .layer > img.tab { top: auto; bottom: 0; }
+  #island { position: absolute; left: 50%; top: 12px; width: 140px; height: 38px; margin-left: -70px; border-radius: 19px; background: #120d0a; z-index: 9; }
+  #status { position: absolute; left: 0; top: 0; width: 576px; height: 54px; background: var(--cream); z-index: 8;
     display: flex; align-items: center; justify-content: space-between; padding: 6px 44px 0 52px;
     font: 600 21px/1 var(--sans); color: var(--ink); letter-spacing: -0.01em; }
   #status .icons { display: flex; gap: 8px; align-items: center; }
@@ -71,28 +64,32 @@
   #status .batt i { display: block; height: 100%; width: 78%; background: var(--ink); border-radius: 2px; }
   #status .sig { display: flex; gap: 2px; align-items: flex-end; height: 16px; }
   #status .sig i { width: 4px; background: var(--ink); border-radius: 1px; }
-  #l-timer img { width: 576px; position: absolute; left: 0; top: 0; }
-  #l-timer { box-shadow: 0 -20px 40px rgba(0, 0, 0, .12); }
+  .sheet { box-shadow: 0 -18px 40px rgba(36, 28, 21, .14); }
+  /* two real viewport shots (scroll 0 and scroll D) stacked inside a clip read as one continuous scroll */
+  .clip { position: absolute; left: 0; width: 576px; overflow: hidden; }
+  .clip > img { position: absolute; left: 0; width: 576px; }
+  .ring { position: absolute; z-index: 7; border: 5px solid var(--clay); border-radius: 16px; pointer-events: none;
+    box-shadow: 0 0 0 8px rgba(180, 83, 42, .16); }
+  #dim { position: absolute; inset: 0; background: var(--cream); z-index: 6; opacity: 0; }
+  #photo-hide { position: absolute; background: var(--cream); opacity: 0; }
 
-  /* scene 6 */
-  #cards { left: 0; top: 0; width: 1080px; height: 1920px; }
-  .card { position: absolute; left: 290px; top: 735px; width: 500px; height: 625px; border-radius: 26px; overflow: hidden;
-    box-shadow: 0 40px 70px rgba(36, 28, 21, .30), 0 8px 18px rgba(36, 28, 21, .16); }
-  .card img { width: 100%; height: 100%; display: block; }
+  /* 6. share card */
+  #card { left: 0; top: 0; width: 600px; height: 750px; transform-origin: 0 0; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 46px 80px rgba(36, 28, 21, .32), 0 10px 22px rgba(36, 28, 21, .18); }
+  #card img { width: 100%; height: 100%; display: block; }
 
-  /* scene 7 */
-  #end-logo { left: 440px; top: 500px; width: 200px; height: 200px; filter: drop-shadow(0 18px 30px rgba(158, 66, 29, .28)); }
-  #end-name { left: 0; right: 0; top: 760px; text-align: center; font-size: 74px; font-weight: 740; letter-spacing: -0.03em; }
-  #end-slogan { left: 0; right: 0; top: 880px; text-align: center; font-size: 60px; line-height: 1.22; font-weight: 700; letter-spacing: -0.03em; }
+  /* 8. end card */
+  #end-logo { left: 450px; top: 470px; width: 180px; height: 180px; filter: drop-shadow(0 18px 30px rgba(158, 66, 29, .28)); }
+  #end-name { left: 0; right: 0; top: 700px; text-align: center; font-size: 70px; font-weight: 740; letter-spacing: -0.03em; }
+  #end-slogan { left: 0; right: 0; top: 820px; text-align: center; font-size: 62px; line-height: 1.22; font-weight: 720; letter-spacing: -0.03em; }
   #end-slogan em { font-style: normal; color: var(--clay); }
   #end-slogan .ln { display: block; overflow: hidden; }
   #end-slogan .ln > span { display: inline-block; }
-  #end-cta { left: 50%; top: 1108px; transform: translateX(-50%); white-space: nowrap; background: var(--clay); color: var(--cream);
-    font-size: 42px; font-weight: 680; letter-spacing: -0.01em; padding: 30px 64px; border-radius: 999px; box-shadow: 0 18px 36px rgba(158, 66, 29, .30); }
-  #end-small { left: 0; right: 0; top: 1270px; text-align: center; font-size: 32px; font-weight: 520; color: var(--ink-muted); }
-  #end-url { left: 0; right: 0; top: 1330px; text-align: center; font-family: var(--mono); font-size: 34px; font-weight: 500; color: var(--ink); letter-spacing: .01em; }
+  #end-cta { left: 50%; top: 1060px; white-space: nowrap; background: var(--clay); color: var(--cream);
+    font-size: 44px; font-weight: 700; letter-spacing: -0.01em; padding: 32px 70px; border-radius: 999px; box-shadow: 0 18px 36px rgba(158, 66, 29, .30); }
+  #end-small { left: 0; right: 0; top: 1232px; text-align: center; font-size: 32px; font-weight: 560; color: var(--ink-muted); }
+  #end-url { left: 0; right: 0; top: 1296px; text-align: center; font-family: var(--mono); font-size: 34px; font-weight: 500; color: var(--ink); letter-spacing: .01em; }
 
-  /* preview chrome (not rendered) */
   #hud { position: fixed; left: 8px; bottom: 8px; color: #ccc; font: 12px/1.4 var(--mono); }
   body.render #hud { display: none; }
 </style>
@@ -101,72 +98,53 @@
 <div id="stage">
 
   <!-- 1. hook -->
-  <div id="hook-photo" class="abs will"><img src="assets/photos/rawhq-4.jpg" alt=""></div>
-  <div id="hook-meta" class="abs will">어제 오전 8:12 · 완벽했던 한 잔</div>
-  <div class="cap" id="c1">
-    <h2><span class="ln"><span>어제 그 한 잔,</span></span><span class="ln"><span><em>오늘은</em> 왜 다를까?</span></span></h2>
-  </div>
+  <div id="hook-photo" class="abs will"><img src="assets/photos/rawhq-3.jpg" alt=""></div>
+  <div id="readout" class="abs will"><div class="lab">추출 시간</div><div class="num"><span id="dash">--.-</span><small>초</small></div></div>
+  <div class="cap" id="c1"><h2><span class="ln"><span>어제 그 한 잔,</span></span><span class="ln"><span><em>몇 초</em>였지?</span></span></h2></div>
 
-  <!-- 2. four numbers -->
-  <div class="cap" id="c2">
-    <h2><span class="ln"><span>기억 말고, <em>기록.</em></span></span></h2>
-  </div>
-  <div id="grid" class="abs">
-    <div class="cell" style="left:0;top:0"><div class="lab"><b>01</b>도징</div><div class="val"><span data-to="18.0" data-dp="1">0.0</span><small>g</small></div><div class="bar"><i data-w="0.34"></i></div></div>
-    <div class="cell t" style="left:440px;top:0"><div class="lab"><b>02</b>물 온도</div><div class="val"><span data-to="92" data-dp="0">0</span><small>℃</small></div><div class="bar"><i data-w="0.6"></i></div></div>
-    <div class="cell" style="left:0;top:320px"><div class="lab"><b>03</b>추출 시간</div><div class="val"><span data-to="28.5" data-dp="1">0.0</span><small>s</small></div><div class="bar"><i data-w="0.47"></i></div></div>
-    <div class="cell" style="left:440px;top:320px"><div class="lab"><b>04</b>추출량</div><div class="val"><span data-to="36.0" data-dp="1">0.0</span><small>g</small></div><div class="bar"><i data-w="0.52"></i></div></div>
-  </div>
-  <div id="grid-sub" class="abs will">숫자 네 개, <span>30</span>초.</div>
-
-  <!-- 3–5. phone -->
+  <!-- 2–7. phone -->
   <div id="phone" class="abs will">
     <div id="screen">
       <div id="island"></div>
       <div id="status"><span>8:12</span><span class="icons"><span class="sig"><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:16px"></i></span><span class="batt"><i></i></span></span></div>
-      <div class="layer" id="l-rec"><img class="scroll" id="rec-img" src="assets/reel/rec-full.webp" alt=""><img class="tab" src="assets/reel/tabbar.webp" alt=""></div>
-      <div class="layer will" id="l-timer"><img id="timer-img" src="assets/reel/timer-ready.webp" alt=""></div>
-      <div class="layer will" id="l-log"><img class="scroll" id="log-img" src="assets/reel/logbook-full.webp" alt=""><img class="tab" src="assets/reel/tabbar-logbook.webp" alt=""></div>
+      <div class="layer" id="l-rec"><img id="rec-img" src="assets/reel/rec-top.webp" alt=""></div>
+      <div class="layer sheet will" id="l-timer"><img id="timer-img" src="assets/reel/timer-ready.webp" alt=""></div>
+      <div class="layer sheet will" id="l-save"><img src="assets/reel/save-top.webp" alt=""><div class="clip" id="save-clip"><img id="save-a" src="assets/reel/save-top.webp" alt=""><div class="clip" id="save-bw"><img id="save-b" src="assets/reel/save-bottom.webp" alt=""></div></div></div>
+      <div class="layer will" id="l-log"><img src="assets/reel/logbook-top.webp" alt=""><div class="layer" id="log-search" style="top:0"><img src="assets/reel/logbook-search.webp" alt=""><div class="clip" id="log-clip"><img id="log-a" src="assets/reel/logbook-search.webp" alt=""><div class="clip" id="log-bw"><img id="log-b" src="assets/reel/logbook-search-scrolled.webp" alt=""></div></div><div id="photo-hide"></div></div></div>
+      <div class="layer will" id="l-disc"><img src="assets/reel/discover-top.webp" alt=""></div>
+      <div class="layer will" id="l-post"><img src="assets/reel/post-import.webp" alt=""></div>
+      <div class="ring" id="ring"></div>
+      <div id="dim"></div>
     </div>
   </div>
-  <div class="cap" id="c3">
-    <h2><span class="ln"><span>숫자 네 개로,</span></span><span class="ln"><span><em>30초 기록.</em></span></span></h2>
-    <p><span class="ln"><span>SCA 기준 실시간 피드백</span></span></p>
-  </div>
-  <div class="cap" id="c4">
-    <h2><span class="ln"><span>추출과 동시에,</span></span><span class="ln"><span><em>시간이 기록된다.</em></span></span></h2>
-    <p><span class="ln"><span>내장 스톱워치 · 정지하면 자동 반영</span></span></p>
-  </div>
-  <div class="cap" id="c5">
-    <h2><span class="ln"><span>모든 한 잔이,</span></span><span class="ln"><span><em>기록이 된다.</em></span></span></h2>
-    <p><span class="ln"><span>원두 · 날씨 · 맛 노트까지 한 권의 로그북</span></span></p>
-  </div>
+  <div class="cap" id="c2"><h2><span class="ln"><span><em>숫자 네 개로</em></span></span><span class="ln"><span>한 잔을 기록</span></span></h2>
+    <p><span class="ln"><span>도징 · 물 온도 · 시간 · 추출량</span></span></p></div>
+  <div class="cap" id="c3"><h2><span class="ln"><span>타이머를 멈추면</span></span><span class="ln"><span><em>시간이 채워져요</em></span></span></h2>
+    <p><span class="ln"><span>에스프레소 목표 25–35초</span></span></p></div>
+  <div class="cap" id="c4"><h2><span class="ln"><span>원두명을 적고,</span></span><span class="ln"><span><em>한 잔을 저장</em></span></span></h2></div>
+  <div class="cap" id="c5"><h2><span class="ln"><span>지난 기록도</span></span><span class="ln"><span><em>검색 한 번에</em></span></span></h2>
+    <p><span class="ln"><span>원두명 · 맛 노트로 찾기</span></span></p></div>
+  <div class="cap" id="c6"><h2><span class="ln"><span>내 사진으로</span></span><span class="ln"><span><em>공유 카드</em> 만들기</span></span></h2>
+    <p><span class="ln"><span>이미지로 저장</span></span></p></div>
+  <div class="cap" id="c7"><h2><span class="ln"><span>다른 사람의</span></span><span class="ln"><span><em>공개 레시피</em>도</span></span></h2>
+    <p><span class="ln"><span>로그인 후 내 기록으로 가져오기</span></span></p></div>
 
-  <!-- 6. share cards -->
-  <div id="cards" class="abs">
-    <div class="card will" data-i="0"><img src="../android/src/photos/real-2.webp" alt=""></div>
-    <div class="card will" data-i="1"><img src="../android/src/photos/real-3.webp" alt=""></div>
-    <div class="card will" data-i="2"><img src="../android/src/photos/real-1.webp" alt=""></div>
-    <div class="card will" data-i="3"><img src="../android/src/photos/real-4.webp" alt=""></div>
-  </div>
-  <div class="cap" id="c6">
-    <h2><span class="ln"><span>기록이, 한 장의</span></span><span class="ln"><span><em>카드가 된다.</em></span></span></h2>
-    <p><span class="ln"><span>내 사진 위에 숫자 네 개 — 인스타·카톡에 그대로</span></span></p>
-  </div>
+  <!-- 6. the logbook photo becomes the real share card -->
+  <div id="card" class="abs will"><img src="../android/src/photos/real-3.webp" alt=""></div>
 
-  <!-- 7. end card -->
+  <!-- 8. end card -->
   <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
   <div id="end-name" class="abs will">Note My Coffee</div>
   <div id="end-slogan" class="abs"><span class="ln"><span>어제의 좋은 한 잔,</span></span><span class="ln"><span><em>오늘의 기준으로.</em></span></span></div>
-  <div id="end-cta" class="abs will">무료로 시작하기 →</div>
-  <div id="end-small" class="abs will">설치 없이 웹에서 바로 · Google Play 출시</div>
+  <div id="end-cta" class="abs will">첫 커피 기록하기 →</div>
+  <div id="end-small" class="abs will">프로필 링크에서 · 첫 기록은 로그인 없이</div>
   <div id="end-url" class="abs will">note-my-coffee.web.app</div>
 </div>
 <div id="hud"></div>
 
 <script>
 (() => {
-  const DURATION = 18.5, FPS = 30;
+  const DURATION = 19.8, FPS = 30;
   const RENDER = new URLSearchParams(location.search).get('render') === '1';
   if (RENDER) document.body.classList.add('render');
   const $ = (s, r = document) => r.querySelector(s);
@@ -184,149 +162,198 @@
   };
   const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
   const lerp = (a, b, k) => a + (b - a) * k;
-  const set = (el, o, tf) => { el.style.opacity = o; el.style.transform = tf || ''; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+  const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
 
-  // Caption: lines rise out of a mask one after another, whole block lifts and fades on exit.
-  function caption(el, t, tin, tout, stagger = 0.11) {
+  function caption(el, t, tin, tout, stagger = 0.11, dur = 0.55) {
     const lines = $$('.ln > span', el);
-    const out = P(t, tout, tout + 0.32, E.in);
+    const out = P(t, tout, tout + 0.3, E.in);
     lines.forEach((s, i) => {
-      const k = P(t, tin + i * stagger, tin + i * stagger + 0.55, E.out5);
+      const k = P(t, tin + i * stagger, tin + i * stagger + dur, E.out5);
       s.style.transform = `translateY(${(1 - k) * 105}%)`;
       s.style.opacity = k;
     });
-    set(el, 1 - out, `translateY(${-50 * out}px)`);
-    el.style.visibility = (t < tin - 0.05 || out >= 1) ? 'hidden' : 'visible';
+    show(el, 1 - out, `translateY(${-46 * out}px)`);
+    if (t < tin - 0.05) el.style.visibility = 'hidden';
+  }
+
+  // ---------- geometry ----------
+  // Captures are 390 CSS px wide → 576 px in the reel. Layers start 54 px below the screen top.
+  const K = 576 / 390, LAYER_TOP = 54, LAYER_H = 1192;
+  const SCREEN = { x: 240 + 12, y: 600 + 12 };   // screen origin on the stage
+  let R = {};                                      // rects.json from capture-app.js
+  const toScreen = (r) => ({ x: r.x * K, y: r.y * K + LAYER_TOP, w: r.w * K, h: r.h * K });
+
+  const ring = $('#ring');
+  // Highlight ring around a captured element: pops in, holds, fades.
+  function ringAt(t, spans) {
+    for (const [a, b, key] of spans) {
+      if (t >= a && t <= b && R[key]) {
+        const r = toScreen(R[key]), pad = 10;
+        const k = P(t, a, a + 0.25, E.back), o = Math.min(P(t, a, a + 0.15), 1 - P(t, b - 0.15, b));
+        Object.assign(ring.style, { left: (r.x - pad) + 'px', top: (r.y - pad) + 'px', width: (r.w + pad * 2) + 'px', height: (r.h + pad * 2) + 'px' });
+        show(ring, o, `scale(${lerp(1.18, 1, k)})`);
+        return;
+      }
+    }
+    show(ring, 0);
   }
 
   // ---------- elements ----------
-  const hookPhoto = $('#hook-photo'), hookImg = $('#hook-photo img'), hookMeta = $('#hook-meta');
-  const cells = $$('.cell'), gridSub = $('#grid-sub');
+  const hookPhoto = $('#hook-photo'), hookImg = $('#hook-photo img'), readout = $('#readout'), dash = $('#dash');
   const phone = $('#phone'), recImg = $('#rec-img'), lTimer = $('#l-timer'), timerImg = $('#timer-img');
-  const lLog = $('#l-log'), logImg = $('#log-img');
-  const cards = $$('.card');
+  const lSave = $('#l-save'), lLog = $('#l-log'), logSearch = $('#log-search');
+  const lDisc = $('#l-disc'), lPost = $('#l-post'), dim = $('#dim'), card = $('#card');
+
   const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
   const endSmall = $('#end-small'), endUrl = $('#end-url');
+  // Composite scroll: clip = [top, top+h) in CSS px of the capture; a = shot at scroll 0, b = shot at scroll D.
+  // b sits in its own inner clip so only its box region shows (not the area above the box).
+  const SEAM = 60; // CSS px: b starts this far below its box top, so the join lands inside the content
+  function scrollPair(clipEl, a, bWrap, b, box, D, s) {
+    Object.assign(clipEl.style, { top: box.y * K + 'px', height: box.h * K + 'px' });
+    a.style.top = (-box.y - s) * K + 'px';
+    Object.assign(bWrap.style, { top: (D - s + SEAM) * K + 'px', height: (box.h - SEAM) * K + 'px' });
+    b.style.top = -(box.y + SEAM) * K + 'px';
+  }
+  // Stage position of a point on the phone screen (phone zooms around its top-centre; no recede).
+  const screenToStage = (sx, sy, z, ty = 0) => ({ x: 540 + (12 + sx - 300) * z, y: 600 + ty + (12 + sy) * z });
 
-  // Screen scroll ranges (screen px). Images are 576 wide inside the 576×1246 screen.
-  const SCREEN_H = 1192; // screen minus the 54px status bar
-  const maxScroll = (img) => Math.max(0, img.naturalHeight * (576 / img.naturalWidth) - SCREEN_H);
+  let TIMER_N = 68;
 
-  // Timer frames: 0.0s … 28.5s in 0.5s steps (timer-000 … timer-057).
-  const TIMER_N = 57;
   const timerSrc = (t) => {
-    if (t < 8.9) return 'assets/reel/timer-ready.webp';
-    if (t >= 10.3) return 'assets/reel/timer-stopped.webp';
-    const i = Math.min(TIMER_N, Math.floor(P(t, 8.9, 10.2, E.io) * TIMER_N));
+    if (t < 4.35) return 'assets/reel/timer-ready.webp';
+    if (t >= 5.8) return 'assets/reel/timer-stopped.webp';
+    const i = Math.min(TIMER_N, Math.floor(P(t, 4.35, 5.75, E.io) * TIMER_N));
     return `assets/reel/timer-${String(i).padStart(3, '0')}.webp`;
   };
 
-  // Fan layout for the four share cards: [x offset, y offset, rotation].
-  const FAN = [[-200, 60, -14], [200, 60, 14], [-80, 0, -5], [70, -10, 4]];
+  // Share card morph: starts exactly over the logbook photo, clipped to the card's photo band.
+  const CARD_W = 600, CARD_H = 750, BAND_TOP = 100 / 1350, BAND_BOT = 770 / 1350;
+  const CARD_END = { x: 240, y: 640, s: 1 };
 
   async function seek(t) {
-    // 1. hook (0 – 2.7)
+    // 1. hook (0 – 1.7)
     {
-      const kin = P(t, 0, 0.5), kout = P(t, 2.35, 2.75, E.in);
-      set(hookPhoto, kin * (1 - kout), `translateY(${lerp(40, 0, kin) - 120 * kout}px)`);
-      hookImg.style.transform = `scale(${lerp(1.04, 1.13, P(t, 0, 2.75, E.lin))})`;
-      const km = P(t, 0.9, 1.4);
-      set(hookMeta, km * (1 - kout), `translateY(${lerp(16, 0, km) - 120 * kout}px)`);
-      caption($('#c1'), t, 0.15, 2.35, 0.45);
+      const kout = P(t, 1.35, 1.75, E.in);
+      show(hookPhoto, 1 - kout, `translateY(${-160 * kout}px)`);
+      hookImg.style.transform = `scale(${lerp(1.02, 1.08, P(t, 0, 1.75, E.lin))})`;
+      show(readout, 1 - kout, `translateY(${-160 * kout}px)`);
+      dash.style.opacity = 0.55 + 0.45 * Math.abs(Math.cos(t * Math.PI * 1.6)); // instrument waiting for a value
+      caption($('#c1'), t, -0.4, 1.35, 0.4, 0.45); // line 1 already up at t=0, line 2 lands by ~0.35s
     }
-    // 2. four numbers (2.6 – 5.4)
+    // 2–7. phone (1.45 – 16.9)
     {
-      caption($('#c2'), t, 2.65, 5.05);
-      const kout = P(t, 5.0, 5.4, E.in);
-      cells.forEach((c, i) => {
-        const t0 = 2.95 + i * 0.22;
-        const k = P(t, t0, t0 + 0.45);
-        set(c, k * (1 - kout), `translateY(${lerp(50, 0, k) - 80 * kout}px)`);
-        const n = $('.val span', c), to = +n.dataset.to, dp = +n.dataset.dp;
-        n.textContent = (to * P(t, t0 + 0.05, t0 + 0.85, E.out)).toFixed(dp);
-        $('.bar i', c).style.width = (100 * +$('.bar i', c).dataset.w * P(t, t0 + 0.1, t0 + 0.9, E.out)) + '%';
-      });
-      const ks = P(t, 4.2, 4.6);
-      set(gridSub, ks * (1 - kout), `translateY(${lerp(24, 0, ks) - 80 * kout}px)`);
-    }
-    // 3–5. phone (5.2 – 13.9)
-    {
-      const kin = P(t, 5.15, 5.95, E.out), kout = P(t, 13.3, 13.85, E.in);
-      set(phone, t < 5.15 || kout >= 1 ? 0 : 1, `translateY(${(1 - kin) * 1400 + kout * 1400}px)`);
-      // record console scroll: hold on dosing, glide down to yield + save button
-      recImg.style.transform = `translateY(${-maxScroll(recImg) * P(t, 6.5, 7.8, E.io)}px)`;
-      // timer sheet slides up over the console
-      const kt = P(t, 8.3, 8.75, E.out);
-      set(lTimer, t < 8.3 ? 0 : 1, `translateY(${(1 - kt) * SCREEN_H}px)`);
+      const kin = P(t, 1.45, 2.2, E.out), kout = P(t, 16.5, 16.9, E.in);
+      // scene 6: phone recedes behind the card
+      const kb = P(t, 12.15, 12.65, E.io) * (1 - P(t, 14.25, 14.6, E.io));
+      // zoom around the phone's top edge so every highlighted element clears Instagram's caption area (y < 1500)
+      const zoom = 0.80
+        - 0.09 * P(t, 6.1, 6.45, E.io)    // timer stopped: 34.0 and "이 한 잔 기록하기" together
+        + 0.05 * P(t, 7.05, 7.45, E.io)   // save form (rises with the sheet)
+        + 0.16 * P(t, 9.4, 9.85, E.io);   // logbook, card, discover
+      // small lift while the timer's and the save form's bottom buttons are highlighted (keeps rings above y 1460)
+      const lift = -45 * P(t, 6.1, 6.45, E.io) + 20 * P(t, 7.05, 7.45, E.io) + 25 * P(t, 9.4, 9.85, E.io);
+      show(phone, t < 1.45 || kout >= 1 ? 0 : 1, `translateY(${(1 - kin) * 1400 + kout * 1400 + lift}px) scale(${zoom * (1 - 0.06 * kb)})`);
+      dim.style.opacity = 0.55 * kb;
+
+      // 2. record console stays at the top: dosing and water temperature (the timer fills in the time next)
+      // 3. timer sheet slides up; 0.0 → 34.0 s; stops green
+      const kt = P(t, 3.85, 4.25, E.out);
+      show(lTimer, t < 3.85 ? 0 : 1, `translateY(${(1 - kt) * LAYER_H}px)`);
       const src = timerSrc(t);
-      if (!timerImg.src.endsWith(src)) { timerImg.src = src; }
-      // logbook slides in from the right, then scrolls through photo cards
-      const kl = P(t, 10.85, 11.3, E.out);
-      set(lLog, t < 10.85 ? 0 : 1, `translateX(${(1 - kl) * 576}px)`);
-      logImg.style.transform = `translateY(${-Math.min(maxScroll(logImg), 1550) * P(t, 11.5, 13.1, E.io)}px)`;
-      caption($('#c3'), t, 5.55, 8.25);
-      caption($('#c4'), t, 8.5, 10.75);
-      caption($('#c5'), t, 11.0, 13.25);
+      if (!timerImg.src.endsWith(src)) timerImg.src = src;
+      // 4. save form slides up over the timer, then scrolls to the save button
+      const ks = P(t, 7.05, 7.45, E.out);
+      show(lSave, t < 7.05 ? 0 : 1, `translateY(${(1 - ks) * LAYER_H}px)`);
+      if (R.saveBox) scrollPair($('#save-clip'), $('#save-a'), $('#save-bw'), $('#save-b'), R.saveBox, R.saveScroll, R.saveScroll * P(t, 8.2, 8.6, E.io));
+      // 5. logbook slides in, the search result replaces the list, then scrolls to frame query + result
+      const kl = P(t, 9.4, 9.8, E.out);
+      show(lLog, t < 9.4 ? 0 : 1, `translateX(${(1 - kl) * 576}px)`);
+      show(logSearch, P(t, 10.55, 10.7, E.io));
+      if (R.logTab) scrollPair($('#log-clip'), $('#log-a'), $('#log-bw'), $('#log-b'), { y: 0, h: R.logTab.y }, R.logScroll, R.logScroll * P(t, 10.8, 11.3, E.io));
+      if (R.logPhoto) {
+        const r = toScreen(R.logPhoto);
+        Object.assign($('#photo-hide').style, { left: r.x + 'px', top: (r.y - LAYER_TOP) + 'px', width: r.w + 'px', height: r.h + 'px' });
+        $('#photo-hide').style.opacity = P(t, 12.15, 12.3);
+      }
+      // 7. discover feed, then the public recipe page
+      const kd = P(t, 14.25, 14.6, E.out);
+      show(lDisc, t < 14.25 ? 0 : 1, `translateX(${(1 - kd) * 576}px)`);
+      const kp = P(t, 15.3, 15.65, E.out);
+      show(lPost, t < 15.3 ? 0 : 1, `translateX(${(1 - kp) * 576}px)`);
+
+      ringAt(t, [[2.35, 2.95, 'recDose'], [3.0, 3.65, 'recTemp'], [6.5, 7.0, 'timerLog'], [7.55, 8.15, 'saveBean'],
+                 [8.65, 9.35, 'saveBtn'], [10.05, 10.55, 'logSearch'], [15.8, 16.45, 'importBtn']]);
+
+      // each caption's 0.3 s exit ends by the time the next one starts
+      caption($('#c2'), t, 1.7, 3.7);
+      caption($('#c3'), t, 4.0, 6.8);
+      caption($('#c4'), t, 7.1, 9.2, 0.09, 0.35);
+      caption($('#c5'), t, 9.5, 11.95);
+      caption($('#c7'), t, 14.5, 16.45);
     }
-    // 6. share cards (13.5 – 16.1)
+    // 6. logbook photo → share card (12.15 – 14.6)
     {
-      const kout = P(t, 15.65, 16.05, E.in);
-      cards.forEach((c, i) => {
-        const t0 = 13.5 + i * 0.13;
-        const k = P(t, t0, t0 + 0.75, E.back), ko = P(t, t0, t0 + 0.5);
-        const [x, y, r] = FAN[i];
-        const drift = P(t, t0 + 0.75, 15.7, E.lin);
-        const s = lerp(0.9, 1, k) * (1 + 0.025 * drift) * (1 - 0.1 * kout);
-        set(c, ko * (1 - kout), `translate(${x * k}px, ${lerp(900, y, k) - 90 * kout}px) rotate(${lerp(0, r, k) * (1 + 0.15 * drift)}deg) scale(${s})`);
-      });
-      caption($('#c6'), t, 13.6, 15.65);
+      caption($('#c6'), t, 12.25, 14.2);
+      if (R.logPhoto && t >= 12.1 && t < 14.6) {
+        // start rect: the search result's photo on the stage (phone at its scene-5 zoom 0.92, not yet receding)
+        const p = toScreen(R.logPhoto), z0 = 0.92;
+        const tl = screenToStage(p.x, p.y, z0);
+        const s0 = p.w * z0 / CARD_W;
+        const start = { x: tl.x, y: tl.y - BAND_TOP * CARD_H * s0, s: s0 };
+        const k = P(t, 12.15, 12.9, E.io), kc = P(t, 12.35, 12.95, E.io);
+        const ke = P(t, 14.25, 14.6, E.in);
+        const x = lerp(start.x, CARD_END.x, k), y = lerp(start.y, CARD_END.y, k) + 40 * ke, s = lerp(start.s, CARD_END.s, k) * (1 - 0.12 * ke);
+        const drift = P(t, 12.9, 14.25, E.lin);
+        const top = lerp(BAND_TOP * 100, 0, kc), bot = lerp((1 - BAND_BOT) * 100, 0, kc);
+        card.style.clipPath = `inset(${top}% 0 ${bot}% 0 round ${lerp(14 / s0, 28, k)}px)`;
+        show(card, (t < 12.15 ? 0 : 1) * (1 - ke), `translate(${x}px, ${y}px) scale(${s * (1 + 0.02 * drift)}) rotate(${-1.5 * drift}deg)`);
+      } else show(card, 0);
     }
-    // 7. end card (16.0 – 18.5)
+    // 8. end card (16.85 – 19.8)
     {
-      const kl = P(t, 16.0, 16.55, E.back), klo = P(t, 16.0, 16.3);
-      set(endLogo, klo, `scale(${lerp(0.55, 1, kl)})`);
-      const kn = P(t, 16.25, 16.7);
-      set(endName, kn, `translateY(${lerp(30, 0, kn)}px)`);
+      const kl = P(t, 16.75, 17.15, E.back), klo = P(t, 16.75, 16.95);
+      show(endLogo, klo, `scale(${lerp(0.55, 1, kl)})`);
+      const kn = P(t, 16.85, 17.2);
+      show(endName, kn, `translateY(${lerp(30, 0, kn)}px)`);
       $$('.ln > span', endSlogan).forEach((s, i) => {
-        const k = P(t, 16.45 + i * 0.13, 17.0 + i * 0.13, E.out5);
+        const k = P(t, 16.95 + i * 0.07, 17.35 + i * 0.07, E.out5);
         s.style.transform = `translateY(${(1 - k) * 105}%)`; s.style.opacity = k;
       });
-      endSlogan.style.visibility = t < 16.4 ? 'hidden' : 'visible';
-      const kc = P(t, 16.95, 17.4, E.back), kco = P(t, 16.95, 17.2);
-      set(endCta, kco, `translateX(-50%) scale(${lerp(0.8, 1, kc)})`);
-      const ks = P(t, 17.15, 17.55);
-      set(endSmall, ks, `translateY(${lerp(16, 0, ks)}px)`);
-      const ku = P(t, 17.25, 17.65);
-      set(endUrl, ku, `translateY(${lerp(16, 0, ku)}px)`);
+      endSlogan.style.visibility = t < 16.9 ? 'hidden' : 'visible';
+      const kc = P(t, 17.1, 17.45, E.back), kco = P(t, 17.1, 17.3);
+      show(endCta, kco, `translateX(-50%) scale(${lerp(0.8, 1, kc)})`);
+      const ks = P(t, 17.2, 17.45);
+      show(endSmall, ks, `translateY(${lerp(16, 0, ks)}px)`);
+      const ku = P(t, 17.25, 17.5);
+      show(endUrl, ku, `translateY(${lerp(16, 0, ku)}px)`);
     }
     if (!timerImg.complete) await new Promise(r => { timerImg.onload = timerImg.onerror = r; });
     try { await timerImg.decode(); } catch (e) { /* already decoded */ }
   }
 
-  // ---------- readiness: fonts for every glyph on the stage + all images ----------
   async function ready() {
+    R = await (await fetch('assets/reel/rects.json')).json();
+    TIMER_N = R.timerFrames || TIMER_N;
     const text = $('#stage').textContent + '0123456789.→·—';
     const loads = [];
-    for (const w of [400, 520, 560, 640, 680, 700, 740, 760]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [520, 560, 600, 700, 720, 740, 760]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
     for (const w of [400, 500]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
     await Promise.all(loads);
     await document.fonts.ready;
     await Promise.all($$('#stage img').map(im => im.decode().catch(() => {})));
-    // warm the timer frames into the HTTP cache
-    await Promise.all(Array.from({ length: TIMER_N + 1 }, (_, i) => fetch(`assets/reel/timer-${String(i).padStart(3, '0')}.webp`)).concat(
-      [fetch('assets/reel/timer-stopped.webp')]));
+    await Promise.all(Array.from({ length: TIMER_N + 1 }, (_, i) => fetch(`assets/reel/timer-${String(i).padStart(3, '0')}.webp`))
+      .concat([fetch('assets/reel/timer-stopped.webp')]));
     await seek(0);
   }
 
   window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready() };
 
-  // ---------- live preview (open this file in a browser) ----------
+  // live preview: open this file in a browser (space = pause)
   if (!RENDER) {
     const fit = () => {
-      const s = Math.min(innerWidth / 1080, innerHeight / 1920);
-      const st = $('#stage');
-      st.style.transform = `scale(${s})`;
-      st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
     };
     addEventListener('resize', fit); fit();
     window.REEL.ready.then(() => {

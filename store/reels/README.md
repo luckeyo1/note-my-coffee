@@ -5,12 +5,14 @@
 | 파일 | 내용 |
 |---|---|
 | `BRIEF.md` | 기획 브리프(Codex와 함께 쓴 입력) |
-| `STORYBOARD-claude.md` | 콘티 초안 |
+| `STORYBOARD.md` | **최종 콘티**: 장면표 · 자막 · 안전 영역 · 검수 이력 · 게시글 캡션과 해시태그 |
+| `STORYBOARD-codex.md`, `STORYBOARD-claude.md` | Codex 제안과 Claude 초안(최종 콘티의 재료) |
+| `REVIEW-codex-v*.md` | 렌더본마다 Codex가 0.5초 간격 프레임을 보고 쓴 검수(v2 → v5, 최종 판정 "게시 가능") |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭 |
-| `out/` | 렌더된 MP4(기본은 커밋하지 않음) |
+| `out/note-my-coffee-reel.mp4` | **완성본**(19.8초, 무음). 다른 렌더는 커밋하지 않음 |
 
 ## 다시 만들기 (리포지토리 루트에서)
 
@@ -18,7 +20,8 @@
 python3 store/reels/scripts/prep-photos.py   # 공유 카드 → 사진 영역
 node store/reels/scripts/capture-app.js      # 실제 앱 화면 캡처(3x) → assets/shots
 python3 store/reels/scripts/prep-screens.py  # → assets/reel (720px WebP)
-node store/reels/scripts/render.js store/reels/out/reel.mp4
+cp store/reels/assets/shots/rects.json store/reels/assets/reel/   # 강조 테두리 · 스크롤 좌표
+node store/reels/scripts/render.js store/reels/out/note-my-coffee-reel.mp4
 node store/reels/scripts/render.js out.mp4 --still=4.6,9.6   # 특정 시점 정지 화면만
 ```
 
