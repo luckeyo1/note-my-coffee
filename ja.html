@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Google Search Console 소유권 확인(URL 접두어: https://note-my-coffee.web.app/). 공개 토큰. -->
     <meta name="google-site-verification" content="U3g-oZvcLi0GaK96OEtXQD8fsS80sxZ-7Hq1Qf30HQs">
+    <!-- 네이버 서치어드바이저 소유권 확인(사이트: https://note-my-coffee.web.app). 공개 토큰. -->
+    <meta name="naver-site-verification" content="6c2b7310a7141de75c349df342ae6433007ba3aa">
     <title>Note My Coffee — あなたのコーヒーレシピを記録</title>
     <meta name="description" content="昨日のコーヒーと今日のコーヒー、味が違いませんか？記憶ではなく記録の問題です。分量・温度・時間・抽出量の4つの数字だけ残しましょう。バリスタがつくったコーヒー記録アプリ — 1杯30秒、インストール不要、ブラウザですぐ。">
     <link rel="canonical" href="https://note-my-coffee.web.app/ja">
@@ -937,6 +939,53 @@
         @media (max-width: 620px) { .sticky-cta { display: flex; } }
         @media (prefers-reduced-motion: reduce) {
             .sticky-cta { transition: none; }
+        }
+
+        /* ── REELS: 릴스 두 편(세로 9:16) ──
+           넓은 화면은 두 편을 나란히, 좁은 화면은 옆으로 넘겨 보는 한 줄(scroll-snap)로 둔다.
+           세로 영상을 위아래로 쌓으면 한 편이 화면 높이를 넘겨 다음 섹션이 멀어진다.
+           둘째 카드가 오른쪽에 걸쳐 보여 넘길 수 있다는 걸 알려준다. */
+        .reels-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 300px));
+            gap: clamp(24px, 4vw, 48px);
+            margin-top: 44px;
+        }
+        .reel-card { margin: 0; min-width: 0; }
+        .reel-frame {
+            aspect-ratio: 9 / 16;
+            background: var(--ink);
+            border: 1px solid var(--rule);
+            overflow: hidden;
+        }
+        .reel-video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
+        .reel-card figcaption { padding-top: 16px; }
+        .reel-meta {
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .reels-note { margin-top: 28px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+        @media (max-width: 620px) {
+            .reels-row {
+                --reels-pad: clamp(24px, 8vw, 120px); /* .story-section 좌우 여백과 같게 — 화면 끝까지 넘긴다 */
+                grid-template-columns: none;
+                grid-auto-flow: column;
+                grid-auto-columns: 76%;
+                gap: 16px;
+                overflow-x: auto;
+                overscroll-behavior-x: contain;
+                scroll-snap-type: x mandatory;
+                margin-inline: calc(-1 * var(--reels-pad));
+                padding-inline: var(--reels-pad);
+                scroll-padding-inline: var(--reels-pad);
+                scrollbar-width: none;
+            }
+            .reels-row::-webkit-scrollbar { display: none; }
+            .reel-card { scroll-snap-align: start; }
         }
 
         /* ── DEMO: 실제 화면 15초 데모 ── */
@@ -2037,6 +2086,46 @@
 
     <div class="rule"></div>
 
+    <!-- REELS: 인스타그램 릴스 두 편(원본과 제작 과정은 store/reels/). 페르소나의 "카페에서
+         일한다면" 바로 뒤라 바리스타 편을 먼저 둔다 — 방금 손을 든 사람에게 그 아침을 보여준다.
+         dark-section으로 앞뒤 밝은 섹션(페르소나·데모)과 구획한다.
+         세로 영상 두 개(각 1.2MB, 720p)라 preload="none" + 포스터로 첫 로드에 영상 바이트를 쓰지
+         않는다. 자막은 영상에 한국어로 구워져 있어 다른 언어 페이지는 그 사실을 한 줄로 밝힌다. -->
+    <section class="story-section dark-section reveal" id="reels" data-funnel-section="reels">
+        <div class="section-tag" data-i18n-text="reels.tag">動画 — 20秒</div>
+        <h2 class="section-title" style="max-width:620px;" data-i18n="reels.title">記録する朝を<br><em>20秒</em>で。</h2>
+
+        <div class="reels-row">
+            <figure class="reel-card">
+                <div class="reel-frame">
+                    <video class="reel-video" data-reel="barista" controls="" playsinline="" preload="none" width="720" height="1280" poster="img/reel-barista-poster.webp" aria-label="動画：バリスタの開店前ダイヤルイン、22秒" data-i18n-aria="reels.a_aria">
+                        <source src="video/reel-barista.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <figcaption>
+                    <div class="reel-meta">0:22 · <span data-i18n-text="reels.sound">音あり</span></div>
+                    <div class="feat-title" data-i18n-text="reels.a_title">バリスタの開店前ダイヤルイン</div>
+                    <div class="feat-desc" data-i18n-text="reels.a_desc">最初のショットは22秒で36gに達し、酸味が立ちます。挽き目だけ細かくした2杯目は29秒、甘さがはっきり。2杯とも記録し、翌朝は昨日の数値から始めます。</div>
+                </figcaption>
+            </figure>
+            <figure class="reel-card">
+                <div class="reel-frame">
+                    <video class="reel-video" data-reel="intro" controls="" playsinline="" preload="none" width="720" height="1280" poster="img/reel-intro-poster.webp" aria-label="動画：記録から公開レシピまでのアプリ紹介、20秒" data-i18n-aria="reels.b_aria">
+                        <source src="video/reel-intro.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <figcaption>
+                    <div class="reel-meta">0:20 · <span data-i18n-text="reels.sound">音あり</span></div>
+                    <div class="feat-title" data-i18n-text="reels.b_title">記録から公開レシピまで</div>
+                    <div class="feat-desc" data-i18n-text="reels.b_desc">4つの数値で一杯を記録し、タイマーで時間を埋め、過去の記録を検索してシェアカードにする流れ。</div>
+                </figcaption>
+            </figure>
+        </div>
+        <p class="reels-note" data-i18n-text="reels.note">実際のアプリ画面で作成し、映っている記録は例です。字幕は韓国語です。</p>
+    </section>
+
+    <div class="rule"></div>
+
     <!-- DEMO: 실제 화면 15초 데모 -->
     <section class="story-section reveal" id="demo" data-funnel-section="demo">
         <div class="section-tag" data-i18n-text="demo.tag">03 — 実際の画面</div>
@@ -2554,7 +2643,7 @@
     (() => {
         // 퍼널 순서대로. 이름은 GA4에서 단계로 쓰므로 안정적으로 유지한다.
         const SECTIONS = [
-            ['#story', 'story'], ['#demo', 'demo'], ['#quiz', 'quiz'],
+            ['#story', 'story'], ['#reels', 'reels'], ['#demo', 'demo'], ['#quiz', 'quiz'],
             ['#compare', 'compare'], ['#faq', 'faq'],
             ['.final-cta', 'final_cta'], ['#support', 'support'],
         ];
@@ -2571,6 +2660,30 @@
             el.dataset.funnelSection = name;
             sectionObserver.observe(el);
         });
+    })();
+
+    // ── 릴스: 한 번에 한 편만, 화면 밖으로 나가면 멈춤, 편마다 첫 재생·끝까지 시청을 1회씩 계측 ──
+    // 좁은 화면에서는 두 편이 가로로 넘기는 한 줄이라, 옆으로 넘긴 편도 (가려져) 멈춘다.
+    (() => {
+        const vids = [...document.querySelectorAll('.reel-video')];
+        if (!vids.length) return;
+        const sent = new Set();
+        const once = (name, reel) => {
+            if (sent.has(name + reel)) return;
+            sent.add(name + reel);
+            window.nmcTrack?.(name, { reel });
+        };
+        vids.forEach((v) => {
+            v.addEventListener('play', () => {
+                vids.forEach((o) => { if (o !== v && !o.paused) o.pause(); });
+                once('reel_play', v.dataset.reel);
+            });
+            v.addEventListener('ended', () => once('reel_complete', v.dataset.reel));
+        });
+        const away = new IntersectionObserver((entries) => entries.forEach((e) => {
+            if (e.intersectionRatio < 0.25 && !e.target.paused) e.target.pause();
+        }), { threshold: [0, 0.25] });
+        vids.forEach((v) => away.observe(v));
     })();
 
     // Secondary CTAs → primary.

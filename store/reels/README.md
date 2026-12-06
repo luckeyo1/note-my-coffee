@@ -42,6 +42,17 @@ python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
 python3 store/reels/scripts/mix-audio.py audio/cues-barista.json
 ```
 
+## 랜딩 페이지
+
+랜딩(`index.html`의 `#reels`, 페르소나와 데모 사이)에 두 편을 싣는다. 웹용은 720×1280 · CRF 24 · AAC 128k로 다시 인코딩해
+`video/`에, 포스터는 `img/reel-*-poster.webp`에 둔다(각 1.2MB 안팎, `preload="none"`). 완성본을 다시 만들면 웹용도 다시 뽑는다:
+
+```sh
+ffmpeg -i store/reels/out/note-my-coffee-reel-barista.mp4 -vf scale=720:1280:flags=lanczos -c:v libx264 -preset slow -crf 24 \
+  -profile:v high -pix_fmt yuv420p -c:a aac -b:a 128k -ar 48000 -movflags +faststart video/reel-barista.mp4
+# 1편은 note-my-coffee-reel.mp4 → video/reel-intro.mp4. 문구를 바꾸면 node scripts/build-lang-pages.mjs 로 en/ja/zh도 다시 생성
+```
+
 Playwright(Chromium)와 ffmpeg가 필요합니다. 로컬 서버 없이 Playwright가 파일을 직접 서빙하고(`scripts/lib-serve.js`),
 Firebase SDK는 막아 둔 채 게스트 모드로 캡처합니다. 날씨는 서울 22.4°C · 습도 48%로 고정합니다.
 상단의 "오늘 N개의 레시피" 배지는 실제 집계를 가져올 수 없어 캡처에서 숨깁니다.

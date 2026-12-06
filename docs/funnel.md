@@ -26,7 +26,7 @@
 | # | 단계 | 이벤트 | 파라미터 | 발생 위치 |
 |---|------|--------|----------|-----------|
 | 1 | 랜딩 노출 | `landing_view` + GA4 자동 `page_view`/`session_start` | — | `landing.js` (로드 시) |
-| 2 | 참여(스크롤/상호작용) | `section_view` · `demo_view` · `quiz_start` | `section_view{id}`, `demo_step_click{scene}` | `index.html` |
+| 2 | 참여(스크롤/상호작용) | `section_view` · `demo_view` · `reel_play` · `quiz_start` | `section_view{id}`, `demo_step_click{scene}`, `reel_play{reel}` | `index.html` |
 | 3 | 의도(CTA) | `cta_click` | `{location: hero\|nav\|mid\|final\|sticky\|quiz, signed_in?, profile?}` | `landing.js`, `index.html` |
 | 4 | 가입·로그인 | `sign_up` / `login` | `{source: landing\|app_header\|guest_gate, provider: kakao\|google}` | `auth-ui.js` (세 진입점 공통) |
 | 5 | 앱 진입 | `app_page_view` | `{page: app\|logbook}` | `main.js`, `logbook.js` |
@@ -167,6 +167,8 @@
 | 이벤트 | 파라미터 | 발생 위치 |
 |--------|----------|-----------|
 | `demo_step_click` | `{scene}` | `index.html` — 데모를 수동으로 넘긴 경우 |
+| `reel_play` | `{reel: barista\|intro}` | `index.html` — 릴스 영상을 처음 재생(편마다 페이지뷰당 1회) |
+| `reel_complete` | `{reel: barista\|intro}` | `index.html` — 릴스를 끝까지 봄(편마다 1회). `section_view{id: reels}`가 분모 |
 
 ### 인벤토리 완전성 — 재감사할 때 주의할 함정
 
