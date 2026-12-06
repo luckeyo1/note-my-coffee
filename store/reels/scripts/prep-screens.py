@@ -1,0 +1,22 @@
+"""Downscale the 3x app captures (assets/shots) to reel-sized WebP (assets/reel, 720px wide).
+The phone screen in the reel is 576px wide, so 720px keeps text crisp with a little zoom headroom.
+Usage: python3 store/reels/scripts/prep-screens.py [srcDir outDir]   (default: shots reel; reel 2: shots-barista reel-barista)
+"""
+import shutil
+import sys
+from pathlib import Path
+from PIL import Image
+
+base = Path(__file__).resolve().parents[1] / "assets"
+src_name, out_name = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else ("shots", "reel")
+src = base / src_name
+out = base / out_name
+out.mkdir(parents=True, exist_ok=True)
+if (src / "rects.json").exists():
+    shutil.copy(src / "rects.json", out / "rects.json")  # element rects for the highlight rings
+for f in sorted(src.glob("*.png")):
+    im = Image.open(f).convert("RGB")
+    w = 720
+    h = round(im.height * w / im.width)
+    im.resize((w, h), Image.LANCZOS).save(out / (f.stem + ".webp"), quality=90, method=6)
+print("wrote", len(list(out.glob("*.webp"))), "files to", out)
