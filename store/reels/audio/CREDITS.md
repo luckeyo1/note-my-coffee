@@ -1,6 +1,6 @@
 # 음원 출처 (Pixabay)
 
-두 릴스의 배경음과 효과음은 모두 Pixabay에서 받습니다. [Pixabay 콘텐츠 라이선스](https://pixabay.com/service/license-summary/)에 따라
+릴스의 배경음과 효과음은 Pixabay에서 받습니다(3편의 게임 신호음만 직접 합성 — 아래). [Pixabay 콘텐츠 라이선스](https://pixabay.com/service/license-summary/)에 따라
 영상 안에서는 출처 표기 없이 상업적으로 쓸 수 있습니다. 다만 원본 파일을 그대로 재배포하는 것은 금지되어 있어서, 이 리포지토리(공개)에는
 파일을 올리지 않습니다. 받은 파일은 아래 이름으로 `store/reels/assets/audio/`에 두면(.gitignore) `scripts/mix-audio.py`가 찾습니다.
 
@@ -14,6 +14,11 @@
 | `click.mp3` | 타이머 정지 · 검색창 | "UI click" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-ui-click-43196/ |
 | `pop.mp3` | 성공 · 저장 버튼 · 다시 추출 | "UI Pop sound" — 47313572 · https://pixabay.com/sound-effects/film-special-effects-ui-pop-sound-316482/ |
 | `bell.mp3` | 엔드카드 로고 | "Clear Bell Notification Sound" — KoiRoylers · https://pixabay.com/sound-effects/film-special-effects-clear-bell-notification-sound-351709/ |
+
+3편(게임 미션)은 위 파일 중 `bgm-barista`, `espresso`, `grinder`, `whoosh`, `click`, `pop`, `bell`을 다시 쓰고, 미션 시작 · 목표 체크 ·
+미션 실패 · 미션 완료 · 체크포인트 신호음 5개는 `scripts/synth-sfx.py`로 직접 합성합니다(사인파 · 부드러운 사각파 · 필터한 잡음).
+우리가 만든 소리라 출처 표기나 라이선스 제약이 없고, 특정 게임의 소리를 흉내 내지 않습니다. 스크립트만 커밋하고 결과 파일은
+`assets/audio/sfx-*.wav`로 만들어 씁니다.
 
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
 표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다
@@ -30,6 +35,7 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 
 - 2편 배경음: 75 BPM, 4마디(12.8초)마다 프레이즈가 다시 시작하고 그 직전 한 마디는 킥이 빠진다. 곡 25.89초부터 써서
   프레이즈 시작(곡 44.84초의 킥)이 엔드카드 로고 18.95초에 오게 했다. 그 앞 15.75–18.95초가 브레이크 마디라 로고가 박자와 함께 들어온다.
+- 3편 배경음: 2편과 같은 곡을 곡 23.79초부터. 같은 프레이즈 시작(곡 44.84초)이 엔드카드 로고 21.05초에 온다.
 - 1편 배경음: 105 BPM(마디 2.29초), 4마디(9.14초)마다 코드 진행이 바뀐다. 곡 19.70초부터 써서 프레이즈 시작(곡 36.60초)이 로고 16.9초에 온다.
 - 추출음: 원본 앞 8초는 기계 조작음, 15.0 · 16.5초에는 컵 부딪는 소리가 있어 9.0–10.5초와 17.6–20.5초만 쓴다.
 - 클릭: 원본은 누름 · 뗌 두 번이라 첫 클릭만 0.1초 쓴다. 그라인더는 모터가 도는 처음 0.85초.

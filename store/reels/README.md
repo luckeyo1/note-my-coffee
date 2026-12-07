@@ -5,6 +5,9 @@
 - **1편 · 앱 소개**(19.8초): 기록 → 타이머 → 저장 → 검색 → 공유 카드 → 공개 레시피. `reel.html`, `STORYBOARD.md`
 - **2편 · 바리스타 관점**(22.5초): 오픈 전 다이얼링. 22초 첫 샷(실패) → 분쇄도만 곱게 → 29초(성공) → 로그북 비교 → 다음 날 다시 추출.
   `reel-barista.html`, `STORYBOARD-barista.md`
+- **3편 · 게임 미션**(24.5초): 2편의 다이얼링을 오픈월드 액션 게임의 미션 한 판처럼. 미션 카드 → 미션 실패 → 재도전 → 미션 완료 →
+  결과 화면 → 다음 날 체크포인트(다시 추출). 특정 게임의 이름·로고·글꼴·화면·음악은 쓰지 않고 장르 공통 문법만(브리프의 "지식재산권 선").
+  `reel-mission.html`, `STORYBOARD-mission.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -14,13 +17,16 @@
 | `REVIEW-codex-v*.md` | 렌더본마다 Codex가 0.5초 간격 프레임을 보고 쓴 검수(v2 → v5, 최종 판정 "게시 가능") |
 | `BRIEF-barista.md`, `STORYBOARD-barista*.md`, `REVIEW-codex-barista-v*.md` | 2편의 브리프 · 최종 콘티(와 Codex 제안, Claude 초안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-barista.html` | 2편 타임라인 |
+| `BRIEF-mission.md`, `STORYBOARD-mission*.md`, `REVIEW-codex-mission-v*.md` | 3편의 브리프 · 최종 콘티(와 Codex 제안, Claude 초안) · Codex 검수(v1 → v3, "게시 가능") |
+| `reel-mission.html` | 3편 타임라인. 앱 화면은 2편 캡처(`assets/reel-barista/`)를 다시 쓰고, HUD · 컷신 · 배너는 폰 바깥이나 화면 전체에만 |
+| `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
-| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4` | **완성본**(1편 19.8초 / 2편 22.5초, Pixabay 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
+| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초, 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
 | `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
-| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨) |
+| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 3편의 게임 신호음 `sfx-*.wav`는 `scripts/synth-sfx.py`가 여기에 만듦 |
 
 ## 다시 만들기 (리포지토리 루트에서)
 
@@ -36,10 +42,15 @@ node store/reels/scripts/capture-barista.js                          # → asset
 python3 store/reels/scripts/prep-screens.py shots-barista reel-barista
 node store/reels/scripts/render.js store/reels/out/note-my-coffee-reel-barista.mp4 --page=reel-barista.html
 
+# 3편 (2편 캡처를 그대로 씀) — 무음 렌더 후 사운드를 얹어 완성본으로
+node store/reels/scripts/render.js store/reels/out/reel-mission-silent.mp4 --page=reel-mission.html
+
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
 python3 store/reels/scripts/mix-audio.py audio/cues-barista.json
+python3 store/reels/scripts/synth-sfx.py                                    # 3편 게임 신호음(직접 합성) → assets/audio/sfx-*.wav
+python3 store/reels/scripts/mix-audio.py audio/cues-mission.json            # reel-mission-silent.mp4 → note-my-coffee-reel-mission.mp4
 ```
 
 ## 랜딩 페이지

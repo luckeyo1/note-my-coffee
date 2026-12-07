@@ -1,0 +1,29 @@
+{
+  "video": "out/reel-mission-silent.mp4",
+  "out": "out/note-my-coffee-reel-mission.mp4",
+  "duration": 24.5,
+  "master": { "lufs": -14, "tp": -1.5 },
+  "bgm": { "src": "bgm-barista", "from": 23.79, "level": -20, "fadeIn": 0.05, "fadeOut": 1.6, "duck": 2.5, "duckThreshold": -34,
+           "note": "2편과 같은 곡. 4마디 프레이즈가 시작되는 곡 44.84초가 엔드카드 로고 21.05초에 오도록 (44.84 − 21.05)" },
+  "cues": [
+    { "src": "sfx-mission",  "at": 0.0,   "trim": true, "level": -12,                                            "note": "미션 카드 (합성)" },
+    { "src": "espresso",     "at": 1.85,  "from": 17.6, "dur": 0.55, "level": -21, "fadeIn": 0.06, "fadeOut": 0.1, "note": "첫 샷 추출 중" },
+    { "src": "click",        "at": 2.4,   "from": 0.225, "dur": 0.1, "trim": true, "level": -23.5, "fadeOut": 0.02, "note": "타이머 정지 22.0" },
+    { "src": "sfx-check",    "at": 2.47,  "trim": true, "level": -18,                                            "note": "목표 체크: 저울 36g (합성)" },
+    { "src": "click",        "at": 5.6,   "from": 0.225, "dur": 0.1, "trim": true, "level": -30, "fadeOut": 0.02,   "note": "맛보고 실패 탭" },
+    { "src": "sfx-fail",     "at": 5.88,  "trim": true, "level": -12,                                            "note": "미션 실패 배너 (합성) — 22초 경고가 아니라 실패 선택 뒤" },
+    { "src": "whoosh",       "at": 6.9,   "align": "peak", "level": -21,                                         "note": "컷신 레터박스" },
+    { "src": "grinder",      "at": 7.3,   "from": 0.0,  "dur": 0.9,  "level": -19, "fadeOut": 0.25,                "note": "분쇄도만 곱게" },
+    { "src": "espresso",     "at": 9.25,  "from": 19.6, "dur": 0.85, "level": -21, "fadeIn": 0.08, "fadeOut": 0.12, "note": "둘째 샷 추출 중" },
+    { "src": "click",        "at": 10.1,  "from": 0.225, "dur": 0.1, "trim": true, "level": -23.5, "fadeOut": 0.02, "note": "타이머 정지 29.0" },
+    { "src": "sfx-check",    "at": 10.17, "trim": true, "level": -18,                                            "note": "목표 체크: 저울 36g" },
+    { "src": "click",        "at": 13.25, "from": 0.225, "dur": 0.1, "trim": true, "level": -30, "fadeOut": 0.02,   "note": "맛보고 성공 탭" },
+    { "src": "sfx-check",    "at": 13.42, "trim": true, "level": -19,                                            "note": "목표 체크: 원하는 맛 (성공 선택 뒤)" },
+    { "src": "sfx-complete", "at": 13.7,  "dur": 1.1, "trim": true, "level": -13, "fadeOut": 0.35,               "note": "미션 완료 배너 (합성), 로그북 전환 전에 꼬리를 줄임" },
+    { "src": "whoosh",       "at": 14.8,  "align": "peak", "level": -22,                                         "note": "로그북 밀려 들어옴" },
+    { "src": "sfx-save",     "at": 17.5,  "trim": true, "level": -17,                                            "note": "DAY 2 · 체크포인트 (합성), 날짜가 바뀌는 컷" },
+    { "src": "click",        "at": 18.45, "from": 0.225, "dur": 0.1, "trim": true, "level": -30, "fadeOut": 0.02,   "note": "이 레시피로 다시 추출 탭" },
+    { "src": "pop",          "at": 19.2,  "trim": true, "level": -20,                                            "note": "콘솔에 어제 값" },
+    { "src": "bell",         "at": 21.05, "trim": true, "level": -16,                                            "note": "엔드카드 로고" }
+  ]
+}

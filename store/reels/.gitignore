@@ -1,12 +1,14 @@
 # Raw 3x captures — regenerate with scripts/capture-app.js / capture-barista.js
 assets/shots/
 assets/shots-barista/
-# Pixabay audio downloads — usable inside the finished videos, but the license forbids redistributing the files (see audio/CREDITS.md)
+# Pixabay audio downloads — usable inside the finished videos, but the license forbids redistributing the files (see audio/CREDITS.md).
+# Also holds sfx-*.wav, our own tones — regenerate with scripts/synth-sfx.py
 assets/audio/
 # Rendered videos — regenerate with scripts/render.js (final cut is committed explicitly)
 out/*
 !out/.keep
 !out/note-my-coffee-reel.mp4
 !out/note-my-coffee-reel-barista.mp4
+!out/note-my-coffee-reel-mission.mp4
 # Python bytecode (scripts/mix-audio.py is imported for checks)
 __pycache__/
