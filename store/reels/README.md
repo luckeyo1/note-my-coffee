@@ -8,6 +8,9 @@
 - **3편 · 게임 미션**(24.5초): 2편의 다이얼링을 오픈월드 액션 게임의 미션 한 판처럼. 미션 카드 → 미션 실패 → 재도전 → 미션 완료 →
   결과 화면 → 다음 날 체크포인트(다시 추출). 특정 게임의 이름·로고·글꼴·화면·음악은 쓰지 않고 장르 공통 문법만(브리프의 "지식재산권 선").
   `reel-mission.html`, `STORYBOARD-mission.md`
+- **4편 · 캐릭터**(25.0초): 가상 홈카페 사용자 **고양이 하루**가 말풍선으로 앱을 보여준다. "단맛은 기억나는데 몇 초였지?" → 어제 기록(29초)
+  → 그 기록이 남은 과정(타이머 · 맛 노트) → 늘어나는 팔로 다시 추출 → "오늘은 이 값부터". 고전 만화 문법만 빌린 새 캐릭터(원작을 따라 그리지 않음).
+  `reel-character.html`, `character.js`, `STORYBOARD-character.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -19,14 +22,16 @@
 | `reel-barista.html` | 2편 타임라인 |
 | `BRIEF-mission.md`, `STORYBOARD-mission*.md`, `REVIEW-codex-mission-v*.md` | 3편의 브리프 · 최종 콘티(와 Codex 제안, Claude 초안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-mission.html` | 3편 타임라인. 앱 화면은 2편 캡처(`assets/reel-barista/`)를 다시 쓰고, HUD · 컷신 · 배너는 폰 바깥이나 화면 전체에만 |
+| `BRIEF-character.md`, `STORYBOARD-character*.md`, `REVIEW-codex-character-*.md` | 4편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(캐릭터 후보 `-cat`, 렌더 v1 → v2, "게시 가능") |
+| `reel-character.html`, `character.js` | 4편 타임라인과 캐릭터(코드로 그린 SVG 고양이, 프레임마다 `pose()`로 자세를 계산). 색 조합 3안이 들어 있고 `?pal=tabby\|calico`로 바꿔 볼 수 있음(완성본은 `latte`) |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
-| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초, 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
+| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초, 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
 | `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
-| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 3편의 게임 신호음 `sfx-*.wav`는 `scripts/synth-sfx.py`가 여기에 만듦 |
+| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 3 · 4편의 합성 효과음 `sfx-*.wav`는 `scripts/synth-sfx.py`가 여기에 만듦 |
 
 ## 다시 만들기 (리포지토리 루트에서)
 
@@ -45,12 +50,16 @@ node store/reels/scripts/render.js store/reels/out/note-my-coffee-reel-barista.m
 # 3편 (2편 캡처를 그대로 씀) — 무음 렌더 후 사운드를 얹어 완성본으로
 node store/reels/scripts/render.js store/reels/out/reel-mission-silent.mp4 --page=reel-mission.html
 
+# 4편 (2편 캡처 + character.js) — 다른 색 조합은 --query=pal=tabby
+node store/reels/scripts/render.js store/reels/out/reel-character-silent.mp4 --page=reel-character.html
+
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
 python3 store/reels/scripts/mix-audio.py audio/cues-barista.json
-python3 store/reels/scripts/synth-sfx.py                                    # 3편 게임 신호음(직접 합성) → assets/audio/sfx-*.wav
+python3 store/reels/scripts/synth-sfx.py                                    # 3 · 4편 합성 효과음 → assets/audio/sfx-*.wav
 python3 store/reels/scripts/mix-audio.py audio/cues-mission.json            # reel-mission-silent.mp4 → note-my-coffee-reel-mission.mp4
+python3 store/reels/scripts/mix-audio.py audio/cues-character.json          # reel-character-silent.mp4 → note-my-coffee-reel-character.mp4
 ```
 
 ## 랜딩 페이지

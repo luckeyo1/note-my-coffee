@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 4 하루의 아침 (1080×1920)</title>
+<!-- 장면 순서와 대사는 STORYBOARD-character.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-character.html).
+     캐릭터 "하루"는 character.js(코드로 그린 SVG), 앱 화면은 2편의 실제 캡처(assets/reel-barista/). -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FCFAF6; --ink: #241C15; --ink-muted: #5A4F44; --clay: #B4532A;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #1a1410; overflow: hidden; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    transform-origin: 0 0; font-family: var(--sans); color: var(--ink);
+    background: radial-gradient(1300px 1100px at 50% 40%, #FFFDF9 0%, var(--cream) 55%, #F1EADF 100%);
+  }
+  .abs { position: absolute; }
+  .will { will-change: transform, opacity; }
+
+  /* kitchen: soft wall shapes + a counter whose top hides the character's waist */
+  #wall-a { left: -160px; top: 520px; width: 620px; height: 620px; border-radius: 50%; background: #F3E7D6; }
+  #wall-b { left: 700px; top: 1020px; width: 480px; height: 480px; border-radius: 50%; background: #F6ECDF; }
+  #counter { left: 0; top: 1400px; width: 1080px; height: 520px; z-index: 7;
+    background: linear-gradient(#D8B48C 0, #D8B48C 22px, #C49A70 22px, #C49A70 30px, #EADBC6 30px, #E3D0B6 100%); }
+
+  /* the character */
+  #haru { z-index: 6; overflow: visible; }
+
+  /* disclosure: this is a made-up user and an example record */
+  #tag { left: 72px; top: 248px; z-index: 12; font: 600 30px/1 var(--sans); color: var(--ink-muted); letter-spacing: -0.01em;
+    background: rgba(255, 255, 255, .75); border: 1.5px solid rgba(36, 28, 21, .12); padding: 10px 18px; border-radius: 999px; }
+
+  /* speech bubbles */
+  .bubble { left: 60px; top: 304px; width: 860px; z-index: 11; transform-origin: 30% 120%; }
+  .bubble .box { background: #fff; border-radius: 44px; padding: 30px 44px 34px; box-shadow: 0 18px 40px rgba(36, 28, 21, .12), 0 3px 8px rgba(36, 28, 21, .06); }
+  .bubble .tail { position: absolute; top: calc(100% - 2px); width: 70px; height: 70px; }
+  .bubble .tail path { fill: #fff; }
+  .bubble p { font-size: 58px; line-height: 1.22; font-weight: 800; letter-spacing: -0.035em; text-align: center; white-space: nowrap; }
+  .bubble p + p { margin-top: 2px; }
+  .bubble em { font-style: normal; color: var(--clay); }
+  .bubble .ch { opacity: 0; }
+
+  /* phone (same frame as reels 1–3) */
+  #phone { left: 430px; top: 540px; width: 600px; height: 1270px; border-radius: 72px; padding: 12px; transform-origin: 0 0; z-index: 4;
+    background: linear-gradient(145deg, #3a2f26 0%, #1d1611 45%, #2b221b 100%);
+    box-shadow: 0 50px 90px rgba(36, 28, 21, .28), 0 12px 24px rgba(36, 28, 21, .18), inset 0 0 0 2px rgba(255, 255, 255, .06); }
+  #screen { position: relative; width: 576px; height: 1246px; border-radius: 60px; overflow: hidden; background: var(--cream); }
+  #screen .layer { position: absolute; left: 0; top: 54px; width: 576px; height: 1192px; overflow: hidden; background: var(--cream); }
+  #screen .layer > img { position: absolute; left: 0; top: 0; width: 576px; }
+  #island { position: absolute; left: 50%; top: 12px; width: 140px; height: 38px; margin-left: -70px; border-radius: 19px; background: #120d0a; z-index: 9; }
+  #status { position: absolute; left: 0; top: 0; width: 576px; height: 54px; background: var(--cream); z-index: 8;
+    display: flex; align-items: center; justify-content: space-between; padding: 6px 44px 0 52px;
+    font: 600 21px/1 var(--sans); color: var(--ink); letter-spacing: -0.01em; }
+  #status .icons { display: flex; gap: 8px; align-items: center; }
+  #status .batt { width: 34px; height: 16px; border: 2px solid var(--ink); border-radius: 5px; padding: 2px; position: relative; }
+  #status .batt::after { content: ''; position: absolute; right: -5px; top: 4px; width: 3px; height: 6px; background: var(--ink); border-radius: 0 2px 2px 0; }
+  #status .batt i { display: block; height: 100%; width: 78%; background: var(--ink); border-radius: 2px; }
+  #status .sig { display: flex; gap: 2px; align-items: flex-end; height: 16px; }
+  #status .sig i { width: 4px; background: var(--ink); border-radius: 1px; }
+  .sheet { box-shadow: 0 -18px 40px rgba(36, 28, 21, .14); }
+  .clip { position: absolute; left: 0; width: 576px; overflow: hidden; }
+  .clip > img { position: absolute; left: 0; width: 576px; }
+  .ring { position: absolute; z-index: 7; border: 5px solid var(--clay); border-radius: 16px; pointer-events: none;
+    box-shadow: 0 0 0 8px rgba(180, 83, 42, .16); opacity: 0; visibility: hidden; }
+  .tap { position: absolute; z-index: 8; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%;
+    background: rgba(255, 255, 255, .55); border: 4px solid rgba(36, 28, 21, .55); opacity: 0; visibility: hidden; }
+  #yday { left: 580px; top: 524px; z-index: 9; font: 700 28px/1 var(--sans); color: var(--cream); background: var(--clay);
+    padding: 12px 22px; border-radius: 999px; box-shadow: 0 8px 18px rgba(158, 66, 29, .3); letter-spacing: -0.01em; }
+
+  /* 3. the top logbook card, lifted out of the phone and enlarged (a crop of the same capture) */
+  #card, #card2 { z-index: 5; overflow: hidden; border-radius: 22px; box-shadow: 0 30px 60px rgba(36, 28, 21, .25), 0 6px 14px rgba(36, 28, 21, .12); background: #fff; transform-origin: 0 0; }
+  #card img, #card2 img { position: absolute; left: 0; top: 0; }
+  #card .ring, #card2 .ring { border-width: 6px; }
+
+  /* 8. end card (text on the right, Haru waves on the left) */
+  #end { z-index: 10; }
+  #end-logo { left: 590px; top: 470px; width: 150px; height: 150px; filter: drop-shadow(0 16px 26px rgba(158, 66, 29, .28)); }
+  .end-c { left: 400px; width: 530px; text-align: center; }
+  #end-name { top: 650px; font-size: 60px; font-weight: 760; letter-spacing: -0.03em; }
+  #end-slogan { top: 750px; font-size: 56px; line-height: 1.22; font-weight: 740; letter-spacing: -0.035em; }
+  #end-slogan em { font-style: normal; color: var(--clay); }
+  #end-slogan .ln { display: block; overflow: hidden; }
+  #end-slogan .ln > span { display: inline-block; }
+  #end-cta { left: 665px; top: 940px; white-space: nowrap; background: var(--clay); color: var(--cream);
+    font-size: 40px; font-weight: 700; letter-spacing: -0.01em; padding: 28px 54px; border-radius: 999px; box-shadow: 0 16px 32px rgba(158, 66, 29, .30); }
+  #end-small { top: 1086px; font-size: 30px; line-height: 1.4; font-weight: 560; color: var(--ink-muted); }
+  #end-url { top: 1200px; font-family: var(--mono); font-size: 30px; font-weight: 500; color: var(--ink); letter-spacing: .01em; }
+
+  #hud { position: fixed; left: 8px; bottom: 8px; color: #ccc; font: 12px/1.4 var(--mono); }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wall-a" class="abs"></div>
+  <div id="wall-b" class="abs"></div>
+
+  <div id="phone" class="abs will">
+    <div id="screen">
+      <div id="island"></div>
+      <div id="status"><span id="clock">8:05</span><span class="icons"><span class="sig"><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:16px"></i></span><span class="batt"><i></i></span></span></div>
+      <div class="layer will" id="l-next"><img src="assets/reel-barista/next-shots.webp" alt=""></div>
+      <div class="layer will" id="l-t2"><img src="assets/reel-barista/s2-timer-stopped.webp" alt=""></div>
+      <div class="layer sheet will" id="l-v2"><img src="assets/reel-barista/s2-save-top.webp" alt=""><div class="clip" id="v2-clip"><img id="v2-a" src="assets/reel-barista/s2-save-top.webp" alt=""><div class="clip" id="v2-bw"><img id="v2-b" src="assets/reel-barista/s2-save-bottom.webp" alt=""></div></div></div>
+      <div class="layer will" id="l-rebrew"><img src="assets/reel-barista/rebrew.webp" alt=""><img id="rebrew-toast" src="assets/reel-barista/rebrew-toast.webp" alt=""></div>
+      <div class="ring" id="ring"></div>
+      <div class="ring" id="ring2"></div>
+      <div class="tap" id="tap"></div>
+    </div>
+  </div>
+  <div id="yday" class="abs will">어제 아침</div>
+  <div id="card" class="abs will"><img src="assets/reel-barista/next-shots.webp" alt=""><div class="ring" id="cring"></div><div class="tap" id="ctap"></div></div>
+  <div id="card2" class="abs will"><img src="assets/reel-barista/rebrew.webp" alt=""><div class="ring" id="cring2"></div></div>
+
+  <svg id="haru" class="abs will" xmlns="http://www.w3.org/2000/svg" aria-label="하루"></svg>
+  <div id="counter" class="abs"></div>
+
+  <div id="tag" class="abs">가상 캐릭터 하루 · 예시 기록</div>
+
+  <!-- speech bubbles: data-tail = x of the tail inside the bubble, data-dir = which way it leans -->
+  <div class="bubble abs will" id="b1" data-tail="440" data-dir="0"><div class="box"><p>단맛은 기억나는데</p><p><em>몇 초</em>였지?</p></div></div>
+  <div class="bubble abs will" id="b2" data-tail="140" data-dir="-1"><div class="box"><p>어제 기록을</p><p><em>열어 볼게요</em></p></div></div>
+  <div class="bubble abs will" id="b3" data-tail="140" data-dir="-1"><div class="box"><p>아, <em>단맛</em> 나던 잔.</p><p><em>29초</em>였네요.</p></div></div>
+  <div class="bubble abs will" id="b4" data-tail="140" data-dir="-1"><div class="box"><p>어제 <em>타이머</em>로 재고</p><p><em>맛 노트</em>까지 남겼거든요</p></div></div>
+  <div class="bubble abs will" id="b5" data-tail="140" data-dir="-1"><div class="box"><p>그 잔으로</p><p><em>다시 추출</em></p></div></div>
+  <div class="bubble abs will" id="b6" data-tail="140" data-dir="-1"><div class="box"><p>어제 <em>값</em>을</p><p>불러왔어요</p></div></div>
+  <div class="bubble abs will" id="b7" data-tail="440" data-dir="0"><div class="box"><p>오늘은 <em>이 값부터</em></p><p>내려볼게요</p></div></div>
+
+  <!-- 8. end card -->
+  <div id="end">
+    <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
+    <div id="end-name" class="abs end-c will">Note My Coffee</div>
+    <div id="end-slogan" class="abs end-c"><span class="ln"><span>어제의 좋은 한 잔,</span></span><span class="ln"><span><em>오늘의 기준으로.</em></span></span></div>
+    <div id="end-cta" class="abs will">첫 커피 기록하기 →</div>
+    <div id="end-small" class="abs end-c will">프로필 링크에서<br>첫 기록은 로그인 없이</div>
+    <div id="end-url" class="abs end-c will">note-my-coffee.web.app</div>
+  </div>
+</div>
+<div id="hud"></div>
+
+<script src="character.js"></script>
+<script>
+(() => {
+  const DURATION = 25.0, FPS = 30;
+  const RENDER = new URLSearchParams(location.search).get('render') === '1';
+  if (RENDER) document.body.classList.add('render');
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const A = 'assets/reel-barista/';
+
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const E = {
+    lin: (x) => x,
+    out: (x) => 1 - Math.pow(1 - x, 3),
+    out5: (x) => 1 - Math.pow(1 - x, 5),
+    in: (x) => x * x * x,
+    io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+    back: (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  };
+  const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+  const between = (t, a, b) => t >= a && t < b;
+
+  // ---------- geometry (captures are 390 CSS px wide → 576 px in the phone) ----------
+  const K = 576 / 390, LAYER_TOP = 54, LAYER_H = 1192, PHONE = { x: 430, y: 540, s: 0.74 };
+  let R = {};
+  const toScreen = (r) => ({ x: r.x * K, y: r.y * K + LAYER_TOP, w: r.w * K, h: r.h * K });
+  const toStage = (r) => { const s = toScreen(r); return { x: PHONE.x + PHONE.s * (12 + s.x), y: PHONE.y + PHONE.s * (12 + s.y), w: s.w * PHONE.s, h: s.h * PHONE.s }; };
+  function ringBox(el, t, spans, map, pad = 10) {
+    for (const [a, b, rc, pop = 1.15] of spans) {
+      if (t >= a && t <= b && rc) {
+        const r = map(rc);
+        const k = P(t, a, a + 0.25, E.back), o = Math.min(P(t, a, a + 0.15), 1 - P(t, b - 0.15, b));
+        Object.assign(el.style, { left: (r.x - pad) + 'px', top: (r.y - pad) + 'px', width: (r.w + pad * 2) + 'px', height: (r.h + pad * 2) + 'px' });
+        show(el, o, `scale(${lerp(pop, 1, k)})`);
+        return;
+      }
+    }
+    show(el, 0);
+  }
+  function tapAt(el, t, taps, map = toScreen) {
+    for (const [a, rc] of taps) {
+      if (t >= a && t <= a + 0.45 && rc) {
+        const r = map(rc), k = P(t, a, a + 0.45, E.out);
+        Object.assign(el.style, { left: (r.x + r.w / 2) + 'px', top: (r.y + r.h / 2) + 'px' });
+        show(el, Math.min(P(t, a, a + 0.06), 1 - P(t, a + 0.2, a + 0.45)), `scale(${lerp(0.55, 1.35, k)})`);
+        return;
+      }
+    }
+    show(el, 0);
+  }
+  const SEAM = 60;
+  function scrollPair(clipEl, a, bWrap, b, box, D, s) {
+    Object.assign(clipEl.style, { top: box.y * K + 'px', height: box.h * K + 'px' });
+    a.style.top = (-box.y - s) * K + 'px';
+    Object.assign(bWrap.style, { top: (D - s + SEAM) * K + 'px', height: (box.h - SEAM) * K + 'px' });
+    b.style.top = -(box.y + SEAM) * K + 'px';
+  }
+
+  // ---------- timeline (STORYBOARD-character.md) ----------
+  const T = { s2: 1.8, s3: 4.6, s4: 8.0, s5: 11.0, tap: 12.4, s6: 13.0, s7: 17.2, end: 20.6 };
+  // bubble: [id, typing starts, leaves]
+  const BUBBLES = [['b1', -0.45, 1.75], ['b2', 1.95, 4.45], ['b3', 4.75, 7.85], ['b4', 8.1, 10.85], ['b5', 11.1, 12.85], ['b6', 13.2, 17.0], ['b7', 17.45, 20.35]];
+  const CPS = 0.045; // seconds per character while typing
+
+  // ---------- character ----------
+  const PALETTE = new URLSearchParams(location.search).get('pal') || 'latte';
+  const haruEl = $('#haru'), haru = Character(haruEl, PALETTE);
+  // place: head centre x, top = stage y of viewBox y 80 (just above the ear tips), scale (1 viewBox unit = s px)
+  function place(cx, top, s) {
+    Object.assign(haruEl.style, { width: 800 * s + 'px', height: 1600 * s + 'px', left: (cx - 400 * s) + 'px', top: (top - 80 * s) + 'px' });
+  }
+  const BIG = [540, 640, 1.25], SMALL = [215, 760, 0.8], CORNER = [222, 972, 0.74];
+  const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+  const mixArm = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+  const counterV = (pos) => 80 + (1400 - pos[1]) / pos[2]; // the counter top, in viewBox units, for this framing
+  const toView = (pos, x, y) => [300 + (x - pos[0]) / pos[2], 80 + (y - pos[1]) / pos[2]];
+  const CHIN = [378, 478, -40], CHEER = [474, 470, 46];
+  const bump = (t, a, d) => Math.sin(Math.PI * clamp((t - a) / d)); // 0 → 1 → 0 over d seconds
+
+  // speech: is anyone typing at t? (mouth flaps while a bubble types)
+  function typing(t) {
+    for (const [id, a] of BUBBLES) {
+      const n = $$('.ch', $('#' + id)).length;
+      if (t >= a && t < a + n * CPS + 0.05) return true;
+    }
+    return false;
+  }
+
+  function haruAt(t) {
+    // position / size by scene
+    let pos;
+    if (t < T.s2) pos = BIG;
+    else if (t < T.s7) pos = mix(BIG, SMALL, P(t, T.s2, T.s2 + 0.5, E.io));
+    else if (t < T.end) pos = mix(SMALL, BIG, P(t, T.s7, T.s7 + 0.5, E.io));
+    else pos = mix(BIG, CORNER, P(t, T.end, T.end + 0.5, E.io));
+    place(...pos);
+    const cv = counterV(pos);
+
+    const p = { mugL: true, steam: false };
+    // left paw keeps the (empty) mug in front of the chest; right paw rests on the counter between gestures
+    p.armL = [222, Math.min(640, cv - 56), 24];
+    const rest = [432, Math.min(cv - 30, 720), 70]; // paw on the hip
+    let armR = rest;
+    if (t < T.s2) armR = mixArm(rest, CHIN, P(t, 0.45, 0.8, E.io) * (1 - P(t, T.s2 - 0.15, T.s2 + 0.25, E.io)));
+    else if (t < T.s7) {
+      // scene 5: the noodle arm stretches over to 「이 레시피로 다시 추출 →」, presses it at T.tap, springs back
+      const N = R.nextCards;
+      if (N) {
+        const cd = cardAt(t), rb = N[0].rebrew;
+        // the paw touches the lifted card's button at its lower-left corner, so the label and arrow stay readable
+        const b = { x: cd.x + (rb.x - cd.c.x) * K * cd.s, y: cd.y + (rb.y - cd.c.y) * K * cd.s, h: rb.h * K * cd.s };
+        const [bx, by] = toView(pos, b.x + 4, b.y + b.h + 4);
+        const reach = P(t, 11.85, 12.25, E.back) * (1 - P(t, 12.65, 13.0, E.io));
+        const k = bump(t, T.tap - 0.05, 0.22);
+        armR = mixArm(rest, [bx + 5 * k, by - 7 * k, 20], reach);
+      }
+    } else if (t < T.end) armR = mixArm(rest, CHEER, P(t, 19.0, 19.3, E.back) * (1 - P(t, T.end - 0.1, T.end + 0.2, E.io)));
+    else {
+      const k = P(t, T.end + 0.3, T.end + 0.65, E.back);
+      const w = Math.sin((t - T.end - 0.5) * 2 * Math.PI * 1.5) * 26 * P(t, T.end + 0.55, T.end + 0.85);
+      armR = mixArm(rest, [566 + w * 0.6, 420 + w * 0.4, 52], k); // waves at shoulder height, out to the side
+    }
+    p.armR = armR;
+
+    // face
+    const aha = bump(t, 4.72, 0.5); // "아," — eyes pop, ears up
+    p.wide = aha; p.pop = aha; p.ears = aha + 0.6 * bump(t, T.tap - 0.15, 0.4) - 0.5 * P(t, 0.5, 0.8) * (1 - P(t, T.s2 - 0.2, T.s2));
+    p.look = t < T.s2 ? -0.2 * P(t, 0.5, 0.8) : t < T.s7 ? P(t, T.s2, T.s2 + 0.4) * (1 - aha) : t < T.end ? 0 : 0.5;
+    p.lookY = t < T.s2 ? -0.7 * P(t, 0.5, 0.8) * (1 - P(t, T.s2 - 0.2, T.s2)) : 0;
+    p.headTilt = t < T.s2 ? 9 * P(t, 0.4, 0.8, E.io) : t < T.s7 ? -4 : t < T.end ? -3 : -6;
+    p.brows = t < T.s2 ? 0.5 * P(t, 0.4, 0.8) : 0;
+    p.quirk = t < T.s2 ? P(t, 0.4, 0.8) * (1 - P(t, T.s2 - 0.2, T.s2)) : 0;
+    p.headY = 0; p.squash = 1;
+    for (const n of [5.35, 6.65, 14.9, 18.7]) { const k = bump(t, n, 0.35); p.headY += 12 * k; p.squash -= 0.04 * k; } // nods
+    p.squash += 0.05 * aha;
+    p.eyes = between(t, 5.25, 7.7) || between(t, 14.7, 16.6) || between(t, 18.6, 20.4) || t >= T.end + 0.2 ? 'happy' : 'open';
+    let blink = 0;
+    for (const n of [1.25, 3.6, 9.4, 11.5, 17.9, 23.2]) blink = Math.max(blink, 1 - Math.abs((t - n) / 0.08));
+    p.blink = clamp(blink);
+    p.tail = 0.45 * Math.sin(t * 2.4) + 0.4 * bump(t, 5.3, 0.6) + 0.4 * bump(t, 18.6, 0.6);
+    if (typing(t)) p.mouth = Math.floor(t / 0.09) % 2 ? 'talk' : (p.eyes === 'happy' ? 'grin' : 'smile');
+    else if (aha > 0.05) p.mouth = 'o';
+    else if (t < T.s2) p.mouth = 'hmm';
+    else p.mouth = p.eyes === 'happy' ? 'grin' : 'smile';
+    haru.pose(p);
+  }
+
+  // ---------- bubbles ----------
+  function setupBubbles() {
+    for (const [id] of BUBBLES) {
+      const el = $('#' + id);
+      // split text into per-character spans (keeps <em>)
+      $$('p', el).forEach((pEl) => {
+        const walk = (node) => {
+          for (const ch of [...node.childNodes]) {
+            if (ch.nodeType === 3) {
+              const frag = document.createDocumentFragment();
+              for (const c of ch.textContent) { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; frag.appendChild(s); }
+              ch.replaceWith(frag);
+            } else walk(ch);
+          }
+        };
+        walk(pEl);
+      });
+      const tx = +el.dataset.tail, dir = +el.dataset.dir;
+      const tail = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      tail.setAttribute('class', 'tail'); tail.setAttribute('viewBox', '0 0 70 70');
+      tail.style.left = (tx - 35) + 'px';
+      tail.innerHTML = dir < 0 ? '<path d="M 18 0 L 62 0 Q 30 30 6 66 Q 20 30 18 0 Z"/>' : '<path d="M 12 0 L 58 0 Q 44 34 38 68 Q 28 34 12 0 Z"/>';
+      el.appendChild(tail);
+      el.style.transformOrigin = `${tx}px 120%`;
+    }
+  }
+  function bubbleAt(el, t, a, out) {
+    const chars = $$('.ch', el);
+    const tin = a - 0.02; // the bubble pops with its first character, never empty
+    const k = P(t, tin, tin + 0.28, E.back), o = Math.min(P(t, tin, tin + 0.12), 1 - P(t, out, out + 0.18));
+    show(el, between(t, tin, out + 0.18) ? o : 0, `scale(${lerp(0.82, 1, k) * (1 - 0.05 * P(t, out, out + 0.18))})`);
+    const n = Math.floor((t - a) / CPS) + 1;
+    chars.forEach((c, i) => { c.style.opacity = i < n ? 1 : 0; });
+  }
+
+  // ---------- elements ----------
+  const phone = $('#phone'), clock = $('#clock'), card = $('#card'), cardImg = $('#card img'), card2 = $('#card2'), card2Img = $('#card2 img');
+  // the taste-note words of the top logbook card, without the star row before them (stars are Haru's own score for the cup)
+  const noteText = (n) => n && { x: 88, y: n.notes.y, w: 118, h: n.notes.h };
+  const TIME_ROW = { x: 14, y: 322, w: 362, h: 72 };
+  // where the lifted logbook card is at t: stage rect (x, y), scale s (card px per 576-wide capture px), opacity o
+  function cardAt(t) {
+    const c = R.nextCards && R.nextCards[0].card;
+    if (!c) return null;
+    const from = toStage(c), W = 540, to = { x: 390, y: 580, w: W };
+    let k = 0, o = 0;
+    if (between(t, T.s3, T.s4)) { k = P(t, T.s3, T.s3 + 0.45, E.io); o = 1 - P(t, 7.8, 7.98); }
+    else if (between(t, T.s5, T.s6)) { k = P(t, T.s5 + 0.05, T.s5 + 0.5, E.io); o = 1 - P(t, 12.8, 12.98); }
+    const r = { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k), w: lerp(from.w, to.w, k) };
+    return { c, x: r.x, y: r.y, s: r.w / (c.w * K), o };
+  } // 추출 시간 · 프로 범위 · 29.0 sec · IDEAL on the rebrew console
+  const lNext = $('#l-next'), lT2 = $('#l-t2'), lV2 = $('#l-v2'), lRebrew = $('#l-rebrew');
+
+  async function seek(t) {
+    haruAt(t);
+    for (const [id, a, out] of BUBBLES) bubbleAt($('#' + id), t, a, out);
+
+    // ---- phone: in from the right at 2.0, out at 17.1 ----
+    {
+      const kin = P(t, 2.0, 2.5, E.out), kout = P(t, T.s7 - 0.1, T.s7 + 0.3, E.in);
+      show(phone, kin <= 0 || kout >= 1 ? 0 : 1, `translateX(${(1 - kin) * 700 + kout * 700}px) scale(${PHONE.s})`);
+      clock.textContent = between(t, T.s4, T.s5) ? '8:16' : '8:05';
+      show(lNext, t < T.s4 || between(t, T.s5, T.s6 + 0.45) ? 1 : 0);
+      show(lT2, between(t, T.s4, T.s5) ? 1 : 0);
+      const kv = P(t, 9.3, 9.65, E.out);
+      show(lV2, between(t, 9.3, T.s5) ? 1 : 0, `translateY(${(1 - kv) * LAYER_H}px)`);
+      if (R.s2SaveBox) scrollPair($('#v2-clip'), $('#v2-a'), $('#v2-bw'), $('#v2-b'), R.s2SaveBox, R.s2SaveScroll, R.s2SaveScroll);
+      const kr = P(t, T.s6, T.s6 + 0.4, E.out);
+      show(lRebrew, t < T.s6 ? 0 : 1, `translateX(${(1 - kr) * 576}px)`);
+      $('#rebrew-toast').style.opacity = 1 - P(t, 15.9, 16.2, E.io);
+      const N = R.nextCards || [];
+      ringBox($('#ring'), t, [[3.3, 4.45, noteText(N[0])], [8.35, 9.25, R.s2Time], [9.8, 10.3, R.s2Notes], [10.35, 10.85, R.s2Result, 1.03],
+        [13.55, 14.25, R.rebrewTime]], toScreen);
+      show($('#ring2'), 0);
+      show($('#tap'), 0);
+      const ky = P(t, T.s4 + 0.1, T.s4 + 0.35, E.back), oy = Math.min(P(t, T.s4 + 0.1, T.s4 + 0.25), 1 - P(t, T.s5 - 0.15, T.s5));
+      show($('#yday'), between(t, T.s4, T.s5) ? oy : 0, `scale(${lerp(0.7, 1, ky)})`);
+    }
+    // ---- 3 and 5. the top card lifts out of the phone and grows ----
+    {
+      const N = R.nextCards || [], cd = cardAt(t);
+      if (cd) {
+        const c = cd.c;
+        Object.assign(card.style, { left: cd.x + 'px', top: cd.y + 'px', width: c.w * K + 'px', height: c.h * K + 'px' });
+        Object.assign(cardImg.style, { width: '576px', left: -c.x * K + 'px', top: -c.y * K + 'px' });
+        show(card, cd.o, `scale(${cd.s})`);
+        const inCard = (rc) => ({ x: (rc.x - c.x) * K, y: (rc.y - c.y) * K, w: rc.w * K, h: rc.h * K });
+        ringBox($('#cring'), t, [[5.3, 6.45, noteText(N[0]), 1.08], [6.55, 7.75, N[0].time], [11.5, 12.8, N[0].rebrew, 1.06]], inCard, 8);
+        tapAt($('#ctap'), t, [[T.tap, { x: N[0].rebrew.x + 2, y: N[0].rebrew.y + N[0].rebrew.h, w: 0, h: 0 }]], inCard); // ripple where the paw touches, not over the label
+      }
+    }
+    // ---- 6. the loaded time row lifts out of the console, big ----
+    {
+      const c = TIME_ROW, from = toStage(c), W = 560, to = { x: 380, y: 820, w: W };
+      const k = P(t, 14.3, 14.75, E.io) * (1 - P(t, 16.5, 16.9, E.io));
+      const r = { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k), w: lerp(from.w, to.w, k) };
+      Object.assign(card2.style, { left: r.x + 'px', top: r.y + 'px', width: c.w * K + 'px', height: c.h * K + 'px' });
+      Object.assign(card2Img.style, { width: '576px', left: -c.x * K + 'px', top: -c.y * K + 'px' });
+      show(card2, between(t, 14.3, 16.9) ? 1 : 0, `scale(${r.w / (c.w * K)})`);
+      const inCard = (rc) => ({ x: (rc.x - c.x) * K, y: (rc.y - c.y) * K, w: rc.w * K, h: rc.h * K });
+      ringBox($('#cring2'), t, [[14.75, 16.45, R.rebrewTime, 1.08]], inCard, 8);
+    }
+    // ---- disclosure tag: from the first frame to the end ----
+    show($('#tag'), 1);
+
+    // ---- 8. end card ----
+    {
+      const t0 = T.end + 0.15;
+      const kl = P(t, t0, t0 + 0.4, E.back), klo = P(t, t0, t0 + 0.2);
+      show($('#end-logo'), klo, `scale(${lerp(0.55, 1, kl)})`);
+      const kn = P(t, t0 + 0.1, t0 + 0.45);
+      show($('#end-name'), kn, `translateY(${lerp(30, 0, kn)}px)`);
+      const sl = $('#end-slogan');
+      $$('.ln > span', sl).forEach((s, i) => {
+        const k = P(t, t0 + 0.2 + i * 0.07, t0 + 0.6 + i * 0.07, E.out5);
+        s.style.transform = `translateY(${(1 - k) * 105}%)`; s.style.opacity = k;
+      });
+      sl.style.visibility = t < t0 + 0.15 ? 'hidden' : 'visible';
+      const kc = P(t, t0 + 0.35, t0 + 0.7, E.back), kco = P(t, t0 + 0.35, t0 + 0.55);
+      show($('#end-cta'), kco, `translateX(-50%) scale(${lerp(0.8, 1, kc)})`);
+      const ks = P(t, t0 + 0.4, t0 + 0.62);
+      show($('#end-small'), ks, `translateY(${lerp(16, 0, ks)}px)`);
+      const ku = P(t, t0 + 0.45, t0 + 0.7);
+      show($('#end-url'), ku, `translateY(${lerp(16, 0, ku)}px)`);
+    }
+  }
+
+  async function ready() {
+    R = await (await fetch(A + 'rects.json')).json();
+    setupBubbles();
+    const text = $('#stage').textContent + '0123456789.→·—';
+    const loads = [];
+    for (const w of [560, 600, 700, 740, 760, 800]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [400, 500]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
+    await Promise.all(loads);
+    await document.fonts.ready;
+    await Promise.all($$('#stage img').map(im => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready() };
+
+  if (!RENDER) {
+    const fit = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>

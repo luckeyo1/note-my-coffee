@@ -1,4 +1,4 @@
-"""Synthesize the short game-style signals for the mission reel (reel 3) into assets/audio/.
+"""Synthesize short signals for reels 3 and 4 into assets/audio/.
 
 They are our own tones (sine / soft square / filtered noise), not imitations of any game's sounds, so the
 script is committed and its output is not (assets/audio/ is gitignored): run it once before mix-audio.py.
@@ -9,6 +9,9 @@ Writes: sfx-mission.wav  (mission card lands: low hit + two rising notes)
         sfx-check.wav    (objective ticked: a short two-note blip)
         sfx-complete.wav (mission complete: rising arpeggio + held chord)
         sfx-save.wav     (saved / checkpoint: soft two-note chime)
+        sfx-bubble.wav   (reel 4: a speech bubble pops up — a short rising "bloop")
+        sfx-boing.wav    (reel 4: the cartoon arm stretches out — a springy twang with decaying vibrato)
+        sfx-boing-back.wav (reel 4: the arm springs back — shorter, falling)
 """
 import subprocess
 from pathlib import Path
@@ -63,6 +66,14 @@ def noise_hit(dur, release=0.05, cutoff=2500):
     return y * env(len(y), 0.001, release)
 
 
+def sweep(dur, f0, f1, tau, release, attack=0.002, vib=0.0, vib_rate=0.0, vib_tau=0.2, harm=0.0):
+    """Sine gliding from f0 toward f1 (time constant tau), optional decaying vibrato and 2nd harmonic."""
+    x = t(dur)
+    f = f1 + (f0 - f1) * np.exp(-x / tau) + vib * np.exp(-x / vib_tau) * np.sin(2 * np.pi * vib_rate * x)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) + harm * np.sin(2 * ph)) * env(len(x), attack, release)
+
+
 def seq(parts, total):
     """parts: (start_s, signal, gain_db)"""
     y = np.zeros(int(total * SR))
@@ -107,6 +118,15 @@ def main():
     write("sfx-save", seq([
         (0.0, note(A5, 0.35, "bell", 0.14), -4), (0.11, note(E6, 0.5, "bell", 0.22), -5),
     ], 0.7))
+    write("sfx-bubble", seq([
+        (0.0, sweep(0.14, 330, 820, 0.03, 0.045), 0), (0.0, noise_hit(0.03, 0.006, 3500), -22),
+    ], 0.16))
+    write("sfx-boing", seq([
+        (0.0, sweep(0.6, 150, 300, 0.07, 0.28, vib=55, vib_rate=13, vib_tau=0.3, harm=0.35), 0),
+    ], 0.62))
+    write("sfx-boing-back", seq([
+        (0.0, sweep(0.35, 330, 170, 0.08, 0.14, vib=35, vib_rate=15, vib_tau=0.18, harm=0.3), 0),
+    ], 0.37))
 
 
 if __name__ == "__main__":
