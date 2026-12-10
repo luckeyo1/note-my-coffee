@@ -211,6 +211,7 @@
 
 <script src="character.js"></script>
 <script src="character-ink.js"></script>
+<script src="character-street.js"></script>
 <script>
 (() => {
   const DURATION = 25.0, FPS = 30;
@@ -278,12 +279,12 @@
 
   // ---------- character ----------
   const QS = new URLSearchParams(location.search);
-  const LOOK = QS.get('look') || '', INKLOOK = LOOK === 'ink', STREET = LOOK === 'street' || INKLOOK;
+  const CAST = QS.get('cast'), LOOK = CAST ? 'ink' : (QS.get('look') || ''), INKLOOK = LOOK === 'ink', STREET = LOOK === 'street' || INKLOOK;
   const PALETTE = QS.get('pal') || 'latte', OUTFIT = QS.get('outfit') || (INKLOOK ? 'stripe' : 'apron');
   if (STREET) document.body.classList.add('street');
   if (INKLOOK) document.body.classList.add('ink');
   if (QS.get('bg')) document.getElementById('stage').style.setProperty('--bg', '#' + QS.get('bg'));
-  const haruEl = $('#haru'), haru = INKLOOK ? CharacterInk(haruEl, { outfit: OUTFIT })
+  const haruEl = $('#haru'), haru = CAST ? CharacterStreet(haruEl, { cast: CAST }) : INKLOOK ? CharacterInk(haruEl, { outfit: OUTFIT })
     : Character(haruEl, PALETTE, STREET ? { outfit: OUTFIT, pie: true, line: 10, sticker: true, print: true } : { outfit: OUTFIT });
   // place: head centre x, top = stage y of viewBox y 80 (just above the ear tips), scale (1 viewBox unit = s px)
   function place(cx, top, s) {
@@ -291,6 +292,7 @@
   }
   let HEAD = { x: 540, y: 952, s: 1.25 };
   const BIG = [540, 640, 1.25], SMALL = [215, 760, 0.8], CORNER = [222, 972, 0.74];
+  const FULL = [215, 649, 0.62]; // street cast: the end card shows the whole figure, shoes on the counter top
   const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const mixArm = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const counterV = (pos) => 80 + (1400 - pos[1]) / pos[2]; // the counter top, in viewBox units, for this framing
@@ -313,7 +315,7 @@
     if (t < T.s2) pos = BIG;
     else if (t < T.s7) pos = mix(BIG, SMALL, P(t, T.s2, T.s2 + 0.5, E.io));
     else if (t < T.end) pos = mix(SMALL, BIG, P(t, T.s7, T.s7 + 0.5, E.io));
-    else pos = mix(BIG, CORNER, P(t, T.end, T.end + 0.5, E.io));
+    else pos = mix(BIG, CAST ? FULL : CORNER, P(t, T.end, T.end + 0.5, E.io));
     place(...pos);
     HEAD = { x: pos[0], y: pos[1] + 250 * pos[2], s: pos[2] }; // head centre on the stage
     if (STREET) $('#rays').style.transform = `translate(${HEAD.x}px, ${HEAD.y}px) rotate(${t * 5}deg) scale(${0.6 + 0.4 * pos[2] / BIG[2]})`;
@@ -365,6 +367,7 @@
     else if (aha > 0.05) p.mouth = 'o';
     else if (t < T.s2) p.mouth = 'hmm';
     else p.mouth = p.eyes === 'happy' ? 'grin' : 'smile';
+    p.boil = Math.floor(t * FPS / 4); // hand-inked line boil (street cast only)
     haru.pose(p);
   }
 
@@ -485,6 +488,8 @@
         iris.style.visibility = 'visible';
       } else iris.style.visibility = 'hidden';
     }
+    // ---- street cast: the counter drops a little at the end card so the whole figure stands on it ----
+    if (CAST) { const kd = `translateY(${76 * P(t, T.end, T.end + 0.5, E.io)}px)`; $('#counter').style.transform = kd; $('#stickers').style.transform = kd; }
     // ---- disclosure tag: from the first frame to the end ----
     show($('#tag'), 1);
 
