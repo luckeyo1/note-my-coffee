@@ -132,6 +132,7 @@
   body.ink #rays, body.ink #wall-a, body.ink #wall-b, body.ink #vig { display: none; }
   body.ink #counter { background: linear-gradient(#1C1916 0 9px, rgba(28, 25, 22, .13) 9px), var(--bg, #EE6A35); }
   body.ink #grain { opacity: .38; }
+  body.clean #grain { display: none; } /* adult cast: clean flat colour, no film grain */
   body.ink .stk.time { background: var(--ink); color: #FFFDF7; box-shadow: 6px 6px 0 #FFFDF7; }
   #end > .abs { z-index: 10; }
   #end > #end-panel { left: 396px; top: 436px; width: 538px; height: 850px; z-index: 5; display: none; background: #FFFDF7;
@@ -227,6 +228,7 @@
 <script src="character.js"></script>
 <script src="character-ink.js"></script>
 <script src="character-street.js"></script>
+<script src="character-adult.js"></script>
 <script>
 (() => {
   const DURATION = 25.0, FPS = 30;
@@ -294,25 +296,31 @@
 
   // ---------- character ----------
   const QS = new URLSearchParams(location.search);
-  const CAST = QS.get('cast'), LOOK = CAST ? 'ink' : (QS.get('look') || ''), INKLOOK = LOOK === 'ink', STREET = LOOK === 'street' || INKLOOK;
+  // ?adult=a|b|c: the grown-up cast (character-adult.js); ?cast=a|b|c: the chunky street cast; both use the ink look
+  const ADULT = QS.get('adult'), CAST = QS.get('cast') || (ADULT ? 'adult' : null);
+  const LOOK = CAST ? 'ink' : (QS.get('look') || ''), INKLOOK = LOOK === 'ink', STREET = LOOK === 'street' || INKLOOK;
   const PALETTE = QS.get('pal') || 'latte', OUTFIT = QS.get('outfit') || (INKLOOK ? 'stripe' : 'apron');
   if (STREET) document.body.classList.add('street');
   if (INKLOOK) document.body.classList.add('ink');
+  if (ADULT) document.body.classList.add('clean');
   if (QS.get('bg')) document.getElementById('stage').style.setProperty('--bg', '#' + QS.get('bg'));
-  const haruEl = $('#haru'), haru = CAST ? CharacterStreet(haruEl, { cast: CAST }) : INKLOOK ? CharacterInk(haruEl, { outfit: OUTFIT })
+  const haruEl = $('#haru'), haru = ADULT ? CharacterAdult(haruEl, { cast: ADULT }) : CAST ? CharacterStreet(haruEl, { cast: CAST }) : INKLOOK ? CharacterInk(haruEl, { outfit: OUTFIT })
     : Character(haruEl, PALETTE, STREET ? { outfit: OUTFIT, pie: true, line: 10, sticker: true, print: true } : { outfit: OUTFIT });
   // place: head centre x, top = stage y of viewBox y 80 (just above the ear tips), scale (1 viewBox unit = s px)
   function place(cx, top, s) {
     Object.assign(haruEl.style, { width: 800 * s + 'px', height: 1600 * s + 'px', left: (cx - 400 * s) + 'px', top: (top - 80 * s) + 'px' });
   }
   let HEAD = { x: 540, y: 952, s: 1.25 };
-  const BIG = [540, 640, 1.25], SMALL = [215, 760, 0.8], CORNER = [222, 972, 0.74];
-  const FULL = [215, 649, 0.62]; // street cast: the end card shows the whole figure, shoes on the counter top
+  // framings and hand anchors; a character module can supply its own (the adult cast has real-ish proportions)
+  const AN = Object.assign({ headY: 330, BIG: [540, 640, 1.25], SMALL: [215, 760, 0.8], FULL: [215, 649, 0.62],
+    armL: [222, 640, 24], rest: [432, 720, 70], chin: [378, 478, -40], cheer: [474, 470, 46], wave: [566, 420, 52], shoulderR: [360, 450], hop: 1 }, haru.anchors || {});
+  const BIG = AN.BIG, SMALL = AN.SMALL, CORNER = [222, 972, 0.74];
+  const FULL = AN.FULL; // street casts: the end card shows the whole figure, shoes on the counter top
   const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const mixArm = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
   const counterV = (pos) => 80 + (1400 - pos[1]) / pos[2]; // the counter top, in viewBox units, for this framing
   const toView = (pos, x, y) => [300 + (x - pos[0]) / pos[2], 80 + (y - pos[1]) / pos[2]];
-  const CHIN = [378, 478, -40], CHEER = [474, 470, 46];
+  const CHIN = AN.chin, CHEER = AN.cheer;
   const bump = (t, a, d) => Math.sin(Math.PI * clamp((t - a) / d)); // 0 → 1 → 0 over d seconds
 
   // speech: is anyone typing at t? (mouth flaps while a bubble types)
@@ -332,14 +340,14 @@
     else if (t < T.end) pos = mix(SMALL, BIG, P(t, T.s7, T.s7 + 0.5, E.io));
     else pos = mix(BIG, CAST ? FULL : CORNER, P(t, T.end, T.end + 0.5, E.io));
     place(...pos);
-    HEAD = { x: pos[0], y: pos[1] + 250 * pos[2], s: pos[2] }; // head centre on the stage
+    HEAD = { x: pos[0], y: pos[1] + (AN.headY - 80) * pos[2], s: pos[2] }; // head centre on the stage
     if (STREET) $('#rays').style.transform = `translate(${HEAD.x}px, ${HEAD.y}px) rotate(${t * 5}deg) scale(${0.6 + 0.4 * pos[2] / BIG[2]})`;
     const cv = counterV(pos);
 
     const p = { mugL: true, steam: false };
     // left paw keeps the (empty) mug in front of the chest; right paw rests on the counter between gestures
-    p.armL = [222, Math.min(640, cv - 56), 24];
-    const rest = [432, Math.min(cv - 30, 720), 70]; // paw on the hip
+    p.armL = [AN.armL[0], Math.min(AN.armL[1], cv - 56), AN.armL[2]];
+    const rest = [AN.rest[0], Math.min(cv - 30, AN.rest[1]), AN.rest[2]]; // paw on the hip
     let armR = rest;
     if (t < T.s2) armR = mixArm(rest, CHIN, P(t, 0.45, 0.8, E.io) * (1 - P(t, T.s2 - 0.15, T.s2 + 0.25, E.io)));
     else if (t < T.s7) {
@@ -354,7 +362,7 @@
         const k = bump(t, T.tap - 0.05, 0.22);
         if (CAST) {
           // street cast: one finger pokes the corner; the hand stops a finger's length short, below and left of the label
-          const [fx, fy] = toView(pos, b.x + 2, b.y + b.h - 2), dx = fx - 360, dy = fy - 450, L = Math.hypot(dx, dy) || 1;
+          const [fx, fy] = toView(pos, b.x + 2, b.y + b.h - 2), dx = fx - AN.shoulderR[0], dy = fy - AN.shoulderR[1], L = Math.hypot(dx, dy) || 1;
           armR = mixArm(rest, [fx - dx / L * 76 + 4 * k, fy - dy / L * 76 - 6 * k, 20], reach);
           p.pointR = reach > 0.6;
         } else armR = mixArm(rest, [bx + 5 * k, by - 7 * k, 20], reach);
@@ -363,7 +371,7 @@
     else {
       const k = P(t, T.end + 0.3, T.end + 0.65, E.back);
       const w = Math.sin((t - T.end - 0.5) * 2 * Math.PI * 1.5) * 26 * P(t, T.end + 0.55, T.end + 0.85);
-      armR = mixArm(rest, [566 + w * 0.6, 420 + w * 0.4, 52], k); // waves at shoulder height, out to the side
+      armR = mixArm(rest, [AN.wave[0] + w * 0.6, AN.wave[1] + w * 0.4, AN.wave[2]], k); // waves at shoulder height, out to the side
     }
     p.armR = armR;
 
@@ -380,10 +388,11 @@
     p.squash += 0.05 * aha;
     p.eyes = between(t, 5.25, 7.7) || between(t, 14.7, 16.6) || between(t, 18.6, 20.4) || t >= T.end + 0.2 ? 'happy' : 'open';
     if (CAST) {
-      p.lid = t < T.s2 ? 0.3 : 0.12;
+      if (ADULT) p.lidAdd = t < T.s2 ? 0.2 : 0; // each grown-up has a resting lid; the hook droops it a little more
+      else p.lid = t < T.s2 ? 0.3 : 0.12;
       p.qm = 1 - P(t, 1.55, 1.75); // up from the first frame (the cover frame shows the puzzle)
       p.sweat = P(t, 0.7, 1.0) * (1 - P(t, 1.55, 1.75));
-      p.bodyY = -46 * bump(t, 4.72, 0.42) - 40 * bump(t, 14.75, 0.4) - 24 * bump(t, 19.0, 0.36);
+      p.bodyY = AN.hop * (-46 * bump(t, 4.72, 0.42) - 40 * bump(t, 14.75, 0.4) - 24 * bump(t, 19.0, 0.36));
       p.sparkle = Math.max(P(t, 4.8, 5.0) * (1 - P(t, 6.2, 6.5)), P(t, 14.8, 15.0) * (1 - P(t, 16.3, 16.6)),
         P(t, 19.0, 19.2) * (1 - P(t, 20.2, 20.5)), P(t, 23.3, 23.5));
       p.twinkle = t;
@@ -394,7 +403,7 @@
         const [tx, ty] = toView(pos, cx, cy);
         const kp = P(t, 21.35, 21.75, E.back) * (1 - P(t, 23.0, 23.3, E.io)), kw = P(t, 23.15, 23.45, E.back);
         const w = Math.sin((t - 23.3) * 2 * Math.PI * 1.6) * 26 * P(t, 23.4, 23.6);
-        p.armR = mixArm(mixArm(rest, [tx, ty, 8], kp), [566 + w * 0.6, 420 + w * 0.4, 52], kw);
+        p.armR = mixArm(mixArm(rest, [tx, ty, 8], kp), [AN.wave[0] + w * 0.6, AN.wave[1] + w * 0.4, AN.wave[2]], kw);
         p.pointR = kp > 0.4 && kw < 0.5;
         const look = between(t, 21.25, 23.2);
         p.eyes = between(t, 20.8, 21.25) ? 'happy' : 'open';
