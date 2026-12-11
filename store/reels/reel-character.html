@@ -342,7 +342,9 @@
   const ART_BEATS = [[0, 'think'], [1.66, 'lower'], [1.8, 'neutral', 1], [4.72, 'surprise'], [5.25, 'happy'], [7.7, 'neutral'],
     [11.76, 'lower'], [11.85, 'poke', 1], [13.0, 'lower'], [13.1, 'neutral', 1], [14.72, 'happy'], [16.6, 'neutral'],
     [18.9, 'pump'], [19.0, 'cheer', 1], [20.62, 'pump'], [20.8, 'happy', 1], [21.35, 'aim'], [23.3, 'wave']];
+  let tipDX = 0; // stage px the fingertip ended up right of its target (the left-edge guard below), so the tap ripple can follow it
   function artBeat(t, pos, p) {
+    tipDX = 0;
     let i = 0;
     while (i + 1 < ART_BEATS.length && t >= ART_BEATS[i + 1][0]) i++;
     const [t0, name, soft] = ART_BEATS[i], u = t - t0, mid = name === 'lower' || name === 'pump';
@@ -359,7 +361,9 @@
       const [vx, vy] = toView(pos, target[0], target[1]);
       p.shift = [(vx - tip[0]) * k, (vy - tip[1]) * k];
       // never slide the widest edge (B's mug) out of the left of the frame: the fingertip then lands further along the edge
-      p.shift[0] = Math.max(p.shift[0], (24 - pos[0]) / pos[2] + 300 - AN.left);
+      const want = p.shift[0];
+      p.shift[0] = Math.max(want, (24 - pos[0]) / pos[2] + 300 - AN.left);
+      tipDX = (p.shift[0] - want) * pos[2];
     };
     if (name === 'poke' && R.nextCards) {
       const cd = cardAt(t), rb = R.nextCards[0].rebrew;
@@ -599,7 +603,7 @@
         show(card, cd.o, `scale(${cd.s})`);
         const inCard = (rc) => ({ x: (rc.x - c.x) * K, y: (rc.y - c.y) * K, w: rc.w * K, h: rc.h * K });
         ringBox($('#cring'), t, [[5.3, 6.45, noteText(N[0]), 1.08], [6.55, 7.75, N[0].time], [11.5, 12.8, N[0].rebrew, 1.06]], inCard, 8);
-        tapAt($('#ctap'), t, [[T.tap, { x: N[0].rebrew.x + 2, y: N[0].rebrew.y + N[0].rebrew.h, w: 0, h: 0 }]], inCard); // ripple where the paw touches, not over the label
+        tapAt($('#ctap'), t, [[T.tap, { x: N[0].rebrew.x + 2 + tipDX / (K * cd.s), y: N[0].rebrew.y + N[0].rebrew.h, w: 0, h: 0 }]], inCard); // ripple where the paw / fingertip touches, not over the label
       }
     }
     // ---- 6. the loaded time row lifts out of the console, big ----
