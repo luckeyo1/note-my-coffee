@@ -19,18 +19,18 @@
  },
  "cues": [
   {
-   "src": "sfx-bubble",
+   "src": "bubble",
    "at": 0.0,
    "trim": true,
-   "level": -19,
-   "note": "말풍선 1 (첫 프레임부터 떠 있음, 합성)"
+   "level": -20,
+   "note": "말풍선 1 (첫 프레임부터 떠 있음) (Pixabay Bubble Pop 04)"
   },
   {
-   "src": "sfx-bubble",
+   "src": "bubble",
    "at": 1.95,
    "trim": true,
-   "level": -19,
-   "note": "말풍선 2"
+   "level": -20,
+   "note": "말풍선 2 (Pixabay Bubble Pop 04)"
   },
   {
    "src": "whoosh",
@@ -40,25 +40,27 @@
    "note": "폰이 오른쪽에서 들어옴"
   },
   {
-   "src": "sfx-check",
+   "src": "ding",
    "at": 4.74,
    "trim": true,
-   "level": -22,
-   "note": "말풍선 3 \"찾았다\" — 번뜩! 스탬프 · 깡총 (합성)"
+   "level": -19,
+   "note": "말풍선 3 \"찾았다\" — 번뜩! 스탬프 · 깡총 (Pixabay Ding! idea, 꼬리는 1.5초에서 끊음)",
+   "dur": 1.5,
+   "fadeOut": 0.5
   },
   {
-   "src": "sfx-bubble",
+   "src": "bubble",
    "at": 8.1,
    "trim": true,
-   "level": -19,
-   "note": "말풍선 4 — 어제 장면"
+   "level": -20,
+   "note": "말풍선 4 — 어제 장면 (Pixabay Bubble Pop 04)"
   },
   {
-   "src": "sfx-bubble",
+   "src": "bubble",
    "at": 11.1,
    "trim": true,
-   "level": -19,
-   "note": "말풍선 5"
+   "level": -20,
+   "note": "말풍선 5 (Pixabay Bubble Pop 04)"
   },
   {
    "src": "boing",
@@ -73,7 +75,7 @@
    "from": 0.225,
    "dur": 0.1,
    "trim": true,
-   "level": -27,
+   "level": -25,
    "fadeOut": 0.02,
    "note": "이 레시피로 다시 추출 탭"
   },
@@ -85,11 +87,11 @@
    "note": "콘솔이 밀려 들어옴"
   },
   {
-   "src": "sfx-bubble",
+   "src": "bubble",
    "at": 13.2,
    "trim": true,
-   "level": -19,
-   "note": "말풍선 6"
+   "level": -20,
+   "note": "말풍선 6 (Pixabay Bubble Pop 04)"
   },
   {
    "src": "pop",
@@ -113,11 +115,11 @@
    "note": "폰이 나감"
   },
   {
-   "src": "sfx-bubble",
+   "src": "bubble",
    "at": 17.45,
    "trim": true,
-   "level": -19,
-   "note": "말풍선 7"
+   "level": -20,
+   "note": "말풍선 7 (Pixabay Bubble Pop 04)"
   },
   {
    "src": "bell",
@@ -137,7 +139,7 @@
    "src": "wink",
    "at": 23.32,
    "trim": true,
-   "level": -22,
+   "level": -20,
    "note": "윙크 · 손 흔들기 (Pixabay cartoon_wink_magic_sparkle)"
   }
  ]

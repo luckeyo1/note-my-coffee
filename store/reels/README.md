@@ -68,7 +68,8 @@ python3 store/reels/scripts/synth-sfx.py                                    # 3 
 python3 store/reels/scripts/mix-audio.py audio/cues-mission.json            # reel-mission-silent.mp4 → note-my-coffee-reel-mission.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character.json          # reel-character-silent.mp4 → note-my-coffee-reel-character.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # reel-character-street-c-silent.mp4 → …-street-c.mp4 (a · b는 파일 이름만 바꿔서)
-# 어른 · 일러스트 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-{adult,art}-$k-silent.mp4 · note-my-coffee-reel-character-{adult,art}-$k.mp4로 바꿔서)
+# 어른 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-adult-$k-silent.mp4 · note-my-coffee-reel-character-adult-$k.mp4로 바꿔서)
+python3 store/reels/scripts/mix-audio.py audio/cues-character-art.json      # 일러스트 캐스트 a(b · c는 파일 이름만 바꿔서): Pixabay Chimes + Pixabay 효과음
 ```
 
 ## 랜딩 페이지

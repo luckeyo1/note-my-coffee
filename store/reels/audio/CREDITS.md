@@ -16,6 +16,8 @@
 | `bell.mp3` | 엔드카드 로고 | "Clear Bell Notification Sound" — KoiRoylers · https://pixabay.com/sound-effects/film-special-effects-clear-bell-notification-sound-351709/ |
 | `bgm-chimes.mp3` | 4편 일러스트 캐스트 배경음 | "Jazzy Soul x Boom Bap x Hip Hop Instrumental - \"Chimes\"" — 808xri · https://pixabay.com/music/beats-jazzy-soul-x-boom-bap-x-hip-hop-instrumental-quotchimesquot-220606/ |
 | `bgm-latin.mp3` | (후보, 쓰지 않음) | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
+| `bubble.mp3` | 4편 일러스트: 말풍선 6개(셋째 "찾았다"는 `ding`) | "Bubble Pop 04" — Universfield · https://pixabay.com/sound-effects/people-bubble-pop-04-323580/ |
+| `ding.mp3` | 4편 일러스트: "번뜩!" | "Ding! idea" — freesound_community · https://pixabay.com/sound-effects/ding-idea-40142/ |
 | `boing.mp3` | 4편 일러스트: "쭈욱~" 손가락을 세울 때 | "Boing" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-boing-101318/ |
 | `popper.mp3` | 4편 일러스트: "짠!" · 엔드카드 컨페티 | "partypopper" — freesound_community · Pixabay sound effect 92822 |
 | `wink.mp3` | 4편 일러스트: 윙크 · 손 흔들기 | "cartoon_wink_magic_sparkle" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-cartoon-wink-magic-sparkle-6896/ |
@@ -31,8 +33,8 @@
 5음계 종소리 9개)를 더합니다.
 
 4편 일러스트 캐스트(`cues-character-art.json`)는 사용자가 "Pixabay에서 어울리는 음향과 효과음으로"라고 해 배경음을 `bgm-chimes`(재지한 붐뱁, 86 BPM)로 바꾸고,
-직접 합성했던 스프링 · 컨페티 소리를 Pixabay의 `boing` · `popper`로, 마지막 윙크에 `wink`를 더했습니다. 팔이 늘어나지 않으니 돌아오는 스프링 소리는 뺐습니다.
-말풍선(`sfx-bubble`)과 "번뜩!"(`sfx-check`)은 아직 합성한 소리입니다(Pixabay "Bubble Pop 04" · "Ding! idea"로 바꿀 예정).
+직접 합성했던 말풍선 · 스프링 · 컨페티 소리와 "번뜩!"의 신호음을 Pixabay 소리로 바꾸고, 마지막 윙크에 `wink`를 더했습니다. 팔이 늘어나지 않으니 돌아오는 스프링 소리는 뺐습니다.
+말풍선은 Pixabay `bubble`(Bubble Pop 04, 6개), 셋째 말풍선의 "번뜩!"은 `ding`(Ding! idea, 앞 무음을 잘라 내고 1.5초에서 페이드)으로 바꿔 4편 일러스트에는 합성 소리가 없습니다.
 
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
 표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다
