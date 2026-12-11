@@ -22,7 +22,7 @@
 | `reel-barista.html` | 2편 타임라인 |
 | `BRIEF-mission.md`, `STORYBOARD-mission*.md`, `REVIEW-codex-mission-v*.md` | 3편의 브리프 · 최종 콘티(와 Codex 제안, Claude 초안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-mission.html` | 3편 타임라인. 앱 화면은 2편 캡처(`assets/reel-barista/`)를 다시 쓰고, HUD · 컷신 · 배너는 폰 바깥이나 화면 전체에만 |
-| `BRIEF-character.md`, `STORYBOARD-character*.md`, `REVIEW-codex-character-*.md` | 4편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(캐릭터 후보 `-cat`, 렌더 v1 → v2, "게시 가능" · 스트릿 유쾌 버전 `-fun-v1` → `-fun-v2`, "게시 가능") |
+| `BRIEF-character.md`, `STORYBOARD-character*.md`, `REVIEW-codex-character-*.md` | 4편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(캐릭터 후보 `-cat`, 렌더 v1 → v2, "게시 가능" · 스트릿 유쾌 버전 `-fun-v1` → `-fun-v2`, "게시 가능" · 어른 캐스트 `-adult-v1` → `-adult-v2`, 세 편 모두 "게시 가능") |
 | `reel-character.html`, `character.js` | 4편 타임라인과 캐릭터(코드로 그린 SVG 고양이, 프레임마다 `pose()`로 자세를 계산). 색 조합 3안이 들어 있고 `?pal=tabby\|calico`로 바꿔 볼 수 있음(완성본은 `latte`) |
 | `character-adult.js` | 4편의 어른 캐스트(사용자 참고 이미지처럼 실제에 가까운 비율 · 점 눈 · 큰 코 · 무표정 유머). `?adult=a\|b\|c`로 A 비니 바리스타 · B 콧수염 아저씨 · C 긴 생머리, 캐릭터별로 한 편씩. 장면 · 대사는 유쾌한 버전과 같고 반짝이 · 볼 터치 · 그레인은 뺌 — 콘티의 "어른 캐스트" 참고 |
 | `character-street.js`, `character-ink.js` | 4편의 스트릿 버전(사용자 참고 이미지의 무드). `?cast=a\|b\|c`는 잉크 모노라인 스티커풍 캐스트 셋(A 비니 · B 버킷햇 · C 고양이 하루)에 유쾌한 연출(스탬프 · 컨페티 · CTA 가리키기 · 윙크)을 더한 버전, `?look=ink\|street`는 그 전 실험. 아직 기본값 아님 — 콘티의 "유쾌한 버전" 참고 |
