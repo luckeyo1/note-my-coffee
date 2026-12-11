@@ -37,7 +37,7 @@
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
-| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4`, `out/note-my-coffee-reel-service.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초 / 5편 29.9초, 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
+| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4`, `out/note-my-coffee-reel-service.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초 / 5편 29.9초, 배경음 · 효과음 포함). 4편은 일러스트 캐스트 세 편(`note-my-coffee-reel-character-art-a\|b\|c.mp4`, 각 23MB 안팎 — 그림 질감 때문에 비트레이트가 높음)도 커밋. 다른 렌더는 커밋하지 않음 |
 | `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
 | `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 3 · 4편의 합성 효과음 `sfx-*.wav`는 `scripts/synth-sfx.py`가 여기에 만듦 |
 

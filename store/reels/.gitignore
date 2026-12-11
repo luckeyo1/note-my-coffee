@@ -12,6 +12,9 @@ out/*
 !out/note-my-coffee-reel-barista.mp4
 !out/note-my-coffee-reel-mission.mp4
 !out/note-my-coffee-reel-character.mp4
+!out/note-my-coffee-reel-character-art-a.mp4
+!out/note-my-coffee-reel-character-art-b.mp4
+!out/note-my-coffee-reel-character-art-c.mp4
 !out/note-my-coffee-reel-service.mp4
 # Python bytecode (scripts/mix-audio.py is imported for checks)
 __pycache__/
