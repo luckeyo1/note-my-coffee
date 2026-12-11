@@ -3,12 +3,13 @@
 // a squash-and-stretch pop on every swap, hops, a lean, and a slide so a pointing fingertip lands on its target.
 // The comic marks (? · sweat drop · pop lines) stay drawn in code, beside each pose's head.
 // Usage: const c = CharacterArt(svgEl, { cast: 'a' }); c.ready.then(...); c.pose({ art: 'think', ... })
-// Poses: neutral · think · surprise · happy · poke (finger up, presses the button) · aim (short point, at the CTA) · cheer · wave
+// Poses: neutral · think · surprise · happy · poke (finger up, presses the button) · aim (short point, at the CTA) · cheer · wave,
+// plus two in-betweens shown for a few frames so a big arm swap reads as motion: lower (chin hand on its way down) · pump (fist at the shoulder)
 // (assets/characters/<cast>-<pose>.webp + meta.js)
 // Coordinates: viewBox -100 0 800 1600 like the other characters; soles on y 1440, legs centred on x 300.
 (function () {
   const INK = '#1B1714', YELLOW = '#F3C33C', WHITE = '#FFFFFF';
-  const POSES = ['neutral', 'think', 'surprise', 'happy', 'poke', 'aim', 'cheer', 'wave'];
+  const POSES = ['neutral', 'think', 'surprise', 'happy', 'poke', 'aim', 'cheer', 'wave', 'lower', 'pump'];
   const DIR = 'assets/characters/';
 
   window.CharacterArt = function (svg, opts = {}) {
@@ -59,11 +60,17 @@
       pop.setAttribute('opacity', Math.min(1, kp * 2));
     }
     pose({});
-    // framings are [head centre x, stage y of viewBox y 80, scale]; headY is the neutral eye line
+    // framings are [head centre x, stage y of viewBox y 80, scale]; headY is the neutral eye line.
+    // A bigger head (B) is framed a little smaller so all three read the same size. Beside the phone the figure has to fit
+    // between the frame edge and the zoomed card (stage x 24–372): from its widest left edge (B's mug) to its head's right side.
     const H = M.headY, frame = (cx, headStageY, s) => [cx, headStageY - (H - 80) * s, s];
+    const [hx, , hr] = M.poses.neutral.head, fit = Math.min(1, 100 / hr), left = Math.min(...Object.values(M.poses).map((m) => m.box[0]));
+    const sSmall = Math.min(1.05 * fit, 348 / (hx + hr - left)), cxSmall = Math.max(215, 24 + (300 - left) * sSmall);
     const anchors = {
-      headY: H, hop: 0.5, art: true,
-      BIG: frame(540, 860, 1.75), SMALL: frame(215, 930, 1.05), FULL: [215, 1476 - (1440 - 80) * 0.6, 0.6],
+      headY: H, hop: 0.5, art: true, left,
+      // how far the startle leans back: B stands closest to the zoomed card, so he recoils further and his pop lines clear it
+      startle: K === 'b' ? -4 : -2.5,
+      BIG: frame(540, 860, 1.75 * fit), SMALL: frame(cxSmall, 930, sSmall), FULL: [215, 1476 - (1440 - 80) * 0.6, 0.6],
     };
     return { pose, anchors, ready, cast: Object.keys(META), poses: M.poses };
   };

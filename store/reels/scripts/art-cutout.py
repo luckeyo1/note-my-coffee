@@ -7,7 +7,9 @@ This keys the backdrop to alpha, despills the fringe, measures the figure, and w
 plus assets/characters/meta.js, which places each pose in character-art.js's viewBox (-100 0 800 1600):
 soles on y 1440, the legs centred on x 300, head top to soles = 1330 units, so poses swap without jumping.
 It also records the head (for the comic marks) and the fingertip of the two pointing poses
-(`poke`: finger up high, for the button; `aim`: a short point at chest height, for the CTA).
+(`poke`: finger up high, for the button; `aim`: a short point at chest height, for the CTA)
+and each pose's solid left and right edge (`box`), so a slide never pushes the figure out of frame.
+Two in-betweens (`lower`: the chin hand on its way down; `pump`: a fist at shoulder height) bridge the big arm swaps.
 
 usage: python3 scripts/art-cutout.py SRC_DIR       (SRC_DIR holds pose-<cast>-<pose>.png and hero-<cast>.png)
 """
@@ -15,7 +17,7 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 
-POSES = ['neutral', 'think', 'surprise', 'happy', 'poke', 'aim', 'cheer', 'wave']
+POSES = ['neutral', 'think', 'surprise', 'happy', 'poke', 'aim', 'cheer', 'wave', 'lower', 'pump']  # lower · pump: in-betweens
 CASTS = ['a', 'b', 'c']
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'assets', 'characters')
@@ -88,6 +90,7 @@ def main(src):
             entry = dict(x=vx(x0), y=vy(y0), w=round((x1 - x0) * s, 1), h=round((y1 - y0) * s, 1),
                          head=[vx(mm['legs'] + base['head_cx']), vy(head_y), round(head_r, 1)], scale=round(ratio, 3))
             ys2, xs2 = np.nonzero(a > 0.5)
+            entry['box'] = [vx(xs2.min()), vx(xs2.max() + 1)]              # solid left / right edge, so the reel keeps the figure in frame
             hx = mm['legs'] + base['head_cx']
             if n == 'poke':                                            # fingertip = highest pixel right of the head centre
                 sel = xs2 > hx + 0.2 * base['head_w']

@@ -4,9 +4,11 @@
 Codex로 퀄리티 높게"라고 해, 코드로 그린 도형(`character-adult.js`) 대신 같은 디자인을 일러스트로 다시 그린 것.
 
 순서: ① 캐릭터마다 기준 그림 1장(사용자가 고른 세 후보 보드 `out/haru-adult-cast.jpg`를 참고로 첨부) → ② 기준 그림을 첨부해 자세 7개
-(`think` · `surprise` · `happy` · `poke` · `aim` · `cheer` · `wave`) → ③ `scripts/art-cutout.py`가 마젠타 배경을 지우고 크기 · 위치를 맞춰
+(`think` · `surprise` · `happy` · `poke` · `aim` · `cheer` · `wave`)와 중간 자세 2개(`lower` · `pump`) → ③ `scripts/art-cutout.py`가 마젠타 배경을 지우고 크기 · 위치를 맞춰
 WebP와 `meta.js`를 만든다. A의 기준 그림은 머그를 든 손이 화면 왼쪽에 오도록 좌우를 뒤집어 썼다(빈 손이 오른쪽의 폰 · CTA를 가리키도록).
 처음 만든 `point`(팔을 끝까지 뻗어 가리키기)는 손끝이 버튼 · CTA보다 훨씬 멀리 나가 `poke`(손가락을 위로) · `aim`(팔을 굽혀 가까이 가리키기)으로 바꿨다.
+검수(일러스트 v1)에서 턱 괸 손(1.77초)과 만세한 팔(20.67초)이 한 프레임 만에 바뀐다는 지적을 받아 중간 자세 `lower` · `pump`를 더 그렸고,
+B는 놀라며 손을 펼치면 확대 카드의 버튼 글자를 가려 `surprise`만 머그를 두 손으로 쥐는 자세로 다시 그렸다(아래 표).
 
 명령(캐릭터 k, 자세 n마다 한 번):
 
@@ -48,4 +50,7 @@ BACKGROUND: completely flat solid pure magenta #FF00FF everywhere behind the cha
 | `aim` | Pointing at something close by on the right: the free arm on the RIGHT side of the image has the elbow bent and tucked near the waist, the forearm held level in front of the body and the index finger pointing straight to the right, the fingertip only about one head-width beyond the side of the body at chest height; other fingers curled. Eyes look toward the fingertip, small confident smile. The drink stays in the hand on the LEFT side of the image. | 21.35–23.3초 CTA 가리키기 |
 | `cheer` | Celebrating a small win: the free hand on the RIGHT side of the image punches straight up above the head in a fist; eyes closed as happy arcs, big open grin showing the top teeth. The drink stays in the hand on the LEFT side of the image. | 19.0–20.6초 만세 |
 | `wave` | Saying goodbye with a wink: the free hand on the RIGHT side of the image is raised beside the head with an open palm, waving. The eye on the RIGHT side of the image is winking (closed as a curved line), the other eye open. Friendly closed-mouth smile. The drink stays in the hand on the LEFT side of the image. | 23.3초부터 윙크 · 손 흔들기 |
+| `lower` | Lowering the thinking hand: the free hand on the RIGHT side of the image has just left the chin and is halfway down, relaxed and open in front of the chest at about armpit height, elbow bent and close to the body, fingers loosely together. Eyes calm, half-closed lids looking ahead, mouth a small neutral line. The drink stays in the hand on the LEFT side of the image, held exactly as in the reference. | 중간 자세, 몇 프레임만: 1.66초(think → neutral), 11.76초 · 13.0초(poke 앞뒤) |
+| `pump` | A small fist pump: the free hand on the RIGHT side of the image is a fist held at shoulder height beside the body, elbow bent and pointing down, forearm vertical; eyes closed as happy arcs, open grin showing the top teeth. The drink stays in the hand on the LEFT side of the image, held exactly as in the reference. | 중간 자세, 몇 프레임만: 18.9초(만세 직전), 20.62초(cheer → happy) |
+| B `surprise` (다시 그림) | Startled: eyes wide open (black dot pupils with white showing all around), eyebrows raised high, mouth a small round open 'o'; shoulders lifted a little. BOTH hands now hold the mug close in front of the chest: the free hand on the RIGHT side of the image has come across and wraps around the mug too, so no hand or arm sticks out to the right of the body. | B만 4.72초. 몸이 넓은 B가 손을 펼치면 확대 카드의 "이 레시피로 다시 추출"을 가려서 |
 | `neutral` | 기준 그림 그대로 | 나머지 구간(숨쉬기 · 말할 때 살짝 들썩임 · 끄덕임은 코드로) |
