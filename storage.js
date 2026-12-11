@@ -136,6 +136,11 @@ async function bumpAggregatesSafe(recipe, uid, delta, profile) {
     }
 }
 
+// getRecipes()의 두 경로(Firestore·localStorage)가 같은 순서를 내도록 하나로 둔다.
+// 로컬 배열에는 null 같은 깨진 항목이 섞일 수 있어 a/b가 비어 있어도 던지지 않게 한다
+// (던지면 getRecipes가 읽기 실패 null로 떨어져 로그북 전체가 "불러오기 실패"가 된다).
+const byDateDesc = (a, b) => new Date(b && b.date) - new Date(a && a.date);
+
 const CoffeeNotesStorage = {
     KEY: 'coffeeRecipes',
     currentUser: null,
@@ -176,8 +181,7 @@ const CoffeeNotesStorage = {
                 querySnapshot.forEach((doc) => {
                     recipes.push({ id: doc.id, ...doc.data() });
                 });
-                // Sort by date descending
-                return recipes.sort((a, b) => new Date(b.date) - new Date(a.date));
+                return recipes.sort(byDateDesc);
             } catch (e) {
                 console.error("Error getting recipes from Firestore", e);
                 return null; // 실패 — "기록 없음"과 구분되어야 한다
@@ -190,7 +194,11 @@ const CoffeeNotesStorage = {
             const recipes = recipesString ? JSON.parse(recipesString) : [];
             // 값이 있는데 배열이 아니면 손상된 저장소다 — 빈 목록이 아니라 실패다.
             if (!Array.isArray(recipes)) return null;
-            return recipes;
+            // 저장소는 saveRecipe가 push로 쌓아 오래된 순이다. Firestore 경로와 같은
+            // 최신순으로 돌려준다 — 안 그러면 게스트 로그북은 오래된 것부터 나오고,
+            // 공유 링크로 방금 가져온 레시피가 맨 아래에 붙는다. 쓰기 경로는
+            // _localRecipesForWrite()를 쓰므로 저장 순서는 그대로 둔다.
+            return recipes.sort(byDateDesc);
         } catch (e) {
             console.error("Error getting recipes from localStorage", e);
             return null; // 실패 — "기록 없음"과 구분되어야 한다

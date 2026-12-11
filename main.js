@@ -703,12 +703,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (status === 'open') {
             // 원두별 가장 최근 레시피를 함께 확보해 두면, 칩 선택 시
             // 원산지·구매처·노트·사진까지 이전 기록 그대로 채울 수 있다.
+            // getRecipes()는 게스트·로그인 모두 최신순으로 돌려준다(storage.js).
             const recipes = await CoffeeNotesStorage.getRecipes();
-            // 게스트(localStorage) 경로는 정렬 없이 반환되므로 여기서 최신순으로 정렬
-            const sorted = (Array.isArray(recipes) ? recipes.slice() : [])
-                .sort((a, b) => new Date(b && b.date) - new Date(a && a.date));
             const latestByBean = new Map(); // 최신순이므로 첫 항목이 그 원두의 최근 기록
-            sorted.forEach(r => {
+            (Array.isArray(recipes) ? recipes : []).forEach(r => {
                 if (r && r.beanName && !latestByBean.has(r.beanName)) latestByBean.set(r.beanName, r);
             });
             const recentBeans = [...latestByBean.keys()].slice(0, 10);
