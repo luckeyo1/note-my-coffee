@@ -337,8 +337,8 @@
 
   // illustrated cast: one picture per beat. Every swap pops (squash, overshoot, settle), and for the two pointing beats the
   // figure slides so the fingertip lands on the button corner / the CTA's left edge.
-  const ART_BEATS = [[0, 'think'], [T.s2 - 0.05, 'neutral'], [4.72, 'surprise'], [5.25, 'happy'], [7.7, 'neutral'], [11.85, 'point'],
-    [13.0, 'neutral'], [14.72, 'happy'], [16.6, 'neutral'], [19.0, 'cheer'], [T.end + 0.05, 'happy'], [21.35, 'point'], [23.3, 'wave']];
+  const ART_BEATS = [[0, 'think'], [T.s2 - 0.05, 'neutral'], [4.72, 'surprise'], [5.25, 'happy'], [7.7, 'neutral'], [11.85, 'poke'],
+    [13.0, 'neutral'], [14.72, 'happy'], [16.6, 'neutral'], [19.0, 'cheer'], [T.end + 0.05, 'happy'], [21.35, 'aim'], [23.3, 'wave']];
   function artBeat(t, pos, p) {
     let i = 0;
     while (i + 1 < ART_BEATS.length && t >= ART_BEATS[i + 1][0]) i++;
@@ -346,18 +346,22 @@
     p.art = name;
     const spring = i > 0 ? Math.exp(-u * 10) * Math.cos(u * 28) : 0; // 1 at the swap → overshoot → rest
     p.squash = (p.squash || 1) * (1 - 0.07 * spring);
-    p.lean = name === 'surprise' ? -2.5 : name === 'point' ? 2 : name === 'cheer' ? -1.5 : 0;
+    // a picture never stands dead still: breathing, a small bounce while a bubble types, and the nods
+    p.squash *= 1 + 0.007 * Math.sin(t * Math.PI * 2 / 2.4);
+    if (typing(t)) p.bodyY = (p.bodyY || 0) - 5 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 0.34));
+    for (const n of [5.35, 6.65, 14.9, 18.7]) { const k = bump(t, n, 0.35); p.bodyY = (p.bodyY || 0) + 9 * k; p.squash *= 1 - 0.025 * k; }
+    p.lean = name === 'surprise' ? -2.5 : name === 'cheer' ? -1.5 : 0; // no lean while pointing: the slide lines the fingertip up
     p.shift = [0, 0];
-    const tip = AN.tip, slide = (target, k) => {
+    const tip = haru.poses[name].tip, slide = (target, k) => {
       const [vx, vy] = toView(pos, target[0], target[1]);
       p.shift = [(vx - tip[0]) * k, (vy - tip[1]) * k];
     };
-    if (name === 'point' && t < T.s6 && R.nextCards) {
+    if (name === 'poke' && R.nextCards) {
       const cd = cardAt(t), rb = R.nextCards[0].rebrew;
       const b = { x: cd.x + (rb.x - cd.c.x) * K * cd.s, y: cd.y + (rb.y - cd.c.y) * K * cd.s, h: rb.h * K * cd.s };
       const k = P(t, 11.85, 12.25, E.back) * (1 - P(t, 12.65, 13.0, E.io)), poke = bump(t, T.tap - 0.05, 0.22);
       slide([b.x + 2 + 6 * poke, b.y + b.h - 2], k);
-    } else if (name === 'point') {
+    } else if (name === 'aim') {
       const cta = $('#end-cta');
       const k = P(t, 21.35, 21.75, E.back) * (1 - P(t, 23.05, 23.3, E.io));
       slide([cta.offsetLeft - cta.offsetWidth / 2 - 14, cta.offsetTop + cta.offsetHeight / 2], k);

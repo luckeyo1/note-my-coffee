@@ -3,11 +3,12 @@
 // a squash-and-stretch pop on every swap, hops, a lean, and a slide so a pointing fingertip lands on its target.
 // The comic marks (? · sweat drop · pop lines) stay drawn in code, beside each pose's head.
 // Usage: const c = CharacterArt(svgEl, { cast: 'a' }); c.ready.then(...); c.pose({ art: 'think', ... })
-// Poses: neutral · think · surprise · happy · point · cheer · wave (assets/characters/<cast>-<pose>.webp + meta.js)
+// Poses: neutral · think · surprise · happy · poke (finger up, presses the button) · aim (short point, at the CTA) · cheer · wave
+// (assets/characters/<cast>-<pose>.webp + meta.js)
 // Coordinates: viewBox -100 0 800 1600 like the other characters; soles on y 1440, legs centred on x 300.
 (function () {
   const INK = '#1B1714', YELLOW = '#F3C33C', WHITE = '#FFFFFF';
-  const POSES = ['neutral', 'think', 'surprise', 'happy', 'point', 'cheer', 'wave'];
+  const POSES = ['neutral', 'think', 'surprise', 'happy', 'poke', 'aim', 'cheer', 'wave'];
   const DIR = 'assets/characters/';
 
   window.CharacterArt = function (svg, opts = {}) {
@@ -61,7 +62,7 @@
     // framings are [head centre x, stage y of viewBox y 80, scale]; headY is the neutral eye line
     const H = M.headY, frame = (cx, headStageY, s) => [cx, headStageY - (H - 80) * s, s];
     const anchors = {
-      headY: H, hop: 0.5, art: true, tip: M.poses.point.tip,
+      headY: H, hop: 0.5, art: true,
       BIG: frame(540, 860, 1.75), SMALL: frame(215, 930, 1.05), FULL: [215, 1476 - (1440 - 80) * 0.6, 0.6],
     };
     return { pose, anchors, ready, cast: Object.keys(META), poses: M.poses };

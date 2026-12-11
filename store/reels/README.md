@@ -24,6 +24,7 @@
 | `reel-mission.html` | 3편 타임라인. 앱 화면은 2편 캡처(`assets/reel-barista/`)를 다시 쓰고, HUD · 컷신 · 배너는 폰 바깥이나 화면 전체에만 |
 | `BRIEF-character.md`, `STORYBOARD-character*.md`, `REVIEW-codex-character-*.md` | 4편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(캐릭터 후보 `-cat`, 렌더 v1 → v2, "게시 가능" · 스트릿 유쾌 버전 `-fun-v1` → `-fun-v2`, "게시 가능" · 어른 캐스트 `-adult-v1` → `-adult-v2`, 세 편 모두 "게시 가능") |
 | `reel-character.html`, `character.js` | 4편 타임라인과 캐릭터(코드로 그린 SVG 고양이, 프레임마다 `pose()`로 자세를 계산). 색 조합 3안이 들어 있고 `?pal=tabby\|calico`로 바꿔 볼 수 있음(완성본은 `latte`) |
+| `character-art.js`, `assets/characters/`, `ART-character-prompts.md` | 4편의 일러스트 캐스트(`?art=a\|b\|c`). 어른 캐스트 세 사람을 Codex 이미지 생성으로 다시 그린 자세별 그림(WebP 8장씩 + 배치 정보 `meta.js`)을 박자마다 바꿔 끼우고, 팝 · 깡총 · 손끝 맞추기는 코드로. 프롬프트와 순서는 `ART-character-prompts.md` |
 | `character-adult.js` | 4편의 어른 캐스트(사용자 참고 이미지처럼 실제에 가까운 비율 · 점 눈 · 큰 코 · 무표정 유머). `?adult=a\|b\|c`로 A 비니 바리스타 · B 콧수염 아저씨 · C 긴 생머리, 캐릭터별로 한 편씩. 장면 · 대사는 유쾌한 버전과 같고 반짝이 · 볼 터치 · 그레인은 뺌 — 콘티의 "어른 캐스트" 참고 |
 | `character-street.js`, `character-ink.js` | 4편의 스트릿 버전(사용자 참고 이미지의 무드). `?cast=a\|b\|c`는 잉크 모노라인 스티커풍 캐스트 셋(A 비니 · B 버킷햇 · C 고양이 하루)에 유쾌한 연출(스탬프 · 컨페티 · CTA 가리키기 · 윙크)을 더한 버전, `?look=ink\|street`는 그 전 실험. 아직 기본값 아님 — 콘티의 "유쾌한 버전" 참고 |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
@@ -56,6 +57,8 @@ node store/reels/scripts/render.js store/reels/out/reel-mission-silent.mp4 --pag
 node store/reels/scripts/render.js store/reels/out/reel-character-silent.mp4 --page=reel-character.html
 node store/reels/scripts/render.js store/reels/out/reel-character-street-c-silent.mp4 --page=reel-character.html --query=cast=c   # 스트릿 캐스트(a|b|c), 1프레임에 1초 안팎이라 오래 걸림
 node store/reels/scripts/render.js store/reels/out/reel-character-adult-a-silent.mp4 --page=reel-character.html --query=adult=a   # 어른 캐스트(a|b|c), 필터가 없어 스트릿보다 빠름
+node store/reels/scripts/render.js store/reels/out/reel-character-art-a-silent.mp4 --page=reel-character.html --query=art=a       # 일러스트 캐스트(a|b|c)
+python3 store/reels/scripts/art-cutout.py <Codex가 그린 그림 폴더>   # 마젠타 배경 지우기 · 크기 맞추기 → assets/characters/
 
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
@@ -65,7 +68,7 @@ python3 store/reels/scripts/synth-sfx.py                                    # 3 
 python3 store/reels/scripts/mix-audio.py audio/cues-mission.json            # reel-mission-silent.mp4 → note-my-coffee-reel-mission.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character.json          # reel-character-silent.mp4 → note-my-coffee-reel-character.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # reel-character-street-c-silent.mp4 → …-street-c.mp4 (a · b는 파일 이름만 바꿔서)
-# 어른 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-adult-$k-silent.mp4 · note-my-coffee-reel-character-adult-$k.mp4로 바꿔서)
+# 어른 · 일러스트 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-{adult,art}-$k-silent.mp4 · note-my-coffee-reel-character-{adult,art}-$k.mp4로 바꿔서)
 ```
 
 ## 랜딩 페이지

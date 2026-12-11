@@ -6,7 +6,8 @@ This keys the backdrop to alpha, despills the fringe, measures the figure, and w
   assets/characters/<cast>-<pose>.webp   (trimmed RGBA)
 plus assets/characters/meta.js, which places each pose in character-art.js's viewBox (-100 0 800 1600):
 soles on y 1440, the legs centred on x 300, head top to soles = 1330 units, so poses swap without jumping.
-It also records the head (for the comic marks) and, for `point`, the fingertip.
+It also records the head (for the comic marks) and the fingertip of the two pointing poses
+(`poke`: finger up high, for the button; `aim`: a short point at chest height, for the CTA).
 
 usage: python3 scripts/art-cutout.py SRC_DIR       (SRC_DIR holds pose-<cast>-<pose>.png and hero-<cast>.png)
 """
@@ -14,7 +15,7 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 
-POSES = ['neutral', 'think', 'surprise', 'happy', 'point', 'cheer', 'wave']
+POSES = ['neutral', 'think', 'surprise', 'happy', 'poke', 'aim', 'cheer', 'wave']
 CASTS = ['a', 'b', 'c']
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'assets', 'characters')
@@ -86,8 +87,13 @@ def main(src):
             head_y = mm['head_top'] + base['head_w'] * 0.62          # roughly the eye line
             entry = dict(x=vx(x0), y=vy(y0), w=round((x1 - x0) * s, 1), h=round((y1 - y0) * s, 1),
                          head=[vx(mm['legs'] + base['head_cx']), vy(head_y), round(head_r, 1)], scale=round(ratio, 3))
-            if n == 'point':                                           # fingertip = rightmost pixel above the hips
-                ys2, xs2 = np.nonzero(a > 0.5)
+            ys2, xs2 = np.nonzero(a > 0.5)
+            hx = mm['legs'] + base['head_cx']
+            if n == 'poke':                                            # fingertip = highest pixel right of the head centre
+                sel = xs2 > hx + 0.2 * base['head_w']
+                i = np.argmin(np.where(sel, ys2, 1 << 20))
+                entry['tip'] = [vx(xs2[i]), vy(ys2[i])]
+            if n == 'aim':                                             # fingertip = rightmost pixel between chin and hips
                 band = (ys2 > mm['head_top'] + 0.12 * fig) & (ys2 < mm['head_top'] + 0.55 * fig)
                 i = np.argmax(np.where(band, xs2, -1))
                 entry['tip'] = [vx(xs2[i]), vy(ys2[i])]
