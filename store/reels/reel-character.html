@@ -349,12 +349,17 @@
     while (i + 1 < ART_BEATS.length && t >= ART_BEATS[i + 1][0]) i++;
     const [t0, name, soft] = ART_BEATS[i], u = t - t0, mid = name === 'lower' || name === 'pump';
     p.art = name;
-    const spring = i > 0 ? Math.exp(-u * 10) * Math.cos(u * 28) : 0; // 1 at the swap → overshoot → rest
-    p.squash = (p.squash || 1) * (1 - (mid || soft ? 0.03 : 0.07) * spring);
+    // the pop eases in from the swap (0 → squash → small stretch → rest) instead of dropping the head a whole step in one frame.
+    // Amounts are tuned at the side framing and shrink with the close-up, so the head moves the same few pixels on screen.
+    const kf = Math.min(1, SMALL[2] / pos[2]);
+    const spring = i > 0 ? Math.exp(-u * 9) * Math.sin(u * 24) : 0;
+    // start from rest: the code-drawn cast's squash (its nods and the "아," stretch, set in haruAt) stacked on top of these and
+    // doubled every nod, so the pictures take only their own, gentler amounts
+    p.squash = (1 + 0.025 * kf * bump(t, 4.72, 0.5)) * (1 - (mid || soft ? 0.012 : 0.04) * kf * spring);
     // a picture never stands dead still: breathing, a small bounce while a bubble types, and the nods
-    p.squash *= 1 + 0.007 * Math.sin(t * Math.PI * 2 / 2.4);
-    if (typing(t)) p.bodyY = (p.bodyY || 0) - 5 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 0.34));
-    for (const n of [5.35, 6.65, 14.9, 18.7]) { const k = bump(t, n, 0.35); p.bodyY = (p.bodyY || 0) + 9 * k; p.squash *= 1 - 0.025 * k; }
+    p.squash *= 1 + 0.007 * kf * Math.sin(t * Math.PI * 2 / 2.4);
+    if (typing(t)) p.bodyY = (p.bodyY || 0) - 5 * kf * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 0.34));
+    for (const n of [5.35, 6.65, 14.9, 18.7]) { const k = bump(t, n, 0.35) * kf; p.bodyY = (p.bodyY || 0) + 6 * k; p.squash *= 1 - 0.015 * k; }
     p.lean = name === 'surprise' ? AN.startle : name === 'cheer' ? -1.5 : 0; // no lean while pointing: the slide lines the fingertip up
     p.shift = [0, 0];
     const tip = haru.poses[name].tip, slide = (target, k) => {

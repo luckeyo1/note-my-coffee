@@ -304,11 +304,12 @@
     while (i + 1 < BEATS.length && t >= BEATS[i + 1][0]) i++;
     const [t0, name, soft] = BEATS[i], u = t - t0, mid = name === 'lower' || name === 'pump';
     p.art = name;
-    const spring = i > 0 ? Math.exp(-u * 10) * Math.cos(u * 28) : 0;
-    p.squash = (1 - (mid || soft ? 0.03 : 0.07) * spring) * (1 + 0.007 * Math.sin(t * Math.PI * 2 / 2.4));
+    // the pop eases in from the swap (0 → squash → small stretch → rest) instead of dropping the head a whole step in one frame
+    const spring = i > 0 ? Math.exp(-u * 9) * Math.sin(u * 24) : 0;
+    p.squash = (1 - (mid || soft ? 0.012 : 0.04) * spring) * (1 + 0.007 * Math.sin(t * Math.PI * 2 / 2.4));
     p.bodyY = 0;
     if (typing(t)) p.bodyY -= 5 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 0.34));
-    for (const n of NODS) { const k = bump(t, n, 0.35); p.bodyY += 9 * k; p.squash *= 1 - 0.025 * k; }
+    for (const n of NODS) { const k = bump(t, n, 0.35); p.bodyY += 6 * k; p.squash *= 1 - 0.015 * k; }
     for (const [h, a] of HOPS) p.bodyY -= 46 * a * AN.hop * bump(t, h, 0.42);
     p.lean = name === 'surprise' ? AN.startle : name === 'cheer' ? -1.5 : 0;
     p.shift = [0, 0];
