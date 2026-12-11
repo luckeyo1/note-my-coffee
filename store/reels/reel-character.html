@@ -229,6 +229,8 @@
 <script src="character-ink.js"></script>
 <script src="character-street.js"></script>
 <script src="character-adult.js"></script>
+<script src="assets/characters/meta.js"></script>
+<script src="character-art.js"></script>
 <script>
 (() => {
   const DURATION = 25.0, FPS = 30;
@@ -296,15 +298,16 @@
 
   // ---------- character ----------
   const QS = new URLSearchParams(location.search);
-  // ?adult=a|b|c: the grown-up cast (character-adult.js); ?cast=a|b|c: the chunky street cast; both use the ink look
-  const ADULT = QS.get('adult'), CAST = QS.get('cast') || (ADULT ? 'adult' : null);
+  // ?art=a|b|c: the grown-up cast as Codex illustrations (character-art.js); ?adult=a|b|c: the same cast drawn in code
+  // (character-adult.js); ?cast=a|b|c: the chunky street cast. All of them use the ink look.
+  const ART = QS.get('art'), ADULT = QS.get('adult'), CAST = QS.get('cast') || (ART ? 'art' : ADULT ? 'adult' : null);
   const LOOK = CAST ? 'ink' : (QS.get('look') || ''), INKLOOK = LOOK === 'ink', STREET = LOOK === 'street' || INKLOOK;
   const PALETTE = QS.get('pal') || 'latte', OUTFIT = QS.get('outfit') || (INKLOOK ? 'stripe' : 'apron');
   if (STREET) document.body.classList.add('street');
   if (INKLOOK) document.body.classList.add('ink');
-  if (ADULT) document.body.classList.add('clean');
+  if (ADULT || ART) document.body.classList.add('clean');
   if (QS.get('bg')) document.getElementById('stage').style.setProperty('--bg', '#' + QS.get('bg'));
-  const haruEl = $('#haru'), haru = ADULT ? CharacterAdult(haruEl, { cast: ADULT }) : CAST ? CharacterStreet(haruEl, { cast: CAST }) : INKLOOK ? CharacterInk(haruEl, { outfit: OUTFIT })
+  const haruEl = $('#haru'), haru = ART ? CharacterArt(haruEl, { cast: ART }) : ADULT ? CharacterAdult(haruEl, { cast: ADULT }) : CAST ? CharacterStreet(haruEl, { cast: CAST }) : INKLOOK ? CharacterInk(haruEl, { outfit: OUTFIT })
     : Character(haruEl, PALETTE, STREET ? { outfit: OUTFIT, pie: true, line: 10, sticker: true, print: true } : { outfit: OUTFIT });
   // place: head centre x, top = stage y of viewBox y 80 (just above the ear tips), scale (1 viewBox unit = s px)
   function place(cx, top, s) {
@@ -330,6 +333,35 @@
       if (t >= a && t < a + n * CPS + 0.05) return true;
     }
     return false;
+  }
+
+  // illustrated cast: one picture per beat. Every swap pops (squash, overshoot, settle), and for the two pointing beats the
+  // figure slides so the fingertip lands on the button corner / the CTA's left edge.
+  const ART_BEATS = [[0, 'think'], [T.s2 - 0.05, 'neutral'], [4.72, 'surprise'], [5.25, 'happy'], [7.7, 'neutral'], [11.85, 'point'],
+    [13.0, 'neutral'], [14.72, 'happy'], [16.6, 'neutral'], [19.0, 'cheer'], [T.end + 0.05, 'happy'], [21.35, 'point'], [23.3, 'wave']];
+  function artBeat(t, pos, p) {
+    let i = 0;
+    while (i + 1 < ART_BEATS.length && t >= ART_BEATS[i + 1][0]) i++;
+    const [t0, name] = ART_BEATS[i], u = t - t0;
+    p.art = name;
+    const spring = i > 0 ? Math.exp(-u * 10) * Math.cos(u * 28) : 0; // 1 at the swap → overshoot → rest
+    p.squash = (p.squash || 1) * (1 - 0.07 * spring);
+    p.lean = name === 'surprise' ? -2.5 : name === 'point' ? 2 : name === 'cheer' ? -1.5 : 0;
+    p.shift = [0, 0];
+    const tip = AN.tip, slide = (target, k) => {
+      const [vx, vy] = toView(pos, target[0], target[1]);
+      p.shift = [(vx - tip[0]) * k, (vy - tip[1]) * k];
+    };
+    if (name === 'point' && t < T.s6 && R.nextCards) {
+      const cd = cardAt(t), rb = R.nextCards[0].rebrew;
+      const b = { x: cd.x + (rb.x - cd.c.x) * K * cd.s, y: cd.y + (rb.y - cd.c.y) * K * cd.s, h: rb.h * K * cd.s };
+      const k = P(t, 11.85, 12.25, E.back) * (1 - P(t, 12.65, 13.0, E.io)), poke = bump(t, T.tap - 0.05, 0.22);
+      slide([b.x + 2 + 6 * poke, b.y + b.h - 2], k);
+    } else if (name === 'point') {
+      const cta = $('#end-cta');
+      const k = P(t, 21.35, 21.75, E.back) * (1 - P(t, 23.05, 23.3, E.io));
+      slide([cta.offsetLeft - cta.offsetWidth / 2 - 14, cta.offsetTop + cta.offsetHeight / 2], k);
+    }
   }
 
   function haruAt(t) {
@@ -432,6 +464,7 @@
     else p.mouth = p.eyes === 'happy' ? 'grin' : 'smile';
     if (endMouth) p.mouth = endMouth;
     p.boil = Math.floor(t * FPS / 4); // hand-inked line boil (street cast only)
+    if (ART) artBeat(t, pos, p);
     haru.pose(p);
   }
 
@@ -630,6 +663,7 @@
     await Promise.all(loads);
     await document.fonts.ready;
     await Promise.all($$('#stage img').map(im => im.decode().catch(() => {})));
+    if (haru.ready) await haru.ready;
     await seek(0);
   }
 
