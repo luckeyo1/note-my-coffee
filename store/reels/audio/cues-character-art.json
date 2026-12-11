@@ -1,0 +1,144 @@
+{
+ "video": "out/reel-character-art-a-silent.mp4",
+ "out": "out/note-my-coffee-reel-character-art-a.mp4",
+ "duration": 25.0,
+ "note": "일러스트 캐스트(?art=a). b · c는 video · out의 -a를 -b · -c로 바꿔서 같은 큐로 섞는다",
+ "master": {
+  "lufs": -14,
+  "tp": -1.5
+ },
+ "bgm": {
+  "src": "bgm-chimes",
+  "from": 23.9,
+  "level": -20,
+  "fadeIn": 0.05,
+  "fadeOut": 1.6,
+  "duck": 2.5,
+  "duckThreshold": -34,
+  "note": "808xri \"Chimes\" 86 BPM, 한 마디 2.79초. 곡 22.32초에 드럼이 들어오고 4마디(11.16초)마다 프레이즈, 넷째 마디는 필. 다음 프레이즈가 시작되는 곡 44.65초가 엔드카드 로고 20.75초에 오도록 (44.65 − 20.75), 그 앞 필 마디(17.96–20.75초)가 로고로 이어진다. 첫 프레임부터 드럼이 깔려 있다"
+ },
+ "cues": [
+  {
+   "src": "sfx-bubble",
+   "at": 0.0,
+   "trim": true,
+   "level": -19,
+   "note": "말풍선 1 (첫 프레임부터 떠 있음, 합성)"
+  },
+  {
+   "src": "sfx-bubble",
+   "at": 1.95,
+   "trim": true,
+   "level": -19,
+   "note": "말풍선 2"
+  },
+  {
+   "src": "whoosh",
+   "at": 2.25,
+   "align": "peak",
+   "level": -22,
+   "note": "폰이 오른쪽에서 들어옴"
+  },
+  {
+   "src": "sfx-check",
+   "at": 4.74,
+   "trim": true,
+   "level": -22,
+   "note": "말풍선 3 \"찾았다\" — 번뜩! 스탬프 · 깡총 (합성)"
+  },
+  {
+   "src": "sfx-bubble",
+   "at": 8.1,
+   "trim": true,
+   "level": -19,
+   "note": "말풍선 4 — 어제 장면"
+  },
+  {
+   "src": "sfx-bubble",
+   "at": 11.1,
+   "trim": true,
+   "level": -19,
+   "note": "말풍선 5"
+  },
+  {
+   "src": "boing",
+   "at": 11.85,
+   "trim": true,
+   "level": -20,
+   "note": "쭈욱~ 손가락을 세움 (Pixabay Boing)"
+  },
+  {
+   "src": "click",
+   "at": 12.4,
+   "from": 0.225,
+   "dur": 0.1,
+   "trim": true,
+   "level": -27,
+   "fadeOut": 0.02,
+   "note": "이 레시피로 다시 추출 탭"
+  },
+  {
+   "src": "whoosh",
+   "at": 13.15,
+   "align": "peak",
+   "level": -23,
+   "note": "콘솔이 밀려 들어옴"
+  },
+  {
+   "src": "sfx-bubble",
+   "at": 13.2,
+   "trim": true,
+   "level": -19,
+   "note": "말풍선 6"
+  },
+  {
+   "src": "pop",
+   "at": 14.75,
+   "trim": true,
+   "level": -21,
+   "note": "불러온 29.0이 크게 떠오름"
+  },
+  {
+   "src": "popper",
+   "at": 14.78,
+   "align": "peak",
+   "level": -19,
+   "note": "짠! 컨페티 (Pixabay partypopper)"
+  },
+  {
+   "src": "whoosh",
+   "at": 17.3,
+   "align": "peak",
+   "level": -23,
+   "note": "폰이 나감"
+  },
+  {
+   "src": "sfx-bubble",
+   "at": 17.45,
+   "trim": true,
+   "level": -19,
+   "note": "말풍선 7"
+  },
+  {
+   "src": "bell",
+   "at": 20.75,
+   "trim": true,
+   "level": -16,
+   "note": "엔드카드 로고"
+  },
+  {
+   "src": "popper",
+   "at": 20.92,
+   "align": "peak",
+   "level": -21,
+   "note": "엔드카드 컨페티 (Pixabay partypopper, 조금 작게)"
+  },
+  {
+   "src": "wink",
+   "at": 23.32,
+   "trim": true,
+   "level": -22,
+   "note": "윙크 · 손 흔들기 (Pixabay cartoon_wink_magic_sparkle)"
+  }
+ ]
+}

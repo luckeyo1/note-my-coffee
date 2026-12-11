@@ -14,6 +14,11 @@
 | `click.mp3` | 타이머 정지 · 검색창 | "UI click" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-ui-click-43196/ |
 | `pop.mp3` | 성공 · 저장 버튼 · 다시 추출 | "UI Pop sound" — 47313572 · https://pixabay.com/sound-effects/film-special-effects-ui-pop-sound-316482/ |
 | `bell.mp3` | 엔드카드 로고 | "Clear Bell Notification Sound" — KoiRoylers · https://pixabay.com/sound-effects/film-special-effects-clear-bell-notification-sound-351709/ |
+| `bgm-chimes.mp3` | 4편 일러스트 캐스트 배경음 | "Jazzy Soul x Boom Bap x Hip Hop Instrumental - \"Chimes\"" — 808xri · https://pixabay.com/music/beats-jazzy-soul-x-boom-bap-x-hip-hop-instrumental-quotchimesquot-220606/ |
+| `bgm-latin.mp3` | (후보, 쓰지 않음) | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
+| `boing.mp3` | 4편 일러스트: "쭈욱~" 손가락을 세울 때 | "Boing" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-boing-101318/ |
+| `popper.mp3` | 4편 일러스트: "짠!" · 엔드카드 컨페티 | "partypopper" — freesound_community · Pixabay sound effect 92822 |
+| `wink.mp3` | 4편 일러스트: 윙크 · 손 흔들기 | "cartoon_wink_magic_sparkle" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-cartoon-wink-magic-sparkle-6896/ |
 
 3편(게임 미션)은 위 파일 중 `bgm-barista`, `espresso`, `grinder`, `whoosh`, `click`, `pop`, `bell`을 다시 쓰고, 미션 시작 · 목표 체크 ·
 미션 실패 · 미션 완료 · 체크포인트 신호음 5개는 `scripts/synth-sfx.py`로 직접 합성합니다(사인파 · 부드러운 사각파 · 필터한 잡음).
@@ -24,6 +29,10 @@
 팔이 늘어날 때와 돌아올 때의 스프링 소리(`sfx-boing`, `sfx-boing-back`, 비브라토가 잦아드는 사인)를 합성합니다. 답을 찾는 순간(말풍선 3)에는
 3편의 `sfx-check`를 작게 씁니다. 스트릿 캐스트 버전(`cues-character-street.json`)은 여기에 컨페티 소리(`sfx-confetti`, 잡음 터짐 + 올라가는 스윕 +
 5음계 종소리 9개)를 더합니다.
+
+4편 일러스트 캐스트(`cues-character-art.json`)는 사용자가 "Pixabay에서 어울리는 음향과 효과음으로"라고 해 배경음을 `bgm-chimes`(재지한 붐뱁, 86 BPM)로 바꾸고,
+직접 합성했던 스프링 · 컨페티 소리를 Pixabay의 `boing` · `popper`로, 마지막 윙크에 `wink`를 더했습니다. 팔이 늘어나지 않으니 돌아오는 스프링 소리는 뺐습니다.
+말풍선(`sfx-bubble`)과 "번뜩!"(`sfx-check`)은 아직 합성한 소리입니다(Pixabay "Bubble Pop 04" · "Ding! idea"로 바꿀 예정).
 
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
 표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다
@@ -42,6 +51,8 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
   프레이즈 시작(곡 44.84초의 킥)이 엔드카드 로고 18.95초에 오게 했다. 그 앞 15.75–18.95초가 브레이크 마디라 로고가 박자와 함께 들어온다.
 - 3편 배경음: 2편과 같은 곡을 곡 23.79초부터. 같은 프레이즈 시작(곡 44.84초)이 엔드카드 로고 21.05초에 온다.
 - 4편 배경음: 같은 곡을 곡 24.09초부터. 같은 프레이즈 시작(곡 44.84초)이 엔드카드 로고 20.75초에 온다.
+- 4편 일러스트 배경음(`bgm-chimes`): 86 BPM(마디 2.79초). 곡 22.32초에 드럼이 들어오고 4마디(11.16초)마다 프레이즈, 넷째 마디는 필.
+  곡 23.90초부터 써서 첫 프레임부터 드럼이 깔리고, 프레이즈 시작(곡 44.65초)이 엔드카드 로고 20.75초에, 그 앞 필 마디가 17.96–20.75초에 온다.
 - 1편 배경음: 105 BPM(마디 2.29초), 4마디(9.14초)마다 코드 진행이 바뀐다. 곡 19.70초부터 써서 프레이즈 시작(곡 36.60초)이 로고 16.9초에 온다.
 - 추출음: 원본 앞 8초는 기계 조작음, 15.0 · 16.5초에는 컵 부딪는 소리가 있어 9.0–10.5초와 17.6–20.5초만 쓴다.
 - 클릭: 원본은 누름 · 뗌 두 번이라 첫 클릭만 0.1초 쓴다. 그라인더는 모터가 도는 처음 0.85초.
