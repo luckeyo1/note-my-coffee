@@ -348,9 +348,15 @@
     // left paw keeps the (empty) mug in front of the chest; right paw rests on the counter between gestures
     p.armL = [AN.armL[0], Math.min(AN.armL[1], cv - 56), AN.armL[2]];
     const rest = [AN.rest[0], Math.min(cv - 30, AN.rest[1]), AN.rest[2]]; // paw on the hip
+    // the chin rest and the cheer ease out across the cut, so the arm never jumps to the hip in one frame
+    const chinK = P(t, 0.45, 0.8, E.io) * (1 - P(t, T.s2 - 0.15, T.s2 + 0.3, E.io));
+    const cheerK = P(t, 19.0, 19.3, E.back) * (1 - P(t, T.end - 0.1, T.end + 0.35, E.io));
+    const hookL = AN.hookL || [0, 0]; // a cast can slide its cup aside while the other hand is at the chin
+    p.armL = [p.armL[0] + hookL[0] * chinK, p.armL[1] + hookL[1] * chinK, p.armL[2]];
     let armR = rest;
-    if (t < T.s2) armR = mixArm(rest, CHIN, P(t, 0.45, 0.8, E.io) * (1 - P(t, T.s2 - 0.15, T.s2 + 0.25, E.io)));
+    if (t < T.s2) armR = mixArm(rest, CHIN, chinK);
     else if (t < T.s7) {
+      armR = mixArm(rest, CHIN, chinK);
       // scene 5: the noodle arm stretches over to 「이 레시피로 다시 추출 →」, presses it at T.tap, springs back
       const N = R.nextCards;
       if (N) {
@@ -363,15 +369,16 @@
         if (CAST) {
           // street cast: one finger pokes the corner; the hand stops a finger's length short, below and left of the label
           const [fx, fy] = toView(pos, b.x + 2, b.y + b.h - 2), dx = fx - AN.shoulderR[0], dy = fy - AN.shoulderR[1], L = Math.hypot(dx, dy) || 1;
-          armR = mixArm(rest, [fx - dx / L * 76 + 4 * k, fy - dy / L * 76 - 6 * k, 20], reach);
+          armR = mixArm(armR, [fx - dx / L * 76 + 4 * k, fy - dy / L * 76 - 6 * k, 20], reach);
           p.pointR = reach > 0.6;
-        } else armR = mixArm(rest, [bx + 5 * k, by - 7 * k, 20], reach);
+        } else armR = mixArm(armR, [bx + 5 * k, by - 7 * k, 20], reach);
       }
-    } else if (t < T.end) armR = mixArm(rest, CHEER, P(t, 19.0, 19.3, E.back) * (1 - P(t, T.end - 0.1, T.end + 0.2, E.io)));
+    } else if (t < T.end) armR = mixArm(rest, CHEER, cheerK);
     else {
+      const from = mixArm(rest, CHEER, cheerK);
       const k = P(t, T.end + 0.3, T.end + 0.65, E.back);
       const w = Math.sin((t - T.end - 0.5) * 2 * Math.PI * 1.5) * 26 * P(t, T.end + 0.55, T.end + 0.85);
-      armR = mixArm(rest, [AN.wave[0] + w * 0.6, AN.wave[1] + w * 0.4, AN.wave[2]], k); // waves at shoulder height, out to the side
+      armR = mixArm(from, [AN.wave[0] + w * 0.6, AN.wave[1] + w * 0.4, AN.wave[2]], k); // waves at shoulder height, out to the side
     }
     p.armR = armR;
 
@@ -380,15 +387,16 @@
     p.wide = aha; p.pop = aha; p.ears = aha + 0.6 * bump(t, T.tap - 0.15, 0.4) - 0.5 * P(t, 0.5, 0.8) * (1 - P(t, T.s2 - 0.2, T.s2));
     p.look = t < T.s2 ? -0.2 * P(t, 0.5, 0.8) : t < T.s7 ? P(t, T.s2, T.s2 + 0.4) * (1 - aha) : t < T.end ? 0 : 0.5;
     p.lookY = t < T.s2 ? -0.7 * P(t, 0.5, 0.8) * (1 - P(t, T.s2 - 0.2, T.s2)) : 0;
-    p.headTilt = t < T.s2 ? 9 * P(t, 0.4, 0.8, E.io) : t < T.s7 ? -4 : t < T.end ? -3 : -6;
-    p.brows = t < T.s2 ? 0.5 * P(t, 0.4, 0.8) : 0;
+    const cut = P(t, T.s2 - 0.15, T.s2 + 0.25, E.io); // the thinking face eases out with the arm
+    p.headTilt = t < T.s7 ? lerp(9 * P(t, 0.4, 0.8, E.io), -4, cut) : t < T.end ? -3 : lerp(-3, -6, P(t, T.end, T.end + 0.3, E.io));
+    p.brows = 0.5 * P(t, 0.4, 0.8) * (1 - cut);
     p.quirk = t < T.s2 ? P(t, 0.4, 0.8) * (1 - P(t, T.s2 - 0.2, T.s2)) : 0;
     p.headY = 0; p.squash = 1;
     for (const n of [5.35, 6.65, 14.9, 18.7]) { const k = bump(t, n, 0.35); p.headY += 12 * k; p.squash -= 0.04 * k; } // nods
     p.squash += 0.05 * aha;
     p.eyes = between(t, 5.25, 7.7) || between(t, 14.7, 16.6) || between(t, 18.6, 20.4) || t >= T.end + 0.2 ? 'happy' : 'open';
     if (CAST) {
-      if (ADULT) p.lidAdd = t < T.s2 ? 0.2 : 0; // each grown-up has a resting lid; the hook droops it a little more
+      if (ADULT) p.lidAdd = 0.2 * (1 - cut); // each grown-up has a resting lid; the hook droops it a little more
       else p.lid = t < T.s2 ? 0.3 : 0.12;
       p.qm = 1 - P(t, 1.55, 1.75); // up from the first frame (the cover frame shows the puzzle)
       p.sweat = P(t, 0.7, 1.0) * (1 - P(t, 1.55, 1.75));
@@ -403,12 +411,13 @@
         const [tx, ty] = toView(pos, cx, cy);
         const kp = P(t, 21.35, 21.75, E.back) * (1 - P(t, 23.0, 23.3, E.io)), kw = P(t, 23.15, 23.45, E.back);
         const w = Math.sin((t - 23.3) * 2 * Math.PI * 1.6) * 26 * P(t, 23.4, 23.6);
-        p.armR = mixArm(mixArm(rest, [tx, ty, 8], kp), [AN.wave[0] + w * 0.6, AN.wave[1] + w * 0.4, AN.wave[2]], kw);
+        p.armR = mixArm(mixArm(mixArm(rest, CHEER, cheerK), [tx, ty, 8], kp), [AN.wave[0] + w * 0.6, AN.wave[1] + w * 0.4, AN.wave[2]], kw);
         p.pointR = kp > 0.4 && kw < 0.5;
         const look = between(t, 21.25, 23.2);
         p.eyes = between(t, 20.8, 21.25) ? 'happy' : 'open';
         p.look = look ? 0.9 : 0.4; p.lookY = look ? 0.5 : 0;
-        p.wink = t >= 23.3; p.wide = look ? 0.25 : 0;
+        p.wink = t >= 23.3; p.wide = look ? 0.25 : p.wink ? 0.15 : 0;
+        if (ADULT && p.wink) p.lidAdd = -0.3; // the open eye opens up for the wink, so it reads at phone size
         p.mouth = look ? 'smile' : t >= 23.3 ? 'grin' : p.mouth;
       }
     }
