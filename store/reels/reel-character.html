@@ -137,8 +137,17 @@
   #end > #end-panel { left: 396px; top: 436px; width: 538px; height: 850px; z-index: 5; display: none; background: #FFFDF7;
     border: 6px solid var(--ink); border-radius: 36px; box-shadow: 12px 12px 0 var(--ink); }
   body.ink #end > #end-panel { display: block; }
+  body.ink #end-small { font-size: 34px; font-weight: 640; color: var(--ink); }
+  body.ink #end-small b { color: #B4532A; font-weight: 820; }
   body.ink #end-cta { background: var(--ink); color: #FFFDF7; border-color: var(--ink); box-shadow: 8px 8px 0 #EE6A35; }
   body.ink #end-logo { filter: none; }
+  /* comic stamps (Korean onomatopoeia) and confetti, street cast only */
+  .stamp { z-index: 13; font: 900 92px/1 var(--sans); letter-spacing: -0.04em; color: #F3C33C; white-space: nowrap;
+    -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; text-shadow: 7px 7px 0 var(--ink); visibility: hidden; transform-origin: 50% 60%; }
+  .stamp.paper { color: #FFFDF7; }
+  .confetti { left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  #confetti0 { z-index: 5; } /* above the phone, under the lifted card (same z, earlier in the DOM) */
+  #end > #confetti1 { z-index: 4; } /* inside the end card, under its paper panel */
   #iris { left: 0; top: 0; width: 1080px; height: 1920px; z-index: 30; pointer-events: none; visibility: hidden; }
   #grain { left: -40px; top: -40px; width: 1160px; height: 2000px; z-index: 20; pointer-events: none; display: none; mix-blend-mode: multiply; opacity: .5; }
   body.street #grain { display: block; }
@@ -166,6 +175,7 @@
     </div>
   </div>
   <div id="yday" class="abs will">어제 아침</div>
+  <svg id="confetti0" class="abs confetti" xmlns="http://www.w3.org/2000/svg"></svg>
   <div id="card" class="abs will"><img src="assets/reel-barista/next-shots.webp" alt=""><div class="ring" id="cring"></div><div class="tap" id="ctap"></div></div>
   <div id="card2" class="abs will"><img src="assets/reel-barista/rebrew.webp" alt=""><div class="ring" id="cring2"></div></div>
 
@@ -174,7 +184,7 @@
   <!-- street look: stickers on the counter front (decoration only, mostly under the Instagram caption area) -->
   <div id="stickers" class="abs">
     <div class="stk logo" style="left:84px; top:96px; transform:rotate(-9deg)"><img src="../../favicon.svg" alt=""></div>
-    <div class="stk time" style="left:268px; top:150px; transform:rotate(6deg)">29.0 SEC</div>
+    <div class="stk time" id="stk-time" style="left:268px; top:150px; transform:rotate(6deg)">29.0 SEC</div>
     <div class="stk round" style="left:560px; top:70px; transform:rotate(-5deg)">HOME<br>CAFE</div>
     <div class="stk tape" style="left:784px; top:150px; transform:rotate(-12deg)"></div>
   </div>
@@ -182,28 +192,33 @@
   <div id="tag" class="abs">가상 캐릭터 하루 · 예시 기록</div>
 
   <!-- speech bubbles: data-tail = x of the tail inside the bubble, data-dir = which way it leans -->
-  <div class="bubble abs will" id="b1" data-tail="440" data-dir="0"><div class="box"><p>단맛은 기억나는데</p><p><em>몇 초</em>였지?</p></div></div>
-  <div class="bubble abs will" id="b2" data-tail="140" data-dir="-1"><div class="box"><p>어제 기록을</p><p><em>열어 볼게요</em></p></div></div>
-  <div class="bubble abs will" id="b3" data-tail="140" data-dir="-1"><div class="box"><p>아, <em>단맛</em> 나던 잔.</p><p><em>29초</em>였네요.</p></div></div>
-  <div class="bubble abs will" id="b4" data-tail="140" data-dir="-1"><div class="box"><p>어제 <em>타이머</em>로 재고</p><p><em>맛 노트</em>까지 남겼거든요</p></div></div>
-  <div class="bubble abs will" id="b5" data-tail="140" data-dir="-1"><div class="box"><p>그 잔으로</p><p><em>다시 추출</em></p></div></div>
-  <div class="bubble abs will" id="b6" data-tail="140" data-dir="-1"><div class="box"><p>어제 <em>값</em>을</p><p>불러왔어요</p></div></div>
-  <div class="bubble abs will" id="b7" data-tail="440" data-dir="0"><div class="box"><p>오늘은 <em>이 값부터</em></p><p>내려볼게요</p></div></div>
+  <div class="bubble abs will" id="b1" data-tail="440" data-dir="0"><div class="box"><p>어제 그 <em>인생 샷</em>,</p><p>몇 초였더라?</p></div></div>
+  <div class="bubble abs will" id="b2" data-tail="140" data-dir="-1"><div class="box"><p>기록 열어 보면</p><p><em>바로 나오지~</em></p></div></div>
+  <div class="bubble abs will" id="b3" data-tail="140" data-dir="-1"><div class="box"><p>찾았다, <em>29초!</em></p><p><em>단맛 또렷</em>하던 그 잔</p></div></div>
+  <div class="bubble abs will" id="b4" data-tail="140" data-dir="-1"><div class="box"><p><em>타이머</em>로 재고</p><p><em>맛 노트</em>까지 써 뒀거든</p></div></div>
+  <div class="bubble abs will" id="b5" data-tail="140" data-dir="-1"><div class="box"><p>그 잔 그대로</p><p><em>다시 추출!</em></p></div></div>
+  <div class="bubble abs will" id="b6" data-tail="140" data-dir="-1"><div class="box"><p><em>탭 한 번</em>에</p><p>어제 값 그대로 쏙</p></div></div>
+  <div class="bubble abs will" id="b7" data-tail="440" data-dir="0"><div class="box"><p>오늘은 <em>이 값부터</em></p><p>인생 샷 재도전!</p></div></div>
 
   <!-- 8. end card -->
   <div id="end">
+    <svg id="confetti1" class="abs confetti" xmlns="http://www.w3.org/2000/svg"></svg>
     <div id="end-panel" class="abs will"></div>
     <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
     <div id="end-name" class="abs end-c will">Note My Coffee</div>
     <div id="end-slogan" class="abs end-c"><span class="ln"><span>어제의 좋은 한 잔,</span></span><span class="ln"><span><em>오늘의 기준으로.</em></span></span></div>
-    <div id="end-cta" class="abs will">첫 커피 기록하기 →</div>
-    <div id="end-small" class="abs end-c will">프로필 링크에서<br>첫 기록은 로그인 없이</div>
+    <div id="end-cta" class="abs will">인생 샷 기록하기 →</div>
+    <div id="end-small" class="abs end-c will">프로필 링크에서 · <b>무료</b><br>첫 기록은 로그인 없이</div>
     <div id="end-url" class="abs end-c will">note-my-coffee.web.app</div>
   </div>
   <svg id="grain" class="abs" xmlns="http://www.w3.org/2000/svg"><filter id="grain-f" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
     <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 -1.1 .62"/></filter>
     <rect width="100%" height="100%" filter="url(#grain-f)"/></svg>
+  <div id="st-aha" class="abs stamp will" data-x="58" data-y="640" data-r="-10">번뜩!</div>
+  <div id="st-pull" class="abs stamp paper will" data-x="70" data-y="680" data-r="-6">쭈욱~</div>
+  <div id="st-tap" class="abs stamp will" data-x="232" data-y="732" data-r="8">톡!</div>
+  <div id="st-load" class="abs stamp will" data-x="286" data-y="690" data-r="-12">짠!</div>
   <div id="vig" class="abs"></div>
   <div id="iris" class="abs"></div>
 </div>
@@ -274,7 +289,7 @@
   // ---------- timeline (STORYBOARD-character.md) ----------
   const T = { s2: 1.8, s3: 4.6, s4: 8.0, s5: 11.0, tap: 12.4, s6: 13.0, s7: 17.2, end: 20.6 };
   // bubble: [id, typing starts, leaves]
-  const BUBBLES = [['b1', -0.45, 1.75], ['b2', 1.95, 4.45], ['b3', 4.75, 7.85], ['b4', 8.1, 10.85], ['b5', 11.1, 12.85], ['b6', 13.2, 17.0], ['b7', 17.45, 20.35]];
+  const BUBBLES = [['b1', -0.8, 1.75], ['b2', 1.95, 4.45], ['b3', 4.75, 7.85], ['b4', 8.1, 10.85], ['b5', 11.1, 12.85], ['b6', 13.2, 17.0], ['b7', 17.45, 20.35]];
   const CPS = 0.045; // seconds per character while typing
 
   // ---------- character ----------
@@ -337,7 +352,12 @@
         const [bx, by] = toView(pos, b.x + 4, b.y + b.h + 4);
         const reach = P(t, 11.85, 12.25, E.back) * (1 - P(t, 12.65, 13.0, E.io));
         const k = bump(t, T.tap - 0.05, 0.22);
-        armR = mixArm(rest, [bx + 5 * k, by - 7 * k, 20], reach);
+        if (CAST) {
+          // street cast: one finger pokes the corner; the hand stops a finger's length short, below and left of the label
+          const [fx, fy] = toView(pos, b.x + 2, b.y + b.h - 2), dx = fx - 360, dy = fy - 450, L = Math.hypot(dx, dy) || 1;
+          armR = mixArm(rest, [fx - dx / L * 76 + 4 * k, fy - dy / L * 76 - 6 * k, 20], reach);
+          p.pointR = reach > 0.6;
+        } else armR = mixArm(rest, [bx + 5 * k, by - 7 * k, 20], reach);
       }
     } else if (t < T.end) armR = mixArm(rest, CHEER, P(t, 19.0, 19.3, E.back) * (1 - P(t, T.end - 0.1, T.end + 0.2, E.io)));
     else {
@@ -359,14 +379,40 @@
     for (const n of [5.35, 6.65, 14.9, 18.7]) { const k = bump(t, n, 0.35); p.headY += 12 * k; p.squash -= 0.04 * k; } // nods
     p.squash += 0.05 * aha;
     p.eyes = between(t, 5.25, 7.7) || between(t, 14.7, 16.6) || between(t, 18.6, 20.4) || t >= T.end + 0.2 ? 'happy' : 'open';
+    if (CAST) {
+      p.lid = t < T.s2 ? 0.3 : 0.12;
+      p.qm = 1 - P(t, 1.55, 1.75); // up from the first frame (the cover frame shows the puzzle)
+      p.sweat = P(t, 0.7, 1.0) * (1 - P(t, 1.55, 1.75));
+      p.bodyY = -46 * bump(t, 4.72, 0.42) - 40 * bump(t, 14.75, 0.4) - 24 * bump(t, 19.0, 0.36);
+      p.sparkle = Math.max(P(t, 4.8, 5.0) * (1 - P(t, 6.2, 6.5)), P(t, 14.8, 15.0) * (1 - P(t, 16.3, 16.6)),
+        P(t, 19.0, 19.2) * (1 - P(t, 20.2, 20.5)), P(t, 23.3, 23.5));
+      p.twinkle = t;
+      p.sparkLeft = between(t, T.s2, T.s7); // phone (and the lifted cards) on the right: keep the sparkles off them
+      // end card: arrive happy, then look at and point to the CTA (the stretchy arm again), then a wink and a wave
+      if (t >= T.end) {
+        const cta = $('#end-cta'), cx = cta.offsetLeft - cta.offsetWidth / 2 - 44, cy = cta.offsetTop + cta.offsetHeight / 2;
+        const [tx, ty] = toView(pos, cx, cy);
+        const kp = P(t, 21.35, 21.75, E.back) * (1 - P(t, 23.0, 23.3, E.io)), kw = P(t, 23.15, 23.45, E.back);
+        const w = Math.sin((t - 23.3) * 2 * Math.PI * 1.6) * 26 * P(t, 23.4, 23.6);
+        p.armR = mixArm(mixArm(rest, [tx, ty, 8], kp), [566 + w * 0.6, 420 + w * 0.4, 52], kw);
+        p.pointR = kp > 0.4 && kw < 0.5;
+        const look = between(t, 21.25, 23.2);
+        p.eyes = between(t, 20.8, 21.25) ? 'happy' : 'open';
+        p.look = look ? 0.9 : 0.4; p.lookY = look ? 0.5 : 0;
+        p.wink = t >= 23.3; p.wide = look ? 0.25 : 0;
+        p.mouth = look ? 'smile' : t >= 23.3 ? 'grin' : p.mouth;
+      }
+    }
     let blink = 0;
     for (const n of [1.25, 3.6, 9.4, 11.5, 17.9, 23.2]) blink = Math.max(blink, 1 - Math.abs((t - n) / 0.08));
     p.blink = clamp(blink);
     p.tail = 0.45 * Math.sin(t * 2.4) + 0.4 * bump(t, 5.3, 0.6) + 0.4 * bump(t, 18.6, 0.6);
+    const endMouth = CAST && t >= T.end + 0.2 ? p.mouth : null;
     if (typing(t)) p.mouth = Math.floor(t / 0.09) % 2 ? 'talk' : (p.eyes === 'happy' ? 'grin' : 'smile');
     else if (aha > 0.05) p.mouth = 'o';
     else if (t < T.s2) p.mouth = 'hmm';
     else p.mouth = p.eyes === 'happy' ? 'grin' : 'smile';
+    if (endMouth) p.mouth = endMouth;
     p.boil = Math.floor(t * FPS / 4); // hand-inked line boil (street cast only)
     haru.pose(p);
   }
@@ -428,6 +474,32 @@
   } // 추출 시간 · 프로 범위 · 29.0 sec · IDEAL on the rebrew console
   const lNext = $('#l-next'), lT2 = $('#l-t2'), lV2 = $('#l-v2'), lRebrew = $('#l-rebrew');
 
+  // confetti: deterministic bursts (same frame → same picture)
+  const BURSTS = [[14.78, 660, 860, 34], [20.9, 665, 470, 56]];
+  const CF_COLORS = ['#F3C33C', '#2F5BD0', '#FFFDF7', '#1C1916', '#F7907A'];
+  function rnd(seed) { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function drawConfetti(t) {
+    const layers = [$('#confetti0'), $('#confetti1')];
+    if (!CAST) { layers.forEach((l) => { l.innerHTML = ''; }); return; }
+    BURSTS.forEach(([t0, x0, y0, n], b) => {
+      let out = '';
+      const dt = t - t0;
+      if (dt < 0 || dt > 1.9) { layers[b].innerHTML = ''; return; }
+      for (let i = 0; i < n; i++) {
+        const r = (j) => rnd(b * 1000 + i * 7 + j);
+        const ang = (-160 + 140 * r(1)) * Math.PI / 180, sp = 700 + 900 * r(2);
+        const x = x0 + Math.cos(ang) * sp * dt * (1 - 0.35 * dt) + 30 * Math.sin(dt * 6 + i);
+        const y = y0 + Math.sin(ang) * sp * dt + 1500 * dt * dt;
+        const rot = (r(3) - 0.5) * 900 * dt + r(4) * 180, o = 1 - clamp((dt - 1.3) / 0.6);
+        const c = CF_COLORS[Math.floor(r(5) * CF_COLORS.length)], sq = 0.35 + 0.65 * Math.abs(Math.cos(dt * (6 + 6 * r(6)) + i));
+        out += r(7) < 0.6
+          ? `<rect x="-9" y="-15" width="18" height="30" rx="3" fill="${c}" stroke="#1C1916" stroke-width="3" opacity="${o}" transform="translate(${x} ${y}) rotate(${rot}) scale(1 ${sq})"/>`
+          : `<circle r="10" fill="${c}" stroke="#1C1916" stroke-width="3" opacity="${o}" transform="translate(${x} ${y}) scale(1 ${sq})"/>`;
+      }
+      layers[b].innerHTML = out;
+    });
+  }
+
   async function seek(t) {
     if (STREET) { const f = Math.floor(t * FPS / 2), h = (n) => ((Math.sin(f * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
       $('#grain').style.transform = `translate(${(h(1) - 0.5) * 60}px, ${(h(2) - 0.5) * 60}px)`; }
@@ -488,8 +560,21 @@
         iris.style.visibility = 'visible';
       } else iris.style.visibility = 'hidden';
     }
+    // ---- comic stamps, synced to the sound cues ----
+    for (const [id, a, b] of [['st-aha', 4.72, 5.9], ['st-pull', 11.85, 12.35], ['st-tap', 12.38, 12.95], ['st-load', 14.75, 16.2]]) {
+      const el = $('#' + id);
+      if (!CAST || !between(t, a, b + 0.15)) { show(el, 0); continue; }
+      const k = P(t, a, a + 0.22, E.back), o = Math.min(P(t, a, a + 0.06), 1 - P(t, b, b + 0.15));
+      Object.assign(el.style, { left: el.dataset.x + 'px', top: el.dataset.y + 'px' });
+      show(el, o, `rotate(${el.dataset.r}deg) scale(${lerp(0.3, 1, k) * (1 + 0.04 * Math.sin((t - a) * 12))})`);
+    }
+    drawConfetti(t);
     // ---- street cast: the counter drops a little at the end card so the whole figure stands on it ----
     if (CAST) { const kd = `translateY(${76 * P(t, T.end, T.end + 0.5, E.io)}px)`; $('#counter').style.transform = kd; $('#stickers').style.transform = kd; }
+    if (STREET) { // the 29.0 SEC sticker is the hook's answer: it slaps on only after 「29초!」 has been read, never before
+      const ks = P(t, 5.25, 5.5, E.back), st = $('#stk-time');
+      st.style.opacity = ks > 0 ? 1 : 0; st.style.transform = `rotate(${lerp(-8, 6, Math.min(ks, 1))}deg) scale(${lerp(0.2, 1, ks)})`;
+    }
     // ---- disclosure tag: from the first frame to the end ----
     show($('#tag'), 1);
 
@@ -522,7 +607,7 @@
     setupBubbles();
     const text = $('#stage').textContent + '0123456789.→·—';
     const loads = [];
-    for (const w of [560, 600, 700, 740, 760, 800, 900]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [560, 600, 640, 700, 740, 760, 800, 820, 900]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
     for (const w of [400, 500]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
     await Promise.all(loads);
     await document.fonts.ready;

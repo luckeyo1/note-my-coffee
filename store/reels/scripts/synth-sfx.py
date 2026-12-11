@@ -12,6 +12,7 @@ Writes: sfx-mission.wav  (mission card lands: low hit + two rising notes)
         sfx-bubble.wav   (reel 4: a speech bubble pops up — a short rising "bloop")
         sfx-boing.wav    (reel 4: the cartoon arm stretches out — a springy twang with decaying vibrato)
         sfx-boing-back.wav (reel 4: the arm springs back — shorter, falling)
+        sfx-confetti.wav (reel 4: confetti — a soft paper pop and a scatter of high pentatonic pings)
 """
 import subprocess
 from pathlib import Path
@@ -127,6 +128,13 @@ def main():
     write("sfx-boing-back", seq([
         (0.0, sweep(0.35, 330, 170, 0.08, 0.14, vib=35, vib_rate=15, vib_tau=0.18, harm=0.3), 0),
     ], 0.37))
+    rng = np.random.default_rng(7)
+    penta = (C6, 1174.7, E6, 1568.0, 1760.0, C6 * 2, 2349.3, E6 * 2)
+    write("sfx-confetti", seq(
+        [(0.0, noise_hit(0.09, 0.03, 4200), -6), (0.0, sweep(0.08, 900, 2400, 0.02, 0.03), -14)]
+        + [(0.03 + 0.05 * i + 0.03 * rng.random(), note(penta[rng.integers(len(penta))], 0.22, "bell", 0.12), -11 - 1.2 * i)
+           for i in range(9)],
+        0.8))
 
 
 if __name__ == "__main__":

@@ -22,8 +22,9 @@
 | `reel-barista.html` | 2편 타임라인 |
 | `BRIEF-mission.md`, `STORYBOARD-mission*.md`, `REVIEW-codex-mission-v*.md` | 3편의 브리프 · 최종 콘티(와 Codex 제안, Claude 초안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-mission.html` | 3편 타임라인. 앱 화면은 2편 캡처(`assets/reel-barista/`)를 다시 쓰고, HUD · 컷신 · 배너는 폰 바깥이나 화면 전체에만 |
-| `BRIEF-character.md`, `STORYBOARD-character*.md`, `REVIEW-codex-character-*.md` | 4편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(캐릭터 후보 `-cat`, 렌더 v1 → v2, "게시 가능") |
+| `BRIEF-character.md`, `STORYBOARD-character*.md`, `REVIEW-codex-character-*.md` | 4편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(캐릭터 후보 `-cat`, 렌더 v1 → v2, "게시 가능" · 스트릿 유쾌 버전 `-fun-v1` → `-fun-v2`, "게시 가능") |
 | `reel-character.html`, `character.js` | 4편 타임라인과 캐릭터(코드로 그린 SVG 고양이, 프레임마다 `pose()`로 자세를 계산). 색 조합 3안이 들어 있고 `?pal=tabby\|calico`로 바꿔 볼 수 있음(완성본은 `latte`) |
+| `character-street.js`, `character-ink.js` | 4편의 스트릿 버전(사용자 참고 이미지의 무드). `?cast=a\|b\|c`는 잉크 모노라인 스티커풍 캐스트 셋(A 비니 · B 버킷햇 · C 고양이 하루)에 유쾌한 연출(스탬프 · 컨페티 · CTA 가리키기 · 윙크)을 더한 버전, `?look=ink\|street`는 그 전 실험. 아직 기본값 아님 — 콘티의 "유쾌한 버전" 참고 |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
@@ -52,6 +53,7 @@ node store/reels/scripts/render.js store/reels/out/reel-mission-silent.mp4 --pag
 
 # 4편 (2편 캡처 + character.js) — 다른 색 조합은 --query=pal=tabby
 node store/reels/scripts/render.js store/reels/out/reel-character-silent.mp4 --page=reel-character.html
+node store/reels/scripts/render.js store/reels/out/reel-character-street-c-silent.mp4 --page=reel-character.html --query=cast=c   # 스트릿 캐스트(a|b|c), 1프레임에 1초 안팎이라 오래 걸림
 
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
@@ -60,6 +62,7 @@ python3 store/reels/scripts/mix-audio.py audio/cues-barista.json
 python3 store/reels/scripts/synth-sfx.py                                    # 3 · 4편 합성 효과음 → assets/audio/sfx-*.wav
 python3 store/reels/scripts/mix-audio.py audio/cues-mission.json            # reel-mission-silent.mp4 → note-my-coffee-reel-mission.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character.json          # reel-character-silent.mp4 → note-my-coffee-reel-character.mp4
+python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # reel-character-street-c-silent.mp4 → …-street-c.mp4 (a · b는 파일 이름만 바꿔서)
 ```
 
 ## 랜딩 페이지

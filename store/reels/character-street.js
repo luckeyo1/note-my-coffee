@@ -1,6 +1,6 @@
 // "하루" street cast: full-body characters in the monoline street-illustration mood — one even ink line that
 // wobbles a little like a hand-drawn line, chunky proportions (big head, oversized top, wide pants, low sneakers),
-// small deadpan eyes, ink + paper + two or three spot colours, riso speckle and a die-cut sticker edge.
+// small eyes with a catchlight (a little lidded when cool, wide when delighted), blush, comic marks (? ! sweat, sparkles), ink + paper + two or three spot colours, riso speckle and a die-cut sticker edge.
 // Same skeleton and pose API as character.js / character-ink.js, so the reel drives any of them.
 // Usage: const c = CharacterStreet(svgEl, { cast: 'a' }); c.pose({ ..., boil: frameIndex })
 // Cast (all original): a = person, fisherman beanie + cobalt knit + canvas apron;
@@ -51,14 +51,16 @@
           ${kind === 'dot' ? '' : `<circle cx="${x}" cy="${cy}" r="${r}" fill="${PAPER}"/>`}
           <g clip-path="url(#${id})">
             <circle class="pupil" cx="${x}" cy="${cy}" r="${kind === 'dot' ? 13 : 11}" fill="${INK}"/>
+            <circle class="glint" cx="${x + 4}" cy="${cy - 5}" r="${kind === 'dot' ? 4.2 : 4.6}" fill="#fff"/>
             <rect class="lidfill" x="${x - r - 4}" y="${cy - r - 4}" width="${2 * r + 8}" height="0" fill="${lidColor}"/>
           </g>
           ${kind === 'dot' ? '' : `<circle cx="${x}" cy="${cy}" r="${r}" fill="none" stroke="${INK}" stroke-width="8"/>`}
           <path class="lidline" stroke="${INK}" stroke-width="${kind === 'dot' ? 7 : 8}" stroke-linecap="round"/>
         </g></g>`;
     };
-    const happy = (xl, xr, y) => `<g class="happy" visibility="hidden" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round">
-          <path d="M ${xl - 22} ${y} Q ${xl} ${y - 28} ${xl + 22} ${y}"/><path d="M ${xr - 22} ${y} Q ${xr} ${y - 28} ${xr + 22} ${y}"/></g>`;
+    const happy = (xl, xr, y) => `<g fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round">
+          <path class="hL" visibility="hidden" d="M ${xl - 22} ${y} Q ${xl} ${y - 28} ${xl + 22} ${y}"/><path class="hR" visibility="hidden" d="M ${xr - 22} ${y} Q ${xr} ${y - 28} ${xr + 22} ${y}"/></g>`;
+    const blush = (xl, xr, y) => `<g fill="#F7907A" fill-opacity=".55"><ellipse cx="${xl}" cy="${y}" rx="30" ry="15"/><ellipse cx="${xr}" cy="${y}" rx="30" ry="15"/></g>`;
     // mouths around (mx, my): the nose line ends at my
     const mouths = (mx, my, tongue = ORANGE) => `
         <g class="mouths" stroke="${INK}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
@@ -82,10 +84,13 @@
           </g>
         </g></g>`;
     // hands: people get a puffy fist with finger bumps, the cat a paper mitten; local +y points along the arm
+    // (a pointing variant puts one finger out along the arm)
+    const finger = `<path d="M -9 14 L -9 70 C -9 82, 9 82, 9 70 L 9 14 Z" fill="${C.skin}" ${O}/>`;
     const hand = (id) => K === 'c' ? `
-        <g id="${id}"><circle r="31" fill="${PAPER}" ${O}/>
-          <path d="M -11 32 L -10 17 M 11 32 L 10 17" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>` : `
-        <g id="${id}"><path d="M -31 -4 C -31 -32, 31 -32, 31 -4 L 31 16 C 31 26, 24 30, 18 27 C 16 38, 4 40, 0 31 C -4 40, -16 38, -18 27 C -24 30, -31 26, -31 16 Z" fill="${C.skin}" ${O}/>
+        <g id="${id}"><g class="point" visibility="hidden">${finger}</g><circle r="31" fill="${PAPER}" ${O}/>
+          <path class="fist" d="M -11 32 L -10 17 M 11 32 L 10 17" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>` : `
+        <g id="${id}"><g class="point" visibility="hidden">${finger}</g>
+          <path d="M -31 -4 C -31 -32, 31 -32, 31 -4 L 31 16 C 31 26, 24 30, 18 27 C 16 38, 4 40, 0 31 C -4 40, -16 38, -18 27 C -24 30, -31 26, -31 16 Z" fill="${C.skin}" ${O}/>
           <path d="M -8 -12 C -2 -4, 8 -4, 14 -10" fill="none" ${O6}/></g>`;
     const shoe = (cx, dir, upper, sole, tab, SY = 1420) => {
       const X = (v) => cx + dir * v;
@@ -138,6 +143,7 @@
         </g>
         <g class="open">${eye('L', 244, 336, 'dot', C.skin)}${eye('R', 356, 336, 'dot', C.skin)}</g>
         ${happy(244, 356, 344)}
+        ${blush(200, 400, 394)}
         <g fill="${INK}" fill-opacity=".55">${[[196, 384], [214, 396], [190, 404], [404, 384], [386, 396], [410, 404]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5"/>`).join('')}</g>
         <path d="M 304 344 L 286 398 Q 296 410 318 402" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
         ${mouths(300, 418)}`;
@@ -178,6 +184,7 @@
           <circle cx="244" cy="342" r="40"/><circle cx="356" cy="342" r="40"/>
           <path d="M 284 336 Q 300 326 316 336 M 204 334 L 132 316 M 396 334 L 468 316"/>
         </g>
+        ${blush(214, 386, 410)}
         <path d="M 300 380 Q 286 404 304 408" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
         <circle cx="390" cy="420" r="4.5" fill="${INK}"/>
         ${mouths(300, 420)}`;
@@ -202,6 +209,7 @@
         </g>
         <g class="open">${eye('L', 238, 322, 'cat', PAPER)}${eye('R', 362, 322, 'cat', PAPER)}</g>
         ${happy(238, 362, 334)}
+        ${blush(192, 408, 392)}
         <g fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round">
           <path d="M 200 404 L 136 394"/><path d="M 202 422 L 140 432"/><path d="M 400 404 L 464 394"/><path d="M 398 422 L 460 432"/>
         </g>
@@ -252,6 +260,15 @@
       <g id="ch-pop" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round" visibility="hidden">
         <path d="M 470 176 L 504 142"/><path d="M 496 212 L 540 204"/><path d="M 446 148 L 458 108"/>
       </g>
+      <g id="ch-fx" font-family="'Pretendard Variable', Pretendard, sans-serif" font-weight="900" stroke="${INK}" stroke-width="9" stroke-linejoin="round" paint-order="stroke">
+        <g class="fx-q" visibility="hidden"><text x="452" y="196" font-size="132" fill="${YELLOW}" transform="rotate(12 490 150)">?</text>
+          <text x="540" y="262" font-size="92" fill="${PAPER}" transform="rotate(24 560 230)">?</text></g>
+        <g class="fx-sweat" visibility="hidden"><path d="M 470 228 C 482 248, 492 262, 492 274 C 492 288, 482 296, 470 296 C 458 296, 448 288, 448 274 C 448 262, 458 248, 470 228 Z" fill="#A8CBFF" stroke-width="6"/>
+          <path d="M 461 270 C 461 262, 466 256, 470 252" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+        <g class="fx-bang" visibility="hidden"><text x="462" y="178" font-size="160" fill="${YELLOW}" transform="rotate(10 490 120)">!</text></g>
+        <g class="fx-spark">${[[92, 168, 0.95, 92, 168], [528, 104, 1.15, 262, 66], [566, 360, 0.75, 70, 318]].map(([x, y, k, ax, ay], i) => `<path class="sp" data-x="${x}" data-y="${y}" data-k="${k}" data-i="${i}" data-ax="${ax}" data-ay="${ay}" visibility="hidden"
+          d="M ${x} ${y - 34} C ${x + 4} ${y - 8}, ${x + 8} ${y - 4}, ${x + 34} ${y} C ${x + 8} ${y + 4}, ${x + 4} ${y + 8}, ${x} ${y + 34} C ${x - 4} ${y + 8}, ${x - 8} ${y + 4}, ${x - 34} ${y} C ${x - 8} ${y - 4}, ${x - 4} ${y - 8}, ${x} ${y - 34} Z" fill="${YELLOW}" stroke-width="5"/>`).join('')}</g>
+      </g>
       </g>`;
   }
 
@@ -260,7 +277,8 @@
     svg.innerHTML = markup(opts);
     const q = (s) => svg.querySelector(s), qa = (s) => [...svg.querySelectorAll(s)];
     const head = q('#ch-head'), body = q('#ch-body'), arms = q('#ch-arms'), hands = q('#ch-hands'), pop = q('#ch-pop');
-    const open = q('.open'), happy = q('.happy'), eyes = qa('.eye'), wob = q('.wob');
+    const open = q('.open'), hL = q('.hL'), hR = q('.hR'), eyes = qa('.eye'), wob = q('.wob');
+    const fx = q('#ch-fx'), fxQ = q('.fx-q'), fxSweat = q('.fx-sweat'), fxBang = q('.fx-bang'), sparks = qa('.sp');
     const mouths = Object.fromEntries(['smile', 'hmm', 'talk', 'grin', 'o'].map((m) => [m, q('.m-' + m)]));
     const bl = q('.bl'), br = q('.br'), earL = q('.earL'), earR = q('.earR');
     const tOut = q('.t-out'), tFill = q('.t-fill'), tTip = q('.t-tip');
@@ -297,10 +315,13 @@
         earL.setAttribute('transform', `rotate(${-(p.ears || 0) * 10} 196 236)`);
         earR.setAttribute('transform', `rotate(${(p.ears || 0) * 10} 404 236)`);
       }
-      const isHappy = p.eyes === 'happy';
+      // eyes: happy arcs, a wink (right eye arcs), or open — open eyes are a little lidded (p.lid) unless surprised
+      const isHappy = p.eyes === 'happy', wink = !isHappy && p.wink;
       open.setAttribute('visibility', isHappy ? 'hidden' : 'visible');
-      happy.setAttribute('visibility', isHappy ? 'visible' : 'hidden');
-      const wide = p.wide || 0, lid = Math.max(0.08, 1 - (p.blink || 0)), frac = 0.38 * (1 - wide);
+      hL.setAttribute('visibility', isHappy ? 'visible' : 'hidden');
+      hR.setAttribute('visibility', isHappy || wink ? 'visible' : 'hidden');
+      eyes[1].setAttribute('visibility', wink ? 'hidden' : 'inherit');
+      const wide = p.wide || 0, lid = Math.max(0.08, 1 - (p.blink || 0)), frac = (p.lid ?? 0.12) * (1 - wide);
       eyes.forEach((g) => {
         const x = +g.dataset.x, cy = +g.dataset.cy, r = +g.dataset.r, dot = g.dataset.kind === 'dot';
         g.setAttribute('transform', dot ? `translate(${(p.look || 0) * 9} ${(p.lookY || 0) * 6})` : '');
@@ -309,6 +330,8 @@
         pu.setAttribute('cx', x + (dot ? 0 : (p.look || 0) * 12));
         pu.setAttribute('cy', cy + (dot ? 2 : 7 - 7 * wide + (p.lookY || 0) * 7));
         pu.setAttribute('r', (dot ? 13 : 11) + 2 * wide);
+        const gl = g.querySelector('.glint');
+        gl.setAttribute('cx', +pu.getAttribute('cx') + 4); gl.setAttribute('cy', +pu.getAttribute('cy') - 5);
         const ly = cy - r + 2 * r * frac;
         g.querySelector('.lidfill').setAttribute('height', Math.max(0, ly - (cy - r - 4)));
         const hl = Math.sqrt(Math.max(0, r * r - (cy - ly) * (cy - ly))) + (dot ? 9 : 0);
@@ -329,6 +352,30 @@
       }
       arm('L', p.armL, p.mugL, p.steam);
       arm('R', p.armR, p.mugR, p.steam);
+      for (const side of ['L', 'R']) {
+        const pt = !!p['point' + side];
+        parts[side].paw.querySelector('.point').setAttribute('visibility', pt ? 'visible' : 'hidden');
+      }
+      // comic marks around the head: ? (puzzled), sweat drop, ! (got it), sparkles (delight)
+      fx.setAttribute('transform', `translate(0 ${hy})`);
+      const pop1 = (el, k, cx, cy, extra = '') => {
+        el.setAttribute('visibility', k > 0.01 ? 'visible' : 'hidden');
+        el.setAttribute('opacity', Math.min(1, k * 2.5));
+        el.setAttribute('transform', `translate(${cx} ${cy}) scale(${0.4 + 0.6 * Math.min(1, k * 1.4) - 0.08 * Math.max(0, k * 1.4 - 1)}) ${extra} translate(${-cx} ${-cy})`);
+      };
+      pop1(fxQ, p.qm || 0, 500, 200, `rotate(${6 * Math.sin((p.twinkle || 0) * 5)})`);
+      fxSweat.setAttribute('visibility', (p.sweat || 0) > 0.01 ? 'visible' : 'hidden');
+      fxSweat.setAttribute('opacity', Math.min(1, (p.sweat || 0) * 3));
+      fxSweat.setAttribute('transform', `translate(0 ${-18 * (1 - (p.sweat || 0))})`);
+      pop1(fxBang, p.bang || 0, 490, 130);
+      const spk = p.sparkle || 0;
+      sparks.forEach((sp) => {
+        const x = +sp.dataset.x, y = +sp.dataset.y, k = +sp.dataset.k, i = +sp.dataset.i;
+        const cx = p.sparkLeft ? +sp.dataset.ax : x, cy = p.sparkLeft ? +sp.dataset.ay : y; // the path is drawn at (x, y)
+        const tw = spk * k * (0.7 + 0.3 * Math.sin((p.twinkle || 0) * 9 + i * 2.1));
+        sp.setAttribute('visibility', tw > 0.02 ? 'visible' : 'hidden');
+        sp.setAttribute('transform', `translate(${cx} ${cy}) scale(${tw}) rotate(${(p.twinkle || 0) * 40 + i * 20}) translate(${-x} ${-y})`);
+      });
       const k = p.pop || 0;
       pop.setAttribute('visibility', k > 0.01 ? 'visible' : 'hidden');
       pop.setAttribute('opacity', Math.min(1, k * 2));

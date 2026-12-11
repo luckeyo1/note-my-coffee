@@ -9,7 +9,7 @@
     { "src": "sfx-bubble",     "at": 0.0,   "trim": true, "level": -19, "note": "말풍선 1 (첫 프레임부터 떠 있음, 합성)" },
     { "src": "whoosh",         "at": 2.25,  "align": "peak", "level": -22, "note": "폰이 오른쪽에서 들어옴" },
     { "src": "sfx-bubble",     "at": 1.95,  "trim": true, "level": -19, "note": "말풍선 2" },
-    { "src": "sfx-check",      "at": 4.74,  "trim": true, "level": -22, "note": "말풍선 3 \"아,\" — 눈이 커지고 효과선 (합성)" },
+    { "src": "sfx-check",      "at": 4.74,  "trim": true, "level": -22, "note": "말풍선 3 \"찾았다, 29초!\" — 눈이 커지고 효과선 (합성)" },
     { "src": "sfx-bubble",     "at": 8.1,   "trim": true, "level": -19, "note": "말풍선 4 — 어제 장면" },
     { "src": "sfx-bubble",     "at": 11.1,  "trim": true, "level": -19, "note": "말풍선 5" },
     { "src": "sfx-boing",      "at": 11.85, "trim": true, "level": -18, "note": "팔이 늘어나 확대 카드의 버튼으로 (합성)" },

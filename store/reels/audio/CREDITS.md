@@ -21,8 +21,9 @@
 `assets/audio/sfx-*.wav`로 만들어 씁니다.
 
 4편(캐릭터)은 `bgm-barista`, `whoosh`, `click`, `pop`, `bell`을 다시 쓰고, 같은 스크립트로 말풍선 팝(`sfx-bubble`, 짧게 올라가는 사인),
-팔이 늘어날 때와 돌아올 때의 스프링 소리(`sfx-boing`, `sfx-boing-back`, 비브라토가 잦아드는 사인)를 합성합니다. "아," 순간에는 3편의
-`sfx-check`를 작게 씁니다.
+팔이 늘어날 때와 돌아올 때의 스프링 소리(`sfx-boing`, `sfx-boing-back`, 비브라토가 잦아드는 사인)를 합성합니다. 답을 찾는 순간(말풍선 3)에는
+3편의 `sfx-check`를 작게 씁니다. 스트릿 캐스트 버전(`cues-character-street.json`)은 여기에 컨페티 소리(`sfx-confetti`, 잡음 터짐 + 올라가는 스윕 +
+5음계 종소리 9개)를 더합니다.
 
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
 표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다
