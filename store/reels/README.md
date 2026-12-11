@@ -11,6 +11,9 @@
 - **4편 · 캐릭터**(25.0초): 가상 홈카페 사용자 **고양이 하루**가 말풍선으로 앱을 보여준다. "단맛은 기억나는데 몇 초였지?" → 어제 기록(29초)
   → 그 기록이 남은 과정(타이머 · 맛 노트) → 늘어나는 팔로 다시 추출 → "오늘은 이 값부터". 고전 만화 문법만 빌린 새 캐릭터(원작을 따라 그리지 않음).
   `reel-character.html`, `character.js`, `STORYBOARD-character.md`
+- **5편 · 서비스 흐름**(29.9초): 4편 일러스트 캐스트 A **비니 바리스타**가 "오늘 커피가 딱 좋았다면 친구한테도 알려줄까?"로 시작해, 랜딩 `사용 방법`의
+  네 단계(01 기록 → 02 추출 → 03 로그북 → 04 공유)를 한 바퀴 돈다. 슬라이더 `IDEAL` → 타이머(빨리 감기) → 저장 → 기록 완료 카드 → 로그북 →
+  링크 복사 → 친구가 열어 저장. `reel-service.html`, `STORYBOARD-service.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -27,12 +30,14 @@
 | `character-art.js`, `assets/characters/`, `ART-character-prompts.md` | 4편의 일러스트 캐스트(`?art=a\|b\|c`). 어른 캐스트 세 사람을 Codex 이미지 생성으로 다시 그린 자세별 그림(WebP 10장씩: 자세 8개 + 중간 자세 2개, 배치 정보 `meta.js`)을 박자마다 바꿔 끼우고, 팝 · 깡총 · 손끝 맞추기 · 캐릭터별 구도는 코드로. 프롬프트와 순서는 `ART-character-prompts.md` |
 | `character-adult.js` | 4편의 어른 캐스트(사용자 참고 이미지처럼 실제에 가까운 비율 · 점 눈 · 큰 코 · 무표정 유머). `?adult=a\|b\|c`로 A 비니 바리스타 · B 콧수염 아저씨 · C 긴 생머리, 캐릭터별로 한 편씩. 장면 · 대사는 유쾌한 버전과 같고 반짝이 · 볼 터치 · 그레인은 뺌 — 콘티의 "어른 캐스트" 참고 |
 | `character-street.js`, `character-ink.js` | 4편의 스트릿 버전(사용자 참고 이미지의 무드). `?cast=a\|b\|c`는 잉크 모노라인 스티커풍 캐스트 셋(A 비니 · B 버킷햇 · C 고양이 하루)에 유쾌한 연출(스탬프 · 컨페티 · CTA 가리키기 · 윙크)을 더한 버전, `?look=ink\|street`는 그 전 실험. 아직 기본값 아님 — 콘티의 "유쾌한 버전" 참고 |
+| `BRIEF-service.md`, `STORYBOARD-service*.md`, `REVIEW-codex-service-v*.md` | 5편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(v1 → v3, "게시 가능") |
+| `reel-service.html`, `scripts/capture-service.js`, `assets/reel-service/` | 5편 타임라인(그림 캐스트 A, `character-art.js`)과 게스트 모드 캡처. 작은 글씨와 가려지는 버튼은 같은 화면의 3배 크롭(`z-*.webp`)을 폰 밖으로 띄운다. 타이머 · 저장 창은 1편 `assets/reel/` |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
-| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초, 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
+| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4`, `out/note-my-coffee-reel-service.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초 / 5편 29.9초, 배경음 · 효과음 포함). 다른 렌더는 커밋하지 않음 |
 | `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
 | `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 3 · 4편의 합성 효과음 `sfx-*.wav`는 `scripts/synth-sfx.py`가 여기에 만듦 |
 
@@ -60,6 +65,11 @@ node store/reels/scripts/render.js store/reels/out/reel-character-adult-a-silent
 node store/reels/scripts/render.js store/reels/out/reel-character-art-a-silent.mp4 --page=reel-character.html --query=art=a       # 일러스트 캐스트(a|b|c)
 python3 store/reels/scripts/art-cutout.py <Codex가 그린 그림 폴더>   # 마젠타 배경 지우기 · 크기 맞추기 → assets/characters/
 
+# 5편 (그림 캐스트 A + 게스트 모드 캡처, 타이머 · 저장 창은 1편 assets/reel/)
+node store/reels/scripts/capture-service.js                          # → assets/shots-service (3x, z-* 크롭 포함)
+python3 store/reels/scripts/prep-screens.py shots-service reel-service
+node store/reels/scripts/render.js store/reels/out/reel-service-silent.mp4 --page=reel-service.html
+
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
@@ -70,6 +80,7 @@ python3 store/reels/scripts/mix-audio.py audio/cues-character.json          # re
 python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # reel-character-street-c-silent.mp4 → …-street-c.mp4 (a · b는 파일 이름만 바꿔서)
 # 어른 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-adult-$k-silent.mp4 · note-my-coffee-reel-character-adult-$k.mp4로 바꿔서)
 python3 store/reels/scripts/mix-audio.py audio/cues-character-art.json      # 일러스트 캐스트 a(b · c는 파일 이름만 바꿔서): Pixabay Chimes + Pixabay 효과음
+python3 store/reels/scripts/mix-audio.py audio/cues-service.json            # 5편: 4편 일러스트와 같은 Pixabay 음원
 ```
 
 ## 랜딩 페이지
