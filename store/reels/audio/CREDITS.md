@@ -40,8 +40,8 @@
 `whoosh`(화면 전환 · 확대), `click`(띄운 버튼과 폰 속 탭 9번), `pop`, `ding`(`IDEAL` · 친구 로그북에 `쏙!`), `espresso`(빨리 감기 동안),
 `popper`(기록 완료 카드 · 엔드카드), `bell`(엔드카드 로고), `wink`. 합성 소리는 없습니다.
 
-6편(게임 속 하루, `cues-ps2.json`)도 새로 받은 파일 없이 `bgm-chimes`, `whoosh`(컷 · 엔드카드), `click`(다이얼 · 다시 추출 탭),
-`ding`(다음 날 '…이거지.'), `pop`(29s · 22s 강조), `bell`(CTA)을 다시 쓰고, 자막 타자음 `sfx-blip`(부드러운 사각파 A5, 두 글자마다)과
+6편(게임 속 하루, `cues-ps2.json`)도 새로 받은 파일 없이 `bgm-chimes`, `whoosh`(컷 · 한강 바람 · 엔드카드), `click`(다이얼 · 다시 추출 탭),
+`ding`(다음 날 '…이거지.'), `pop`(29s · 22s 강조), `bell`(CTA)을 다시 쓰고, 대화 상자 소리 `sfx-blip`(부드러운 사각파 A5, 줄마다 한 번)과
 저장음 `sfx-save` · 체크음 `sfx-check`는 `scripts/synth-sfx.py`로 직접 합성합니다.
 
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
