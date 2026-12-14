@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 캐러셀: 2000년대 게임 속 하루</title>
+<!-- 인스타그램 캐러셀(1080×1350) · ?n=1..7, ?h=1920이면 릴스 · 스토리용 9:16.
+     게임풍 장면은 Codex 이미지 생성(프롬프트: PROMPTS-ps2.md), 마지막 장의 앱 화면은 2편의 실제 캡처. 렌더: scripts/render-slides.js -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<style>
+  :root { --ink: #241C15; --cream: #FCFAF6; --clay: #B4532A; --clay-text: #9E421D; --ghost: #5A4F44; --mustard: #F2C14E; }
+  html, body { margin: 0; background: #000; }
+  #slide { position: relative; overflow: hidden; width: 1080px; height: 1350px; font-family: 'Pretendard Variable', Pretendard, sans-serif; color: var(--ink); }
+  #slide.tall { height: 1920px; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tag { position: absolute; left: 40px; top: 40px; padding: 10px 16px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+  .stroke { -webkit-text-stroke: 12px #120D09; paint-order: stroke fill; }
+  .sub { position: absolute; left: 60px; right: 60px; bottom: 76px; text-align: center; color: #FFF; font-size: 50px; font-weight: 800; line-height: 1.32; letter-spacing: -0.01em; }
+  .sub b { color: var(--mustard); }
+  .title { position: absolute; left: 60px; right: 60px; bottom: 250px; text-align: center; color: #FFF; font-size: 86px; font-weight: 900; line-height: 1.16; letter-spacing: -0.03em; }
+  .title .stroke, .title.stroke { -webkit-text-stroke: 18px #120D09; }
+  .title em { font-style: normal; color: var(--mustard); }
+  /* last slide */
+  .app { position: absolute; inset: 0; background: var(--cream); }
+  .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 750; letter-spacing: -0.02em; }
+  .head { position: absolute; left: 72px; right: 72px; top: 146px; margin: 0; font-size: 60px; font-weight: 800; line-height: 1.24; letter-spacing: -0.03em; }
+  .head em { font-style: normal; color: var(--clay-text); }
+  .shot { position: absolute; left: 200px; top: 330px; width: 680px; height: 817px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px rgba(36, 28, 21, 0.14), 14px 18px 0 rgba(36, 28, 21, 0.10); }
+  .shot img { position: absolute; left: 0; top: -37.8px; width: 680px; }
+  .ring { position: absolute; left: 8px; top: 352px; width: 270px; height: 52px; border: 5px solid var(--clay); border-radius: 30px; }
+  .cta { position: absolute; left: 72px; right: 72px; top: 1182px; display: flex; align-items: center; gap: 28px; }
+  .btn { flex: none; background: var(--ink); color: var(--cream); padding: 20px 28px; font-size: 34px; font-weight: 750; letter-spacing: -0.02em; }
+  .cta p { margin: 0; font-size: 30px; line-height: 1.35; font-weight: 600; }
+  .cta p strong { color: var(--clay-text); }
+  .note { position: absolute; left: 72px; right: 72px; bottom: 34px; font-size: 22px; color: var(--ghost); }
+  #slide.tall .shot { left: 90px; top: 420px; width: 900px; height: 1081px; }
+  #slide.tall .shot img { top: -50px; width: 900px; }
+  #slide.tall .ring { left: 11px; top: 466px; width: 357px; height: 69px; border-width: 6px; border-radius: 40px; }
+  #slide.tall .head { top: 232px; }
+  #slide.tall .brand { top: 140px; }
+  #slide.tall .cta { top: 1540px; }
+  #slide.tall .note { bottom: 120px; }
+  #slide.tall .sub { bottom: 300px; }
+  #slide.tall .title { bottom: 500px; }
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script>
+const SLIDES = [
+  { img: 1, y: 40, title: '하루가 <em>2000년대 게임 속</em><br>서울에 산다면', sub: '<b>하루:</b> 으… 첫 샷부터 시다.' },
+  { img: 2, y: 50, sub: '<b>하루:</b> 한 칸만… 딱 한 칸만 곱게.' },
+  { img: 3, y: 40, sub: '<b>하루:</b> 이 커피는… 내가 지킨다.' },
+  { img: 4, y: 50, sub: '<b>하루:</b> …바람아. 지금 추출 중이야.' },
+  { img: 5, y: 50, sub: '<b>하루:</b> 22초는 시고, 29초는 달았다.<br>적어 둔다.' },
+  { img: 6, y: 45, sub: '<b>하루:</b> 어제 적어 둔 그 값 그대로.<br>…이거지.' },
+  { app: true }
+];
+const MARK = '<svg width="34" height="47" viewBox="134 92 244 336" aria-hidden="true"><path d="M256 100 C332 100 370 168 370 232 C370 300 322 352 256 420 C190 352 142 300 142 232 C142 168 180 100 256 100 Z" fill="#B4532A"/><circle cx="256" cy="212" r="18" fill="#FCFAF6"/><path d="M256 230 C246 290 266 346 256 426" fill="none" stroke="#FCFAF6" stroke-width="14"/></svg>';
+const q = new URLSearchParams(location.search);
+const s = SLIDES[(Number(q.get('n')) || 1) - 1];
+const el = document.getElementById('slide');
+if (q.get('h') === '1920') el.classList.add('tall');
+if (s.app) {
+  el.innerHTML = `<div class="app">
+    <div class="brand">${MARK}Note My Coffee</div>
+    <h1 class="head">게임 밖 당신의 <em>인생 샷</em>도<br>적어 두면 다시 내릴 수 있어요</h1>
+    <div class="shot"><img src="assets/reel-barista/next-shots.webp" alt="Note My Coffee 기록 화면: 29초 성공 샷과 22초 실패 샷, 이 레시피로 다시 추출 버튼"><div class="ring"></div></div>
+    <div class="cta"><div class="btn">인생 샷 기록하기 →</div><p><strong>프로필 링크에서 · 무료</strong><br>첫 기록은 로그인 없이</p></div>
+    <div class="note">가상 캐릭터 하루 · 게임풍 장면은 AI로 만든 이미지 · 화면의 기록은 예시예요</div>
+  </div>`;
+} else {
+  el.innerHTML = `<img class="bg" src="assets/ps2/scene-${s.img}.webp" alt="" style="object-position: 50% ${s.y}%">
+    <div class="tag">가상 캐릭터 하루 · AI로 만든 게임풍 장면</div>
+    ${s.title ? `<div class="title stroke">${s.title}</div>` : ''}
+    <div class="sub stroke">${s.sub}</div>`;
+}
+window.SLIDE_READY = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]);
+</script>
+</body>
+</html>

@@ -16,5 +16,8 @@ out/*
 !out/note-my-coffee-reel-character-art-b.mp4
 !out/note-my-coffee-reel-character-art-c.mp4
 !out/note-my-coffee-reel-service.mp4
+!out/ps2/
+out/ps2/*
+!out/ps2/slide-*.jpg
 # Python bytecode (scripts/mix-audio.py is imported for checks)
 __pycache__/

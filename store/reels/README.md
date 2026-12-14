@@ -32,6 +32,7 @@
 | `character-street.js`, `character-ink.js` | 4편의 스트릿 버전(사용자 참고 이미지의 무드). `?cast=a\|b\|c`는 잉크 모노라인 스티커풍 캐스트 셋(A 비니 · B 버킷햇 · C 고양이 하루)에 유쾌한 연출(스탬프 · 컨페티 · CTA 가리키기 · 윙크)을 더한 버전, `?look=ink\|street`는 그 전 실험. 아직 기본값 아님 — 콘티의 "유쾌한 버전" 참고 |
 | `BRIEF-service.md`, `STORYBOARD-service*.md`, `REVIEW-codex-service-v*.md` | 5편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-service.html`, `scripts/capture-service.js`, `assets/reel-service/` | 5편 타임라인(그림 캐스트 A, `character-art.js`)과 게스트 모드 캡처. 작은 글씨와 가려지는 버튼은 같은 화면의 3배 크롭(`z-*.webp`)을 폰 밖으로 띄운다. 타이머 · 저장 창은 1편 `assets/reel/` |
+| `carousel-ps2.html`, `assets/ps2/`, `PROMPTS-ps2.md`, `scripts/render-slides.js` | 캐러셀 "2000년대 게임 속 하루"(7장, 4:5 · 9:16). 하루(4편 그림 캐스트 A)를 PS2 시절 3D 게임풍으로 Codex가 그린 서울 장면 6장 + 실제 앱 기록 화면. 프롬프트 · 자막 · 캡션은 `PROMPTS-ps2.md`, 완성본은 `out/ps2/` |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
