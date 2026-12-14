@@ -1,4 +1,4 @@
-"""Synthesize short signals for reels 3 and 4 into assets/audio/.
+"""Synthesize short signals for reels 3, 4 and 6 into assets/audio/.
 
 They are our own tones (sine / soft square / filtered noise), not imitations of any game's sounds, so the
 script is committed and its output is not (assets/audio/ is gitignored): run it once before mix-audio.py.
@@ -13,6 +13,7 @@ Writes: sfx-mission.wav  (mission card lands: low hit + two rising notes)
         sfx-boing.wav    (reel 4: the cartoon arm stretches out — a springy twang with decaying vibrato)
         sfx-boing-back.wav (reel 4: the arm springs back — shorter, falling)
         sfx-confetti.wav (reel 4: confetti — a soft paper pop and a scatter of high pentatonic pings)
+        sfx-blip.wav     (reel 6: one subtitle letter typing — a tiny soft-square tick; the cue sheet varies its pitch with "rate")
 """
 import subprocess
 from pathlib import Path
@@ -135,6 +136,7 @@ def main():
         + [(0.03 + 0.05 * i + 0.03 * rng.random(), note(penta[rng.integers(len(penta))], 0.22, "bell", 0.12), -11 - 1.2 * i)
            for i in range(9)],
         0.8))
+    write("sfx-blip", seq([(0.0, note(A5, 0.05, "soft-square", 0.016, attack=0.002), 0)], 0.06))
 
 
 if __name__ == "__main__":

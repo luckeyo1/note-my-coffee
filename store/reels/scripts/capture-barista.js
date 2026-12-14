@@ -2,6 +2,8 @@
 // Same bean and the same 18.0 g → 36.0 g (1:2.0) for both shots; only the grind changes (outside the app),
 // so the timer shows the result: shot 1 runs fast (22.0 s, under-extraction warning), shot 2 lands at 29.0 s.
 // Usage: node store/reels/scripts/capture-barista.js [outDir]
+//        NMC_EXAMPLE_BEANS=1 … — every bean gets a made-up name (reel 6 and its carousel): the defaults are real roasters' beans,
+//        and a real product next to a failed shot's low rating could read as a review of that product.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -14,7 +16,9 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 const VIEW = { width: 390, height: 807 };       // phone screen in the reel (576×1192 px below a 54 px status bar)
-const BEAN = "'균형' 향미사 하우스 블렌드";
+const EXAMPLE = process.env.NMC_EXAMPLE_BEANS === '1';
+const BEAN = EXAMPLE ? '예시 하우스 블렌드' : "'균형' 향미사 하우스 블렌드";
+const OTHER = EXAMPLE ? ['예시 서울 블렌드', '예시 시그니처 블렌드'] : ['[로우키] 서울블렌드', '부산 시그니처 블렌드'];
 // from: the reel only shows the last seconds of each run, so frames are saved from there on
 const SHOT1 = { time: 22, from: 15, notes: '신맛이 튐 · 단맛 부족', rating: 2, success: false };
 const SHOT2 = { time: 29, from: 21, notes: '단맛 또렷 · 끝맛 깔끔', rating: 4, success: true };
@@ -30,8 +34,8 @@ const RECIPES = [
   entry('shot2', 16, SHOT2),
   entry('shot1', 11, SHOT1),
   // earlier days without photos, so nothing below draws the eye away from this morning's two shots
-  { id: 'd3', date: at(3, 8, 40), mode: 'espresso', dosing: 20.0, temp: 92, time: 25, yield: 32, beanName: '[로우키] 서울블렌드', origin: '블렌드', tasteNotes: '고소한 · 초콜릿', overallRating: 4, success: true, weather: '서울 · 18.1°C · 습도 61%', beanStatus: '', imageUrl: '', purchaseUrl: '' },
-  { id: 'd2', date: at(2, 9, 5), mode: 'espresso', dosing: 19.6, temp: 92, time: 35.1, yield: 31.1, beanName: '부산 시그니처 블렌드', origin: '블렌드', tasteNotes: '고소한 · 쌉쌀한', overallRating: 4, success: true, weather: '서울 · 18.6°C · 습도 49%', beanStatus: '', imageUrl: '', purchaseUrl: '' },
+  { id: 'd3', date: at(3, 8, 40), mode: 'espresso', dosing: 20.0, temp: 92, time: 25, yield: 32, beanName: OTHER[0], origin: '블렌드', tasteNotes: '고소한 · 초콜릿', overallRating: 4, success: true, weather: '서울 · 18.1°C · 습도 61%', beanStatus: '', imageUrl: '', purchaseUrl: '' },
+  { id: 'd2', date: at(2, 9, 5), mode: 'espresso', dosing: 19.6, temp: 92, time: 35.1, yield: 31.1, beanName: OTHER[1], origin: '블렌드', tasteNotes: '고소한 · 쌉쌀한', overallRating: 4, success: true, weather: '서울 · 18.6°C · 습도 49%', beanStatus: '', imageUrl: '', purchaseUrl: '' },
 ];
 
 const CLEAN_CSS = `

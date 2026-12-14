@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 6 2000년대 게임 속 하루 (1080×1920)</title>
+<!-- 캐러셀 "2000년대 게임 속 하루"의 영상판. 그림은 캐러셀과 같은 assets/ps2/(Codex 이미지 생성, 프롬프트 PROMPTS-ps2.md),
+     엔드카드의 앱 화면은 실제 앱 캡처(assets/ps2/app-*.webp — 원두 이름만 예시로 바꿔 NMC_EXAMPLE_BEANS=1 scripts/capture-barista.js로 다시 찍음). 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-ps2.html).
+     컷은 배경음 "Chimes"(86 BPM, 한 마디 2.79초)의 박에 맞춘다: 0 · 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53, CTA는 프레이즈 첫 박 22.33.
+     소리는 audio/cues-ps2.json(자막 타자음은 CPS와 같은 간격). -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<style>
+  :root {
+    --cream: #FCFAF6; --ink: #241C15; --clay: #B4532A; --clay-text: #9E421D; --ghost: #5A4F44; --mustard: #F2C14E;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; font-family: var(--sans); background: #000; }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+  .cam img { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; }
+  .stroke { -webkit-text-stroke: 12px #120D09; paint-order: stroke fill; }
+  #tag { left: 60px; top: 228px; z-index: 20; padding: 10px 16px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  #title { left: 60px; right: 130px; top: 1180px; z-index: 12; text-align: center; color: #FFF; font-size: 86px; font-weight: 900; line-height: 1.16; letter-spacing: -0.03em; -webkit-text-stroke-width: 18px; }
+  #title em { font-style: normal; color: var(--mustard); }
+  #sub { left: 90px; right: 150px; bottom: 330px; z-index: 12; text-align: center; color: #FFF; font-size: 54px; font-weight: 800; line-height: 1.32; letter-spacing: -0.01em; }
+  #sub b { color: var(--mustard); }
+  #sub .h { color: transparent; -webkit-text-stroke-width: 0; }
+  #save { right: 170px; top: 228px; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 28px; font-weight: 600; }
+  #spin { width: 26px; height: 26px; border-radius: 50%; border: 4px solid rgba(252, 250, 246, 0.25); border-top-color: var(--mustard); }
+  #save .ok { color: var(--mustard); font-weight: 800; }
+  #flash { inset: 0; z-index: 15; background: #FFF; opacity: 0; }
+  /* end card */
+  #end { inset: 0; z-index: 10; background: var(--cream); color: var(--ink); visibility: hidden; will-change: transform; }
+  #brand { left: 72px; top: 300px; display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 750; letter-spacing: -0.02em; transform-origin: 20px 50%; }
+  #head { left: 72px; right: 72px; top: 376px; font-size: 62px; font-weight: 800; line-height: 1.24; letter-spacing: -0.03em; }
+  #head em { font-style: normal; color: var(--clay-text); }
+  #card { left: 180px; top: 566px; width: 720px; height: 865px; overflow: hidden; background: #FFF; box-shadow: 0 0 0 2px rgba(36, 28, 21, 0.14), 16px 20px 0 rgba(36, 28, 21, 0.10); will-change: transform, opacity; }
+  #card img { position: absolute; left: 0; top: -40px; width: 720px; }
+  #card #rebrew { top: -500px; opacity: 0; }
+  .tbox { position: absolute; left: 428px; width: 96px; height: 78px; border: 6px solid var(--clay); border-radius: 12px; background: rgba(180, 83, 42, 0.10); opacity: 0; transform-origin: 50% 50%; }
+  #chip { left: 20px; top: 18px; padding: 10px 18px; background: var(--ink); color: var(--cream); font-size: 30px; font-weight: 750; letter-spacing: -0.02em; opacity: 0; }
+  #ring2 { left: 350px; top: 122px; width: 330px; height: 90px; border: 6px solid var(--clay); border-radius: 20px; opacity: 0; transform-origin: 50% 50%; }
+  #ring { left: 10px; top: 370px; width: 290px; height: 58px; border: 6px solid var(--clay); border-radius: 34px; opacity: 0; transform-origin: 50% 50%; }
+  #tap { left: 92px; top: 376px; width: 46px; height: 46px; border-radius: 50%; background: rgba(180, 83, 42, 0.35); border: 4px solid var(--clay); opacity: 0; transform-origin: 50% 50%; }
+  #cta { left: 90px; right: 90px; top: 1464px; display: flex; align-items: center; gap: 30px; opacity: 0; transform-origin: 30% 50%; will-change: transform, opacity; }
+  #btn { flex: none; background: var(--ink); color: var(--cream); padding: 22px 30px; font-size: 38px; font-weight: 750; letter-spacing: -0.02em; }
+  #cta p { font-size: 32px; line-height: 1.35; font-weight: 650; }
+  #cta p strong { color: var(--clay-text); }
+  #hud { position: fixed; left: 8px; top: 8px; color: #fff; font: 12px monospace; z-index: 99; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="scene" id="sc1"><div class="cam"><img src="assets/ps2/scene-1.webp" alt=""></div></div>
+  <div class="scene" id="sc2"><div class="cam"><img src="assets/ps2/scene-2.webp" alt=""></div></div>
+  <div class="scene" id="sc3"><div class="cam"><img src="assets/ps2/scene-3.webp" alt=""></div></div>
+  <div class="scene" id="sc4"><div class="cam"><img src="assets/ps2/scene-4.webp" alt=""></div></div>
+  <div class="scene" id="sc5"><div class="cam"><img src="assets/ps2/scene-5.webp" alt=""></div></div>
+  <div class="scene" id="sc6"><div class="cam"><img src="assets/ps2/scene-6.webp" alt=""></div></div>
+  <div class="abs" id="flash"></div>
+  <div class="abs stroke" id="title">하루가 <em>2000년대 게임 속</em><br>서울에 산다면</div>
+  <div class="abs stroke" id="sub"></div>
+  <div class="abs" id="save"><div id="spin"></div><span id="save-text">기록 저장 중…</span></div>
+  <div class="abs" id="end">
+    <div class="abs" id="brand"><svg width="40" height="55" viewBox="134 92 244 336" aria-hidden="true"><path d="M256 100 C332 100 370 168 370 232 C370 300 322 352 256 420 C190 352 142 300 142 232 C142 168 180 100 256 100 Z" fill="#B4532A"/><circle cx="256" cy="212" r="18" fill="#FCFAF6"/><path d="M256 230 C246 290 266 346 256 426" fill="none" stroke="#FCFAF6" stroke-width="14"/></svg>Note My Coffee</div>
+    <div class="abs" id="head">게임 밖 당신의 <em>인생 샷</em>도<br>적어 두면 다시 내릴 수 있어요</div>
+    <div class="abs" id="card"><img src="assets/ps2/app-next-shots.webp" alt=""><img id="rebrew" src="assets/ps2/app-rebrew.webp" alt=""><div class="tbox" id="tb1" style="top: 172px"></div><div class="tbox" id="tb2" style="top: 612px"></div><div class="abs" id="ring"></div><div class="abs" id="tap"></div><div class="abs" id="ring2"></div><div class="abs" id="chip">어제 값이 그대로 채워져요</div></div>
+    <div class="abs" id="cta"><div id="btn">인생 샷 기록하기 →</div><p><strong>프로필 링크에서 · 무료</strong><br>첫 기록은 로그인 없이</p></div>
+  </div>
+  <div class="abs" id="tag">가상 캐릭터 하루 · AI 이미지</div>
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const RENDER = new URLSearchParams(location.search).has('render');
+  if (RENDER) document.body.classList.add('render');
+
+  const BAR = 240 / 86, BEAT = BAR / 4;
+  const T = { s2: 1.5 * BAR, s3: 2.5 * BAR, s4: 3.5 * BAR, s5: 4.5 * BAR, s6: 6 * BAR, end: 7 * BAR, cta: 8 * BAR };
+  const DURATION = 26.0, FPS = 30;
+  const CPS = 16; // letters per second; the typing blips in audio/cues-ps2.json use the same rate
+  const SAVED = T.s5 + 2.8; // "기록 저장 중…" → "✓ 저장 완료"
+  const TAP = T.end + 1.85;
+  const FILL = TAP + 0.22; // the tap opens the console with yesterday's values: the card swaps to that real screen
+
+  // f: camera focus in the 1024×1536 picture; z: zoom from → to over the scene
+  const SCENES = [
+    { t0: 0, t1: T.s2, f: [430, 400], z: [1.02, 1.07], punch: 2 * BEAT },
+    { t0: T.s2, t1: T.s3, f: [570, 780], z: [1.02, 1.13], bump: T.s2 + 2 * BEAT },
+    { t0: T.s3, t1: T.s4, f: [570, 580], z: [1.05, 1.09], sway: true },
+    { t0: T.s4, t1: T.s5, f: [512, 900], z: [1.07, 1.07], pan: [70, -70], gust: T.s4 + BEAT },
+    { t0: T.s5, t1: T.s6, f: [510, 760], z: [1.02, 1.15] },
+    { t0: T.s6, t1: T.end, f: [560, 440], z: [1.02, 1.05], punch: T.s6 + BEAT }
+  ];
+  const SUBS = [
+    { t: 0.3, t1: T.s2, text: '으… 첫 샷부터 시다.' },
+    { t: T.s2 + 0.15, t1: T.s3, text: '한 칸만… 딱 한 칸만 곱게.' },
+    { t: T.s3 + 0.15, t1: T.s4, text: '이 커피는… 내가 지킨다.' },
+    { t: T.s4 + 0.15, t1: T.s5, text: '…바람아. 지금 추출 중이야.' },
+    { t: T.s5 + 0.15, t1: T.s6, text: '22초는 시고, 29초는 달았다.\n적어 둔다.' },
+    { t: T.s6 + 0.15, t1: T.end, text: '어제 그 값 그대로.\n…이거지.' }
+  ];
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const ease = (u) => u * u * (3 - 2 * u);
+  const outBack = (u) => { const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+
+  function camera(s, t) {
+    const u = ease(clamp((t - s.t0) / (s.t1 - s.t0)));
+    let z = lerp(s.z[0], s.z[1], u), tx = 0, ty = 0, r = 0;
+    if (s.t0 > 0) z += 0.04 * Math.exp(-(t - s.t0) / 0.12);          // a small settle on every cut
+    if (s.punch !== undefined && t >= s.punch) {                        // reaction cam: snap in, shake, ease back a little
+      const d = t - s.punch;
+      z += d < 0.07 ? 0.16 * Math.sin(d / 0.07 * Math.PI / 2) : 0.06 + 0.10 * Math.exp(-(d - 0.07) / 0.35);
+      const k = Math.exp(-d / 0.18);
+      tx += 14 * k * Math.sin(d * 55); ty += 10 * k * Math.cos(d * 47);
+    }
+    if (s.bump !== undefined && t >= s.bump) {                          // the grinder notch clicks
+      const d = t - s.bump, k = Math.exp(-d / 0.1);
+      z += 0.025 * k; tx += 5 * k * Math.sin(d * 70);
+    }
+    if (s.sway) {                                                       // the train rocks
+      tx += 9 * Math.sin(2 * Math.PI * t / 1.6); ty += 3 * Math.sin(2 * Math.PI * t / 0.8);
+      r = 0.25 * Math.sin(2 * Math.PI * t / 1.6);
+    }
+    if (s.pan) tx += lerp(s.pan[0], s.pan[1], u);
+    if (s.gust !== undefined && t >= s.gust) {                          // a gust shoves the camera
+      const d = t - s.gust, k = Math.exp(-d / 0.25);
+      tx += 10 * k * Math.sin(d * 30);
+    }
+    const fx = s.f[0] * 1.25 - 100, fy = s.f[1] * 1.25;
+    return `translate(${fx + tx}px, ${fy + ty}px) rotate(${r}deg) scale(${z}) translate(${-fx}px, ${-fy}px)`;
+  }
+
+  function subtitle(t) {
+    const s = SUBS.find((x) => t >= x.t && t < x.t1);
+    if (!s) return '';
+    const n = clamp(Math.floor((t - s.t) * CPS), 0, s.text.length);
+    return `<b>하루:</b> ${esc(s.text.slice(0, n))}<span class="h">${esc(s.text.slice(n))}</span>`;
+  }
+
+  let lastSub = null;
+  async function seek(t) {
+    SCENES.forEach((s, i) => {
+      const el = $('#sc' + (i + 1)), on = t >= s.t0 && (t < s.t1 || (i === 5 && t < T.end + 0.4)); // the last scene stays under the end card's wipe
+      el.style.visibility = on ? 'visible' : 'hidden';
+      if (on) el.firstElementChild.style.transform = camera(s, t);
+    });
+    // a two-frame flash on the hard cuts into the payoff
+    const fl = [T.s6, T.end].map((c) => (t >= c && t < c + 0.1 ? 1 - (t - c) / 0.1 : 0));
+    $('#flash').style.opacity = Math.max(...fl) * 0.3;
+
+    $('#title').style.visibility = t < T.s2 ? 'visible' : 'hidden';
+    const sub = subtitle(t);
+    if (sub !== lastSub) { $('#sub').innerHTML = sub; lastSub = sub; }
+    $('#sub').style.visibility = sub ? 'visible' : 'hidden';
+
+    const sv = $('#save'), saveOn = t >= T.s5 + 1.3 && t < T.s6;
+    sv.style.visibility = saveOn ? 'visible' : 'hidden';
+    if (saveOn) {
+      const done = t >= SAVED;
+      $('#spin').style.display = done ? 'none' : 'block';
+      $('#spin').style.transform = `rotate(${(t * 540) % 360}deg)`;
+      $('#save-text').innerHTML = done ? '<span class="ok">✓</span> 기록 저장 완료' : '기록 저장 중…';
+      const pop = done ? 1 + 0.12 * Math.exp(-(t - SAVED) / 0.08) * Math.cos((t - SAVED) * 30) : 1;
+      sv.style.transform = `scale(${pop})`; sv.style.transformOrigin = '100% 50%';
+    }
+
+    // end card: wipes in from the right on the bar, the card rises, the button is circled and tapped, CTA on the phrase
+    const end = $('#end');
+    end.style.visibility = t >= T.end ? 'visible' : 'hidden';
+    if (t >= T.end) {
+      const w = ease(clamp((t - T.end) / 0.32));
+      end.style.transform = `translateX(${(1 - w) * 1080}px)`;
+      // the logo and headline fade in once the wipe has landed, so they never cross the right-hand button column
+      const hd = clamp((t - T.end - 0.32) / 0.22);
+      $('#brand').style.opacity = hd; $('#head').style.opacity = hd;
+      const c = ease(clamp((t - T.end - 0.3) / 0.45));
+      $('#card').style.opacity = c; $('#card').style.transform = `translateY(${(1 - c) * 90}px)`;
+      // the two times first (29 s worked, 22 s was sour), then the button is circled and tapped
+      const tb = clamp((t - (T.end + 0.95)) / 0.22), after = clamp((t - FILL) / 0.2);
+      for (const id of ['#tb1', '#tb2']) { $(id).style.opacity = tb * (1 - after); $(id).style.transform = `scale(${1.25 - 0.25 * ease(tb)})`; }
+      const rg = clamp((t - (TAP - 0.5)) / 0.22);
+      $('#ring').style.opacity = rg * (1 - after); $('#ring').style.transform = `scale(${1.3 - 0.3 * ease(rg)})`;
+      const tp = t - TAP;
+      $('#tap').style.opacity = tp >= 0 && tp < 0.4 ? 1 - tp / 0.4 : 0;
+      $('#tap').style.transform = `scale(${tp >= 0 ? 0.6 + 2.2 * ease(clamp(tp / 0.4)) : 0.6})`;
+      // yesterday's values filled in: the real console screen, the loaded 29.0 circled, and what happened in words
+      $('#rebrew').style.opacity = after;
+      const r2 = clamp((t - (FILL + 0.25)) / 0.22);
+      const pulse = t > FILL + 0.5 ? 1 + 0.035 * Math.sin((t - FILL - 0.5) * 2 * Math.PI / 0.9) : 1;
+      $('#ring2').style.opacity = r2; $('#ring2').style.transform = `scale(${(1.3 - 0.3 * ease(r2)) * pulse})`;
+      const ch = clamp((t - (FILL + 0.1)) / 0.2);
+      $('#chip').style.opacity = ch; $('#chip').style.transform = `translateY(${(1 - ease(ch)) * -16}px)`;
+      const ca = clamp((t - T.cta) / 0.3);
+      $('#cta').style.opacity = clamp((t - T.cta) / 0.12);
+      $('#cta').style.transform = `scale(${t >= T.cta ? 0.86 + 0.14 * outBack(ca) : 0.86})`;
+      const b = t >= T.cta ? Math.exp(-(t - T.cta) / 0.2) * Math.sin((t - T.cta) * 22) : 0;
+      $('#brand').style.transform = `rotate(${b * 6}deg) scale(${1 + Math.abs(b) * 0.06})`;
+    }
+    $('#tag').textContent = t >= T.end + 0.2 ? '가상 캐릭터 하루 · AI 이미지 · 예시 기록' : '가상 캐릭터 하루 · AI 이미지';
+  }
+
+  async function ready() {
+    const text = $('#stage').textContent + SUBS.map((s) => s.text).join('') + '하루: 기록 저장 중… ✓ 완료 예시 기록 어제 값이 그대로 채워져요';
+    const loads = [];
+    for (const w of [600, 650, 750, 800, 900]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    await Promise.all(loads);
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready(), cues: { T, SUBS, CPS, SAVED, TAP, FILL, BEAT } };
+
+  if (!RENDER) {
+    const fit = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>

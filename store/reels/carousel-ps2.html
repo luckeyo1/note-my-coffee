@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Note My Coffee — 캐러셀: 2000년대 게임 속 하루</title>
 <!-- 인스타그램 캐러셀(1080×1350) · ?n=1..7, ?h=1920이면 릴스 · 스토리용 9:16.
-     게임풍 장면은 Codex 이미지 생성(프롬프트: PROMPTS-ps2.md), 마지막 장의 앱 화면은 2편의 실제 캡처. 렌더: scripts/render-slides.js -->
+     게임풍 장면은 Codex 이미지 생성(프롬프트: PROMPTS-ps2.md), 마지막 장의 앱 화면은 실제 앱 캡처(원두 이름만 예시로 바꿔 다시 찍음, NMC_EXAMPLE_BEANS=1 scripts/capture-barista.js). 렌더: scripts/render-slides.js -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <style>
   :root { --ink: #241C15; --cream: #FCFAF6; --clay: #B4532A; --clay-text: #9E421D; --ghost: #5A4F44; --mustard: #F2C14E; }
@@ -52,7 +52,7 @@ const SLIDES = [
   { img: 3, y: 40, sub: '<b>하루:</b> 이 커피는… 내가 지킨다.' },
   { img: 4, y: 50, sub: '<b>하루:</b> …바람아. 지금 추출 중이야.' },
   { img: 5, y: 50, sub: '<b>하루:</b> 22초는 시고, 29초는 달았다.<br>적어 둔다.' },
-  { img: 6, y: 45, sub: '<b>하루:</b> 어제 적어 둔 그 값 그대로.<br>…이거지.' },
+  { img: 6, y: 45, sub: '<b>하루:</b> 어제 그 값 그대로.<br>…이거지.' },
   { app: true }
 ];
 const MARK = '<svg width="34" height="47" viewBox="134 92 244 336" aria-hidden="true"><path d="M256 100 C332 100 370 168 370 232 C370 300 322 352 256 420 C190 352 142 300 142 232 C142 168 180 100 256 100 Z" fill="#B4532A"/><circle cx="256" cy="212" r="18" fill="#FCFAF6"/><path d="M256 230 C246 290 266 346 256 426" fill="none" stroke="#FCFAF6" stroke-width="14"/></svg>';
@@ -64,7 +64,7 @@ if (s.app) {
   el.innerHTML = `<div class="app">
     <div class="brand">${MARK}Note My Coffee</div>
     <h1 class="head">게임 밖 당신의 <em>인생 샷</em>도<br>적어 두면 다시 내릴 수 있어요</h1>
-    <div class="shot"><img src="assets/reel-barista/next-shots.webp" alt="Note My Coffee 기록 화면: 29초 성공 샷과 22초 실패 샷, 이 레시피로 다시 추출 버튼"><div class="ring"></div></div>
+    <div class="shot"><img src="assets/ps2/app-next-shots.webp" alt="Note My Coffee 기록 화면: 29초 성공 샷과 22초 실패 샷, 이 레시피로 다시 추출 버튼"><div class="ring"></div></div>
     <div class="cta"><div class="btn">인생 샷 기록하기 →</div><p><strong>프로필 링크에서 · 무료</strong><br>첫 기록은 로그인 없이</p></div>
     <div class="note">가상 캐릭터 하루 · 게임풍 장면은 AI로 만든 이미지 · 화면의 기록은 예시예요</div>
   </div>`;

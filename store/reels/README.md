@@ -14,6 +14,8 @@
 - **5편 · 서비스 흐름**(29.9초): 4편 일러스트 캐스트 A **비니 바리스타**가 "오늘 커피가 딱 좋았다면 친구한테도 알려줄까?"로 시작해, 랜딩 `사용 방법`의
   네 단계(01 기록 → 02 추출 → 03 로그북 → 04 공유)를 한 바퀴 돈다. 슬라이더 `IDEAL` → 타이머(빨리 감기) → 저장 → 기록 완료 카드 → 로그북 →
   링크 복사 → 친구가 열어 저장. `reel-service.html`, `STORYBOARD-service.md`
+- **6편 · 게임 속 하루**(26.0초): 캐러셀 "2000년대 게임 속 하루"의 영상판. 하루가 PS2 시절 3D 게임풍 서울에서 신 첫 샷 → 분쇄도 한 칸 →
+  지하철 · 한강 → 밤에 적어 두기 → 다음 날 그 값 그대로, 끝에 실제 앱의 `이 레시피로 다시 추출`. `reel-ps2.html`, `PROMPTS-ps2.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -33,12 +35,13 @@
 | `BRIEF-service.md`, `STORYBOARD-service*.md`, `REVIEW-codex-service-v*.md` | 5편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-service.html`, `scripts/capture-service.js`, `assets/reel-service/` | 5편 타임라인(그림 캐스트 A, `character-art.js`)과 게스트 모드 캡처. 작은 글씨와 가려지는 버튼은 같은 화면의 3배 크롭(`z-*.webp`)을 폰 밖으로 띄운다. 타이머 · 저장 창은 1편 `assets/reel/` |
 | `carousel-ps2.html`, `assets/ps2/`, `PROMPTS-ps2.md`, `scripts/render-slides.js` | 캐러셀 "2000년대 게임 속 하루"(7장, 4:5 · 9:16). 하루(4편 그림 캐스트 A)를 PS2 시절 3D 게임풍으로 Codex가 그린 서울 장면 6장 + 실제 앱 기록 화면. 프롬프트 · 자막 · 캡션은 `PROMPTS-ps2.md`, 완성본은 `out/ps2/` |
+| `reel-ps2.html`, `audio/cues-ps2.json`, `REVIEW-codex-ps2-v*.md` | 6편: 캐러셀과 같은 그림에 카메라 · 타자 자막 · 실제 앱 엔드카드(예시 원두명으로 다시 캡처한 `assets/ps2/app-*.webp`). 큐 시트와 Codex 검수 |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
 | `assets/photos/` | 실제 공유 카드에서 잘라낸 사진 영역 |
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
-| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4`, `out/note-my-coffee-reel-service.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초 / 5편 29.9초, 배경음 · 효과음 포함). 4편은 일러스트 캐스트 세 편(`note-my-coffee-reel-character-art-a\|b\|c.mp4`, 각 23MB 안팎 — 그림 질감 때문에 비트레이트가 높음)도 커밋. 다른 렌더는 커밋하지 않음 |
+| `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4`, `out/note-my-coffee-reel-service.mp4`, `out/note-my-coffee-reel-ps2.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초 / 5편 29.9초 / 6편 26.0초, 배경음 · 효과음 포함). 4편은 일러스트 캐스트 세 편(`note-my-coffee-reel-character-art-a\|b\|c.mp4`, 각 23MB 안팎 — 그림 질감 때문에 비트레이트가 높음)도 커밋. 다른 렌더는 커밋하지 않음 |
 | `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
 | `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 3 · 4편의 합성 효과음 `sfx-*.wav`는 `scripts/synth-sfx.py`가 여기에 만듦 |
 
@@ -71,6 +74,10 @@ node store/reels/scripts/capture-service.js                          # → asset
 python3 store/reels/scripts/prep-screens.py shots-service reel-service
 node store/reels/scripts/render.js store/reels/out/reel-service-silent.mp4 --page=reel-service.html
 
+# 6편 (캐러셀과 같은 assets/ps2/ 그림 + 예시 원두명 앱 캡처) — 캐러셀은 render-slides.js --count=7 [--h=1920]
+NMC_EXAMPLE_BEANS=1 node store/reels/scripts/capture-barista.js store/reels/assets/shots-ps2
+node store/reels/scripts/render.js store/reels/out/reel-ps2-silent.mp4 --page=reel-ps2.html
+
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
@@ -82,6 +89,7 @@ python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # re
 # 어른 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-adult-$k-silent.mp4 · note-my-coffee-reel-character-adult-$k.mp4로 바꿔서)
 python3 store/reels/scripts/mix-audio.py audio/cues-character-art.json      # 일러스트 캐스트 a(b · c는 파일 이름만 바꿔서): Pixabay Chimes + Pixabay 효과음
 python3 store/reels/scripts/mix-audio.py audio/cues-service.json            # 5편: 4편 일러스트와 같은 Pixabay 음원
+python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: 같은 Pixabay 음원 + 합성 타자음 · 저장음 · 체크음
 ```
 
 ## 랜딩 페이지
