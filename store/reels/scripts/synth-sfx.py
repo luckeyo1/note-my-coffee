@@ -14,6 +14,7 @@ Writes: sfx-mission.wav  (mission card lands: low hit + two rising notes)
         sfx-boing-back.wav (reel 4: the arm springs back — shorter, falling)
         sfx-confetti.wav (reel 4: confetti — a soft paper pop and a scatter of high pentatonic pings)
         sfx-blip.wav     (reel 6: one subtitle letter typing — a tiny soft-square tick; the cue sheet varies its pitch with "rate")
+        sfx-step.wav     (reel 6 v3: one soft footstep on the alley pavement — a low-passed scuff over a small low thump)
 """
 import subprocess
 from pathlib import Path
@@ -137,6 +138,9 @@ def main():
            for i in range(9)],
         0.8))
     write("sfx-blip", seq([(0.0, note(A5, 0.05, "soft-square", 0.016, attack=0.002), 0)], 0.06))
+    write("sfx-step", seq([
+        (0.0, noise_hit(0.10, 0.022, 900), 0), (0.0, boom(0.09, 130, 70, 0.025), -7), (0.012, noise_hit(0.05, 0.012, 2600), -16),
+    ], 0.12))
 
 
 if __name__ == "__main__":

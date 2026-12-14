@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Note My Coffee — 릴스 6 2000년대 게임 속 하루 (1080×1920)</title>
-<!-- 캐러셀 "2000년대 게임 속 하루"의 영상판. 그림은 캐러셀과 같은 assets/ps2/(Codex 이미지 생성, 프롬프트 PROMPTS-ps2.md),
-     엔드카드의 앱 화면은 실제 앱 캡처(assets/ps2/app-*.webp — 원두 이름만 예시로 바꿔 NMC_EXAMPLE_BEANS=1 scripts/capture-barista.js로 다시 찍음). 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-ps2.html).
+<!-- 캐러셀 "2000년대 게임 속 하루"의 영상판, v3(STORYBOARD-ps2-v3.md). 3인칭 오픈월드 게임플레이 문법(뒤따르는 카메라 · 미니맵 · 목표 · 대화 상자 ·
+     미션 카드)을 우리 브랜드 색과 글꼴로 직접 그렸다. 특정 게임의 로고 · 글꼴 · 화면 · HUD는 따라 하지 않는다.
+     그림은 assets/ps2/v3/(Codex 이미지 생성): 여름 골목 배경 + 마젠타 배경에서 오려 낸 뒷모습 걷기 스프라이트(4프레임 + 좌우 반전 4프레임),
+     같은 카메라에서 자세만 조금씩 바꾼 키프레임(첫 장 assets/ps2/scene-1a를 원본으로 Codex가 편집)을 짧게 디졸브해 동작으로 잇는다.
+     폰 화면은 AI가 그리지 않는다: 초록 화면으로 비워 둔 폰(v3/phone.webp)의 구멍 아래에 실제 앱 캡처(예시 원두, scripts/capture-barista.js)를 깐다.
      컷은 배경음 "Chimes"(86 BPM, 한 마디 2.79초)의 박에 맞춘다: 0 · 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53, CTA는 프레이즈 첫 박 22.33.
-     장면마다 같은 카메라에서 자세 · 표정만 바뀐 키프레임(scene-Na · Nb, 원본을 참고로 넣어 Codex가 편집, STORYBOARD-ps2-v2.md)을 박 위에서 컷으로 바꾼다.
      소리는 audio/cues-ps2.json. -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <style>
@@ -20,22 +22,47 @@
   .abs { position: absolute; }
   .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
   .cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
-  .cam img { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; }
+  .cam > img { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; } /* a 1024×1536 picture at 1.25×, 100 px off each side */
+  .ov { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; }
+  .ov img { position: absolute; visibility: hidden; }
   .stroke { -webkit-text-stroke: 12px #120D09; paint-order: stroke fill; }
-  #tag { left: 60px; top: 228px; z-index: 20; padding: 10px 16px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
-  #title { left: 60px; right: 130px; top: 1180px; z-index: 12; text-align: center; color: #FFF; font-size: 86px; font-weight: 900; line-height: 1.16; letter-spacing: -0.03em; -webkit-text-stroke-width: 18px; }
+
+  /* 1 · the alley: Haru walks away from the camera, the street comes toward it */
+  #haru { left: 240px; top: 1295px; width: 385px; height: 835px; background: url(assets/ps2/v3/walk.webp) 0 0 / 3080px 835px no-repeat; z-index: 3; } /* a close chase camera: the shoes sit below the frame */
+  #way { left: 864px; top: 700px; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; } /* stage px before the camera, inside it */
+  #way .dist { padding: 2px 10px 3px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 24px; font-weight: 700; border-radius: 8px; }
+
+  /* the phone shots: the real app screen sits under the phone picture, which has the screen cut out */
+  .screen { position: absolute; left: 242px; top: 359px; width: 576px; height: 1069px; overflow: hidden; background: #FCFAF6; }
+  .screen img { position: absolute; left: 0; top: 0; width: 576px; height: 1069px; }
+  .screen img + img { opacity: 0; }
+  .ring { position: absolute; border: 6px solid var(--clay); border-radius: 14px; opacity: 0; transform-origin: 50% 50%; }
+  .tapfx { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(180, 83, 42, 0.32); border: 5px solid var(--clay); opacity: 0; }
+
+  /* HUD: our own open-world grammar, in the brand palette: objective, minimap, dialogue box, mission card */
+  #tag { left: 60px; top: 228px; z-index: 40; padding: 10px 16px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  #obj { left: 60px; top: 292px; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px 18px 11px 12px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+  #obj .k { padding: 3px 12px 4px; background: var(--mustard); color: #1B140E; font-size: 26px; font-weight: 800; border-radius: 7px; }
+  #obj .ok { color: var(--mustard); font-weight: 900; margin-right: -4px; }
+  #map { right: 150px; top: 236px; width: 214px; height: 214px; z-index: 20; border-radius: 50%; overflow: hidden; border: 6px solid rgba(252, 250, 246, 0.92); background: #33433A; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); }
+  #map svg { position: absolute; left: 0; top: 0; }
+  #title { left: 60px; right: 130px; top: 470px; z-index: 12; text-align: center; color: #FFF; font-size: 80px; font-weight: 900; line-height: 1.16; letter-spacing: -0.03em; -webkit-text-stroke-width: 18px; }
   #title em { font-style: normal; color: var(--mustard); }
-  .cam img + img { visibility: hidden; }
-  #sub { left: 84px; right: 150px; bottom: 330px; z-index: 12; padding: 18px 30px 22px; background: rgba(14, 10, 7, 0.70); border: 3px solid rgba(252, 250, 246, 0.22); border-radius: 18px; color: #FFF; opacity: 0; }
+  #sub { left: 84px; right: 150px; bottom: 330px; z-index: 12; padding: 18px 30px 22px; background: rgba(14, 10, 7, 0.72); border: 3px solid rgba(252, 250, 246, 0.22); border-radius: 18px; color: #FFF; opacity: 0; }
   #sub .who { display: inline-block; margin-bottom: 8px; padding: 3px 14px 4px; background: var(--mustard); color: #1B140E; font-size: 30px; font-weight: 800; border-radius: 8px; letter-spacing: -0.01em; }
   #sub .say { font-size: 50px; font-weight: 750; line-height: 1.3; letter-spacing: -0.015em; }
   #sub .ln { display: block; }
-  #sub.top { bottom: auto; top: 228px; left: 420px; } /* beside the AI tag, right of Haru's beanie */
-  #save { right: 170px; top: 228px; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: rgba(18, 13, 9, 0.72); color: var(--cream); font-size: 28px; font-weight: 600; }
-  #spin { width: 26px; height: 26px; border-radius: 50%; border: 4px solid rgba(252, 250, 246, 0.25); border-top-color: var(--mustard); }
-  #save .ok { color: var(--mustard); font-weight: 800; }
-  /* end card */
-  #end { inset: 0; z-index: 10; background: var(--cream); color: var(--ink); visibility: hidden; will-change: transform; }
+  #sub.top { top: 300px; bottom: auto; right: 130px; display: flex; align-items: center; gap: 20px; padding: 14px 26px 16px 18px; }
+  #sub.top .who { margin-bottom: 0; }
+  #sub.top .say { font-size: 46px; }
+  #mission { left: 150px; right: 150px; top: 1010px; z-index: 14; display: flex; align-items: center; gap: 28px; padding: 34px 40px; background: var(--cream); border-radius: 28px; box-shadow: 0 0 0 4px var(--clay), 0 18px 0 rgba(18, 13, 9, 0.28); opacity: 0; }
+  #mission .tick { flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--clay); display: grid; place-items: center; }
+  #mission h2 { color: var(--ink); font-size: 66px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.05; }
+  #mission p { margin-top: 10px; color: var(--ghost); font-size: 32px; font-weight: 650; letter-spacing: -0.02em; }
+  #mission p b { color: var(--clay-text); font-weight: 800; }
+
+  /* end card (as v2) */
+  #end { inset: 0; z-index: 30; background: var(--cream); color: var(--ink); visibility: hidden; will-change: transform; }
   #brand { left: 72px; top: 300px; display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 750; letter-spacing: -0.02em; transform-origin: 20px 50%; }
   #head { left: 72px; right: 72px; top: 376px; font-size: 62px; font-weight: 800; line-height: 1.24; letter-spacing: -0.03em; }
   #head em { font-style: normal; color: var(--clay-text); }
@@ -45,7 +72,7 @@
   .tbox { position: absolute; left: 428px; width: 96px; height: 78px; border: 6px solid var(--clay); border-radius: 12px; background: rgba(180, 83, 42, 0.10); opacity: 0; transform-origin: 50% 50%; }
   #chip { left: 20px; top: 18px; padding: 10px 18px; background: var(--ink); color: var(--cream); font-size: 30px; font-weight: 750; letter-spacing: -0.02em; opacity: 0; }
   #ring2 { left: 350px; top: 122px; width: 330px; height: 90px; border: 6px solid var(--clay); border-radius: 20px; opacity: 0; transform-origin: 50% 50%; }
-  #ring { left: 10px; top: 370px; width: 290px; height: 58px; border: 6px solid var(--clay); border-radius: 34px; opacity: 0; transform-origin: 50% 50%; }
+  #ering { left: 10px; top: 370px; width: 290px; height: 58px; border: 6px solid var(--clay); border-radius: 34px; opacity: 0; transform-origin: 50% 50%; }
   #tap { left: 92px; top: 376px; width: 46px; height: 46px; border-radius: 50%; background: rgba(180, 83, 42, 0.35); border: 4px solid var(--clay); opacity: 0; transform-origin: 50% 50%; }
   #cta { left: 90px; right: 90px; top: 1464px; display: flex; align-items: center; gap: 30px; opacity: 0; transform-origin: 30% 50%; will-change: transform, opacity; }
   #btn { flex: none; background: var(--ink); color: var(--cream); padding: 22px 30px; font-size: 38px; font-weight: 750; letter-spacing: -0.02em; }
@@ -57,24 +84,58 @@
 </head>
 <body>
 <div id="stage">
-  <div class="scene" id="sc1"><div class="cam"><img src="assets/ps2/scene-1a.webp" alt=""><img src="assets/ps2/scene-1.webp" alt=""><img src="assets/ps2/scene-1b.webp" alt=""></div></div>
-  <div class="scene" id="sc2"><div class="cam"><img src="assets/ps2/scene-2.webp" alt=""><img src="assets/ps2/scene-2a.webp" alt=""></div></div>
-  <div class="scene" id="sc3"><div class="cam"><img src="assets/ps2/scene-3.webp" alt=""><img src="assets/ps2/scene-3a.webp" alt=""></div></div>
-  <div class="scene" id="sc4"><div class="cam"><img src="assets/ps2/scene-4a.webp" alt=""><img src="assets/ps2/scene-4b.webp" alt=""></div></div>
-  <div class="scene" id="sc5"><div class="cam"><img src="assets/ps2/scene-5.webp" alt=""><img src="assets/ps2/scene-5a.webp" alt=""></div></div>
-  <div class="scene" id="sc6"><div class="cam"><img src="assets/ps2/scene-6a.webp" alt=""><img src="assets/ps2/scene-6.webp" alt=""></div></div>
+  <!-- 1 · gameplay: a summer alley, the camera follows Haru to the café -->
+  <div class="scene" id="sc1">
+    <div class="cam"><img src="assets/ps2/v3/alley.webp" alt="">
+      <div class="abs" id="way"><svg width="76" height="96" viewBox="0 0 76 96" aria-hidden="true"><path d="M38 94 L16 62 A34 34 0 1 1 60 62 Z" fill="#B4532A" stroke="#FCFAF6" stroke-width="5"/><path d="M22 30 h26 v14 a13 13 0 0 1 -26 0 Z M48 33 a7 7 0 0 1 0 12" fill="none" stroke="#FCFAF6" stroke-width="5" stroke-linejoin="round"/><path d="M20 58 h32" stroke="#FCFAF6" stroke-width="5" stroke-linecap="round"/></svg><span class="dist" id="dist">40m</span></div>
+    </div>
+    <div class="abs" id="haru"></div>
+  </div>
+  <!-- 2 · the first shot: picks the cup up, sips, sour -->
+  <div class="scene" id="sc2"><div class="cam"><img src="assets/ps2/v3/k2-0.webp" alt=""><div class="ov"></div></div></div>
+  <!-- 3 · the app: 22.0 s stopped → "이 한 잔 기록하기" → the save form (sour, 실패) → 저장 -->
+  <div class="scene" id="sc3"><div class="cam">
+    <div class="screen" id="scr1"><img src="assets/ps2/v3/scr-s1-timer-stopped.webp" alt=""><img src="assets/ps2/v3/scr-s1-save-bottom.webp" alt="">
+      <div class="ring" id="r1a"></div><div class="ring" id="r1b"></div><div class="tapfx" id="t1a"></div><div class="tapfx" id="t1b"></div></div>
+    <img src="assets/ps2/v3/phone.webp" alt="">
+  </div></div>
+  <!-- 4 · one notch finer: reach, grip, turn, let go -->
+  <div class="scene" id="sc4"><div class="cam"><img src="assets/ps2/v3/k4-0.webp" alt=""><div class="ov"></div></div></div>
+  <!-- 5 · the second shot: picks it up, sips with eyes closed, surprise, a grin and a small fist -->
+  <div class="scene" id="sc5"><div class="cam"><img src="assets/ps2/v3/k2-0.webp" alt=""><div class="ov"></div></div></div>
+  <!-- 6 · the app again: 29.0 s → save (sweet, 성공) → mission card -->
+  <div class="scene" id="sc6"><div class="cam">
+    <div class="screen" id="scr2"><img src="assets/ps2/v3/scr-s2-timer-stopped.webp" alt=""><img src="assets/ps2/v3/scr-s2-save-bottom.webp" alt=""><img src="assets/ps2/v3/scr-log-shots.webp" alt="">
+      <div class="ring" id="r2a"></div><div class="ring" id="r2b"></div><div class="tapfx" id="t2a"></div><div class="tapfx" id="t2b"></div></div>
+    <img src="assets/ps2/v3/phone.webp" alt="">
+  </div></div>
+
   <div class="abs stroke" id="title">하루가 <em>2000년대 게임 속</em><br>서울에 산다면</div>
+  <div class="abs" id="map"><svg width="202" height="202" viewBox="0 0 202 202" aria-hidden="true">
+    <g id="mapw">
+      <rect x="-60" y="-200" width="322" height="520" fill="#33433A"/>
+      <g fill="#46594B"><rect x="8" y="-180" width="62" height="88" rx="6"/><rect x="8" y="-70" width="62" height="96" rx="6"/><rect x="8" y="48" width="62" height="90" rx="6"/><rect x="8" y="160" width="62" height="96" rx="6"/>
+        <rect x="132" y="-180" width="62" height="88" rx="6"/><rect x="132" y="-70" width="62" height="70" rx="6"/><rect x="132" y="22" width="62" height="116" rx="6"/><rect x="132" y="160" width="62" height="96" rx="6"/></g>
+      <rect x="132" y="-62" width="62" height="56" rx="6" fill="#7A5A3A"/>
+      <g fill="#CFC7B6"><rect x="88" y="-200" width="26" height="520"/><rect x="-60" y="-86" width="322" height="12"/><rect x="-60" y="140" width="322" height="12"/></g>
+      <g transform="translate(140 -34)"><circle r="17" fill="#B4532A" stroke="#FCFAF6" stroke-width="3.5"/><path d="M-8 -6 h12 v7 a6 6 0 0 1 -12 0 Z M4 -4 a3.5 3.5 0 0 1 0 7" fill="none" stroke="#FCFAF6" stroke-width="2.8" stroke-linejoin="round"/></g>
+    </g>
+    <path d="M101 86 L115 118 L101 110 L87 118 Z" fill="#F2C14E" stroke="#1B140E" stroke-width="3" stroke-linejoin="round"/>
+  </svg></div>
+  <div class="abs" id="obj"><span class="k">목표</span><span id="obj-text"></span></div>
   <div class="abs" id="sub"><span class="who">하루</span><div class="say" id="say"></div></div>
-  <div class="abs" id="save"><div id="spin"></div><span id="save-text">기록 저장 중…</span></div>
+  <div class="abs" id="mission"><div class="tick"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M12 29 L24 41 L45 16" fill="none" stroke="#FCFAF6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><h2>미션 완료</h2><p>인생 샷 <b>29초</b> 레시피 저장</p></div></div>
   <div class="abs" id="end">
     <div class="abs" id="brand"><svg width="40" height="55" viewBox="134 92 244 336" aria-hidden="true"><path d="M256 100 C332 100 370 168 370 232 C370 300 322 352 256 420 C190 352 142 300 142 232 C142 168 180 100 256 100 Z" fill="#B4532A"/><circle cx="256" cy="212" r="18" fill="#FCFAF6"/><path d="M256 230 C246 290 266 346 256 426" fill="none" stroke="#FCFAF6" stroke-width="14"/></svg>Note My Coffee</div>
     <div class="abs" id="head">게임 밖 당신의 <em>인생 샷</em>도<br>적어 두면 다시 내릴 수 있어요</div>
-    <div class="abs" id="card"><img src="assets/ps2/app-next-shots.webp" alt=""><img id="rebrew" src="assets/ps2/app-rebrew.webp" alt=""><div class="tbox" id="tb1" style="top: 172px"></div><div class="tbox" id="tb2" style="top: 612px"></div><div class="abs" id="ring"></div><div class="abs" id="tap"></div><div class="abs" id="ring2"></div><div class="abs" id="chip">어제 값이 그대로 채워져요</div></div>
+    <div class="abs" id="card"><img src="assets/ps2/app-next-shots.webp" alt=""><img id="rebrew" src="assets/ps2/app-rebrew.webp" alt=""><div class="tbox" id="tb1" style="top: 172px"></div><div class="tbox" id="tb2" style="top: 612px"></div><div class="abs" id="ering"></div><div class="abs" id="tap"></div><div class="abs" id="ring2"></div><div class="abs" id="chip">어제 값이 그대로 채워져요</div></div>
     <div class="abs" id="cta"><div id="btn">인생 샷 기록하기 →</div><p><strong>프로필 링크에서 · 무료</strong><br>첫 기록은 로그인 없이</p></div>
   </div>
   <div class="abs" id="tag">가상 캐릭터 하루 · AI 이미지</div>
 </div>
 <div id="hud"></div>
+<script src="assets/ps2/v3/motion.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -82,107 +143,162 @@
   if (RENDER) document.body.classList.add('render');
 
   const BAR = 240 / 86, BEAT = BAR / 4;
-  const T = { s2: 1.5 * BAR, s3: 2.5 * BAR, s4: 3.5 * BAR, s5: 4.5 * BAR, s6: 6 * BAR, end: 7 * BAR, cta: 8 * BAR };
-  const DURATION = 26.0, FPS = 30;
   const B = (n) => n * BEAT; // beat n of the song, counted from 0 s
-  const SAVED = B(22); // "기록 저장 중…" → "✓ 저장 완료", with the pen lifting off the page
+  const T = { s2: B(6), s3: B(10), s4: B(14), s5: B(18), s6: B(24), end: B(28), cta: B(32) };
+  const DURATION = 26.0, FPS = 30;
   const TAP = T.end + 1.85;
-  const FILL = TAP + 0.22; // the tap opens the console with yesterday's values: the card swaps to that real screen
+  const FILL = TAP + 0.22; // end card: the tap opens the console with yesterday's values
 
   // f: camera focus in the 1024×1536 picture; z: zoom from → to over the scene; pan: sideways drift in px.
-  // The camera only glides: one slow, constant-speed push, pull or drift per picture, no shakes, punches or sways
-  // (a pop or a wobble on a still picture reads as a jolt — the same feedback as reel 4).
-  // keys: when each keyframe of the scene (in markup order) takes over — a cut on the beat, the camera carries on through it.
-  // fade: where the change is only a hand moving a little, a cut would read as a jump, so the next keyframe dissolves in over 3 frames.
-  // subTop: the action sits low in the picture (the river pour), so Haru's box goes up into the empty sky for this scene.
+  // The camera only glides at constant speed: no shakes, punches, sways or pops (reel 4 and 6 feedback).
+  // keys: when each later keyframe of the scene (assets/ps2/v3/motion.js, in order) lands. The keyframes are one small pose
+  // apart (Codex in-betweens); the two optical-flow in-betweens before each one play on the two frames before it lands,
+  // so a hand, a cup or a face moves instead of dissolving. A beat-held pose lands on its beat (L = landing time).
+  const TW = 2 / FPS, L = (t) => t - TW;
   const SCENES = [
-    { t0: 0, t1: T.s2, f: [430, 400], z: [1.04, 1.12], keys: [0, B(1), B(4)] },            // hopeful sip → sour face → side-eye
-    { t0: T.s2, t1: T.s3, f: [570, 780], z: [1.04, 1.10], keys: [T.s2, B(8)], fade: 0.1 }, // one notch → fingers off the dial
-    { t0: T.s3, t1: T.s4, f: [570, 580], z: [1.08, 1.08], pan: [30, -30], keys: [T.s3, B(12)] }, // guards the mug → hugs it closer
-    { t0: T.s4, t1: T.s5, f: [512, 900], z: [1.06, 1.06], pan: [-60, -100], keys: [T.s4, B(15)], subTop: true }, // a clean pour → the wind takes it (4b: it lands by the server, clear of the buttons)
-    { t0: T.s5, t1: T.s6, f: [510, 760], z: [1.03, 1.11], keys: [T.s5, B(22)], fade: 0.1 }, // writing → the pen lifts
-    { t0: T.s6, t1: T.end, f: [560, 440], z: [1.12, 1.05], keys: [T.s6, B(26)] }           // a careful sip → the grin
+    { t0: 0, t1: T.s2, f: [486, 742], z: [1.06, 1.22], pan: [-40, -128] },                   // the alley: a slow push down the street, Haru walking ahead
+    { t0: T.s2, t1: T.s3, f: [430, 420], z: [1.04, 1.10], motion: 'sc2',
+      keys: [4.70, 4.87, 5.04, 5.21, L(B(8)), 6.08, L(B(9))] },                                // the cup comes up in four steps → sip, sour (on the beat) → lowers → side-eye
+    { t0: T.s3, t1: T.s4, f: [504, 715], z: [1.03, 1.08], phone: true },
+    { t0: T.s4, t1: T.s5, f: [690, 600], z: [1.16, 1.22], motion: 'sc4',
+      keys: [9.90, 10.00, 10.10, 10.20, 10.30, 10.40, 10.50, L(B(15.5)), L(B(16.5))] },          // the hand reaches in seven steps and grips → turns one notch (click) → lets go (✓)
+    { t0: T.s5, t1: T.s6, f: [470, 430], z: [1.10, 1.17], motion: 'sc5',
+      keys: [12.95, 13.12, 13.29, 13.39, 13.49, 13.93, 14.03, 14.13, L(B(20.5)), 14.48, 14.58, 14.68, 14.78, 14.88, 14.98, 15.08, 15.18, L(B(22))] }, // cup up → sip, eyes closed → lowers in four steps → surprise (line) → the free hand comes up in eight steps → grin and small fist (ding)
+    { t0: T.s6, t1: T.end, f: [504, 715], z: [1.03, 1.08], phone: true }
   ];
-  // Haru's lines in a game dialogue box: whole lines on the beat (no typewriter). A later line keeps its room from the start,
-  // so the box never grows.
+  // the app reacts to each tap on the next frame but one, the way a real screen changes (no cross-fade of two screens)
+  const PHONE = {
+    3: { save: B(11) + 0.1, tapLog: B(11), rings: B(11.75), tapSave: B(13), ringB: 'fail' },
+    6: { save: B(24.75) + 0.1, tapLog: B(24.75), rings: B(25.25), tapSave: B(26), ringB: 'ok', saved: B(26) + 0.1 } // → the logbook: 29 s 성공 above 22 s 실패
+  };
+  const MISSION = B(26.25);
+  // the app's own rectangles (CSS px of its 390×807 screen, from the capture), mapped onto the phone hole: 1.3247 px each, centred
+  const SC = 1069 / 807, PADX = (576 - 390 * SC) / 2;
+  const R = { log: [198.7, 747, 175.3, 44], notes: [24, 403, 342, 58], fail: [24, 608.6, 168, 44], ok: [198, 608.6, 168, 44], save: [24, 696.6, 342, 50] };
+  const box = (r, g = 6) => ({ left: PADX + r[0] * SC - g, top: r[1] * SC - g, width: r[2] * SC + 2 * g, height: r[3] * SC + 2 * g });
+  const mid = (r) => ({ left: PADX + (r[0] + r[2] / 2) * SC, top: (r[1] + r[3] / 2) * SC });
+
+  // objectives (top left) and Haru's lines (a game dialogue box, whole lines on the beat)
+  const OBJ = [
+    { t: 0, t1: T.s2, text: '카페로 가서 첫 샷 뽑기' },
+    { t: T.s2, t1: T.s3, text: '첫 샷 맛보기' },
+    { t: T.s4, t1: T.s5, text: '분쇄도 한 칸 곱게', done: B(16.5) },
+    { t: T.s5, t1: T.s6, text: '두 번째 샷 맛보기' }
+  ];
   const SUBS = [
-    { t: B(1), t1: T.s2, lines: [['으… 첫 샷부터 시다.', B(1)]] },
-    { t: T.s2, t1: T.s3, lines: [['한 칸만… 딱 한 칸만 곱게.', T.s2]] },
-    { t: T.s3, t1: T.s4, lines: [['이 커피는… 내가 지킨다.', T.s3]] },
-    { t: B(15), t1: T.s5, lines: [['…바람아.', B(15)], ['지금 추출 중이야.', B(15)]] },
-    { t: T.s5, t1: T.s6, lines: [['22초는 시고, 29초는 달았다.', T.s5], ['적어 둔다.', B(20)]] },
-    { t: T.s6, t1: T.end, lines: [['어제 그 값 그대로.', T.s6], ['…이거지.', B(26)]] }
+    { t: B(8), t1: T.s3, lines: [['으… 첫 샷부터 시다.', B(8)]] },
+    { t: T.s3, t1: B(11), lines: [['22초에 시다.', T.s3]] },          // on the phone the box is one line at the top, clear of the app's buttons
+    { t: B(11), t1: T.s4, lines: [['앱에 남겨 둔다.', B(11)]] },
+    { t: B(14.5), t1: T.s5, lines: [['딱 한 칸만… 곱게.', B(14.5)]] },
+    { t: B(20.5), t1: T.s6, lines: [['…29초. 이번엔 달다.', B(20.5)]] },
+    { t: T.s6, t1: MISSION, lines: [['이 값은 저장.', T.s6]] }
   ];
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const lerp = (a, b, u) => a + (b - a) * u;
   const ease = (u) => u * u * (3 - 2 * u);
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const css = (el, o) => { for (const k in o) el.style[k] = typeof o[k] === 'number' ? o[k] + 'px' : o[k]; };
 
   function camera(s, t) {
-    // constant speed (no ease in or out), so a picture never stops and starts; the last one keeps gliding under the end card's wipe
     const u = (t - s.t0) / (s.t1 - s.t0);
     const z = lerp(s.z[0], s.z[1], u), tx = s.pan ? lerp(s.pan[0], s.pan[1], u) : 0;
     const fx = s.f[0] * 1.25 - 100, fy = s.f[1] * 1.25;
     return `translate(${fx + tx}px, ${fy}px) scale(${z}) translate(${-fx}px, ${-fy}px)`;
   }
 
-  let lastSub = null;
+  // a tap ripple that grows and fades; rings that settle from 1.08× while they fade in and go when 저장 is tapped
+  function tapfx(el, t, at, r) {
+    const u = (t - at) / 0.4; css(el, mid(r));
+    el.style.opacity = u >= 0 && u < 1 ? 1 - u : 0;
+    el.style.transform = `scale(${u >= 0 ? 0.6 + 1.6 * ease(clamp(u)) : 0.6})`;
+  }
+  function phone(n, t) {
+    const p = PHONE[n], i = n === 3 ? 1 : 2, scr = $('#scr' + i);
+    scr.children[1].style.opacity = t >= p.save && !(p.saved && t >= p.saved) ? 1 : 0;
+    if (p.saved) scr.children[2].style.opacity = t >= p.saved ? 1 : 0;
+    tapfx($(`#t${i}a`), t, p.tapLog, R.log);
+    tapfx($(`#t${i}b`), t, p.tapSave, R.save);
+    const gone = clamp((t - (p.tapSave - 0.05)) / 0.12);
+    for (const [id, key, d] of [[`#r${i}a`, 'notes', 0], [`#r${i}b`, p.ringB, 0.18]]) {
+      const el = $(id), u = clamp((t - p.rings - d) / 0.2);
+      css(el, box(R[key])); el.style.opacity = u * (1 - gone); el.style.transform = `scale(${1.08 - 0.08 * ease(u)})`;
+    }
+  }
+
+  let lastSub = null, lastObj = null;
   async function seek(t) {
     SCENES.forEach((s, i) => {
       const el = $('#sc' + (i + 1)), on = t >= s.t0 && (t < s.t1 || (i === 5 && t < T.end + 0.4)); // the last scene stays under the end card's wipe
       el.style.visibility = on ? 'visible' : 'hidden';
       if (!on) return;
       el.firstElementChild.style.transform = camera(s, t);
-      let k = 0; s.keys.forEach((at, j) => { if (t >= at) k = j; });
-      const fadeIn = s.fade && k > 0 ? clamp((t - s.keys[k]) / s.fade) : 1; // the later keyframe sits on top in the markup
-      [...el.firstElementChild.children].forEach((im, j) => {
-        const show = j === k || (j === k - 1 && fadeIn < 1);
-        im.style.visibility = show ? 'visible' : 'hidden';
-        im.style.opacity = j === k ? fadeIn : 1;
-      });
+      if (s.motion) {
+        // which crop is on: the last key that started, or one of the two in-betweens leading into it
+        let show = null;
+        s.keys.forEach((at, j) => {
+          if (t < at) return;
+          const n = Math.floor((t - at) * FPS + 1e-6), fr = OV[s.motion][j];
+          show = n < fr.tweens.length ? fr.tweens[n] : fr.key;
+        });
+        for (const im of el.querySelectorAll('.ov img')) im.style.visibility = im === show ? 'visible' : 'hidden';
+      }
     });
+
+    // 1 · the walk: eight frames a second (two steps), Haru stays put while the street comes toward the camera
+    if (t < T.s2) {
+      const f = Math.floor(t * 8 + 1e-6) % 8;
+      $('#haru').style.backgroundPositionX = `${-385 * f}px`;
+      $('#dist').textContent = Math.round(lerp(40, 14, t / T.s2)) + 'm';
+    }
+    if (t >= T.s3 && t < T.s4) phone(3, t);
+    if (t >= T.s6 && t < T.end + 0.4) phone(6, t);
+
+    // HUD: in gameplay the objective and minimap; on the phone the tag says the screen is the real app
+    const onPhone = (t >= T.s3 && t < T.s4) || (t >= T.s6 && t < T.end);
+    const ob = OBJ.find((o) => t >= o.t && t < o.t1);
+    $('#obj').style.visibility = ob ? 'visible' : 'hidden';
+    if (ob) {
+      const done = !!(ob.done && t >= ob.done), key = ob.text + done;
+      if (key !== lastObj) { $('#obj-text').innerHTML = (done ? '<span class="ok">✓</span> ' : '') + esc(ob.text); lastObj = key; }
+      if (done) $('#obj .ok').style.opacity = clamp((t - ob.done) / 0.15);
+      $('#obj').style.opacity = ob.t === 0 ? 1 : clamp((t - ob.t) / 0.15);
+    }
+    $('#map').style.visibility = t < T.end && !onPhone ? 'visible' : 'hidden';
+    $('#mapw').setAttribute('transform', `translate(0 ${lerp(0, 92, clamp(t / T.s2))})`); // the map scrolls with the walk, then stays on the café
 
     $('#title').style.visibility = t < T.s2 ? 'visible' : 'hidden';
     const si = SUBS.findIndex((x) => t >= x.t && t < x.t1), sub = SUBS[si];
     if (sub !== lastSub) { $('#say').innerHTML = sub ? sub.lines.map(([l]) => `<span class="ln">${esc(l)}</span>`).join('') : ''; lastSub = sub; }
     if (sub) {
-      // the box stays put across a cut when the next line follows straight on; otherwise it fades in over three frames
       const joined = si > 0 && Math.abs(SUBS[si - 1].t1 - sub.t) < 1e-6;
       $('#sub').style.opacity = joined ? 1 : clamp((t - sub.t) / 0.1);
-      $('#sub').classList.toggle('top', !!SCENES.find((x) => t >= x.t0 && t < x.t1 && x.subTop));
+      $('#sub').classList.toggle('top', !!SCENES.find((x) => x.phone && t >= x.t0 && t < x.t1));
       [...$('#say').children].forEach((el, j) => { el.style.opacity = clamp((t - sub.lines[j][1]) / 0.1); });
     } else $('#sub').style.opacity = 0;
 
-    const sv = $('#save'), saveOn = t >= T.s5 + 1.3 && t < T.s6;
-    sv.style.visibility = saveOn ? 'visible' : 'hidden';
-    if (saveOn) {
-      const done = t >= SAVED;
-      $('#spin').style.display = done ? 'none' : 'block';
-      $('#spin').style.transform = `rotate(${(t * 540) % 360}deg)`;
-      $('#save-text').innerHTML = done ? '<span class="ok">✓</span> 기록 저장 완료' : '기록 저장 중…';
-    }
+    // mission card: fades up into place (no pop), stays until the end card wipes over it
+    const m = ease(clamp((t - MISSION) / 0.25));
+    $('#mission').style.opacity = t < T.end + 0.4 ? m : 0;
+    $('#mission').style.transform = `translateY(${(1 - m) * 22}px)`;
 
     // end card: wipes in from the right on the bar, the card rises, the button is circled and tapped, CTA on the phrase
     const end = $('#end');
     end.style.visibility = t >= T.end ? 'visible' : 'hidden';
     if (t >= T.end) {
-      const w = ease(clamp((t - T.end) / 0.32));
+      const w = clamp((t - T.end) / 0.32); // constant speed
       end.style.transform = `translateX(${(1 - w) * 1080}px)`;
-      // the logo and headline fade in once the wipe has landed, so they never cross the right-hand button column
       const hd = clamp((t - T.end - 0.32) / 0.22);
       $('#brand').style.opacity = hd; $('#head').style.opacity = hd;
       const c = ease(clamp((t - T.end - 0.3) / 0.45));
       $('#card').style.opacity = c; $('#card').style.transform = `translateY(${(1 - c) * 90}px)`;
-      // the two times first (29 s worked, 22 s was sour), then the button is circled and tapped
       const tb = clamp((t - (T.end + 0.95)) / 0.22), after = clamp((t - FILL) / 0.2);
       for (const id of ['#tb1', '#tb2']) { $(id).style.opacity = tb * (1 - after); $(id).style.transform = `scale(${1.1 - 0.1 * ease(tb)})`; }
       const rg = clamp((t - (TAP - 0.5)) / 0.22);
-      $('#ring').style.opacity = rg * (1 - after); $('#ring').style.transform = `scale(${1.1 - 0.1 * ease(rg)})`;
+      $('#ering').style.opacity = rg * (1 - after); $('#ering').style.transform = `scale(${1.1 - 0.1 * ease(rg)})`;
       const tp = t - TAP;
       $('#tap').style.opacity = tp >= 0 && tp < 0.4 ? 1 - tp / 0.4 : 0;
       $('#tap').style.transform = `scale(${tp >= 0 ? 0.6 + 2.2 * ease(clamp(tp / 0.4)) : 0.6})`;
-      // yesterday's values filled in: the real console screen, the loaded 29.0 circled, and what happened in words
       $('#rebrew').style.opacity = after;
       const r2 = clamp((t - (FILL + 0.25)) / 0.22);
       $('#ring2').style.opacity = r2; $('#ring2').style.transform = `scale(${1.1 - 0.1 * ease(r2)})`;
@@ -192,20 +308,30 @@
       $('#cta').style.opacity = ca;
       $('#cta').style.transform = `translateY(${(1 - ca) * 24}px)`;
     }
-    $('#tag').textContent = t >= T.end + 0.2 ? '가상 캐릭터 하루 · AI 이미지 · 예시 기록' : '가상 캐릭터 하루 · AI 이미지';
+    $('#tag').textContent = t >= T.end + 0.2 ? '가상 캐릭터 하루 · AI 이미지 · 예시 기록'
+      : onPhone ? '가상 캐릭터 하루 · AI 이미지 · 앱 화면은 실제 캡처 · 예시 기록' : '가상 캐릭터 하루 · AI 이미지';
+  }
+
+  // build the motion layers from assets/ps2/v3/motion.js: one <img> per crop, placed in picture px × 1.25
+  const OV = {};
+  for (const [sc, m] of Object.entries(window.PS2_MOTION)) {
+    const ov = $('#' + sc + ' .ov');
+    const add = (c) => { const im = new Image(); im.src = c.src; im.alt = ''; css(im, { left: c.x * 1.25, top: c.y * 1.25, width: c.w * 1.25, height: c.h * 1.25 }); ov.appendChild(im); return im; };
+    OV[sc] = m.frames.map((fr) => ({ tweens: fr.tweens.map(add), key: add(fr) }));
   }
 
   async function ready() {
-    const text = $('#stage').textContent + SUBS.map((s) => s.lines.map(([l]) => l).join('')).join('') + '하루 기록 저장 중… ✓ 완료 예시 기록 어제 값이 그대로 채워져요';
+    const text = $('#stage').textContent + SUBS.map((s) => s.lines.map(([l]) => l).join('')).join('') + OBJ.map((o) => o.text).join('') + '✓ 0123456789m 예시 기록 앱 화면은 실제 캡처';
     const loads = [];
-    for (const w of [600, 650, 750, 800, 900]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [600, 650, 700, 750, 800, 900]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
     await Promise.all(loads);
     await document.fonts.ready;
     await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+    const walk = new Image(); walk.src = 'assets/ps2/v3/walk.webp'; await walk.decode().catch(() => {});
     await seek(0);
   }
 
-  window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready(), cues: { T, SUBS, SCENES, SAVED, TAP, FILL, BEAT } };
+  window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready(), cues: { T, SUBS, OBJ, SCENES, PHONE, MISSION, TAP, FILL, BEAT } };
 
   if (!RENDER) {
     const fit = () => {

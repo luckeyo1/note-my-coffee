@@ -1,6 +1,6 @@
 # 음원 출처 (Pixabay)
 
-릴스의 배경음과 효과음은 Pixabay에서 받습니다(3편의 게임 신호음과 4편의 말풍선 · 스프링 소리만 직접 합성 — 아래). [Pixabay 콘텐츠 라이선스](https://pixabay.com/service/license-summary/)에 따라
+릴스의 배경음과 효과음은 Pixabay에서 받습니다(3편의 게임 신호음, 4편의 말풍선 · 스프링 소리, 6편의 발소리 · 대화 상자 소리만 직접 합성 — 아래). [Pixabay 콘텐츠 라이선스](https://pixabay.com/service/license-summary/)에 따라
 영상 안에서는 출처 표기 없이 상업적으로 쓸 수 있습니다. 다만 원본 파일을 그대로 재배포하는 것은 금지되어 있어서, 이 리포지토리(공개)에는
 파일을 올리지 않습니다. 받은 파일은 아래 이름으로 `store/reels/assets/audio/`에 두면(.gitignore) `scripts/mix-audio.py`가 찾습니다.
 
@@ -40,9 +40,10 @@
 `whoosh`(화면 전환 · 확대), `click`(띄운 버튼과 폰 속 탭 9번), `pop`, `ding`(`IDEAL` · 친구 로그북에 `쏙!`), `espresso`(빨리 감기 동안),
 `popper`(기록 완료 카드 · 엔드카드), `bell`(엔드카드 로고), `wink`. 합성 소리는 없습니다.
 
-6편(게임 속 하루, `cues-ps2.json`)도 새로 받은 파일 없이 `bgm-chimes`, `whoosh`(컷 · 한강 바람 · 엔드카드), `click`(다이얼 · 다시 추출 탭),
-`ding`(다음 날 '…이거지.'), `pop`(29s · 22s 강조), `bell`(CTA)을 다시 쓰고, 대화 상자 소리 `sfx-blip`(부드러운 사각파 A5, 줄마다 한 번)과
-저장음 `sfx-save` · 체크음 `sfx-check`는 `scripts/synth-sfx.py`로 직접 합성합니다.
+6편(게임 속 하루, `cues-ps2.json`, v3)도 새로 받은 파일 없이 `bgm-chimes`, `whoosh`(컷 · 엔드카드), `click`(폰 속 탭 4번 · 다이얼 · 다시 추출 탭),
+`ding`(두 번째 샷의 작은 주먹), `bell`(CTA)을 다시 씁니다. 직접 합성하는 소리(`scripts/synth-sfx.py`)는 골목 발소리 `sfx-step`(저역 통과한 잡음 스침 +
+작은 저음, 걸음마다 한 번, 9번), 대화 상자 소리 `sfx-blip`(부드러운 사각파 A5, 줄마다 한 번), 목표가 바뀌거나 ✓될 때와 엔드카드 강조의 체크음 `sfx-check`,
+저장음 `sfx-save`, 미션 완료 카드의 `sfx-complete`입니다. v2에 있던 `pop`(29s · 22s 강조)은 팝처럼 튄다는 검수 의견에 따라 `sfx-check`로 바꿨습니다.
 
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
 표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다

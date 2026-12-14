@@ -2,28 +2,265 @@
   "video": "out/reel-ps2-silent.mp4",
   "out": "out/note-my-coffee-reel-ps2.mp4",
   "duration": 26.0,
-  "note": "6편(2000년대 게임 속 하루). 4 · 5편과 같은 Pixabay 음원 + 직접 합성한 대화 상자 소리(sfx-blip, 줄마다 한 번) · 저장음 · 체크음. v2: 장면마다 키프레임을 박 위에서 바꾸고, 자막은 줄 단위 대화 상자로(타자음 대신 줄마다 블립 한 번)",
-  "master": {"lufs": -14, "tp": -2.5},
-  "bgm": {"src": "bgm-chimes", "from": 22.32, "level": -20, "fadeIn": 0.03, "fadeOut": 1.6, "duck": 2.5, "duckThreshold": -34, "note": "808xri \"Chimes\" 86 BPM. 드럼이 들어오는 곡 22.32초를 영상 0초에: 컷 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53이 박 위, 곡 44.65초 새 프레이즈 = CTA 22.33초"},
+  "note": "6편(2000년대 게임 속 하루) v3 (2차: 모핑 중간 프레임 · 근접 추적 카메라). 4 · 5편과 같은 Pixabay 음원 + 직접 합성한 소리(발소리 sfx-step, 대화 블립, 목표 체크, 저장, 미션 완료 sfx-complete). 오픈월드 게임플레이 문법이지만 특정 게임의 효과음은 쓰지 않는다",
+  "master": {
+    "lufs": -14,
+    "tp": -2.8
+  },
+  "bgm": {
+    "src": "bgm-chimes",
+    "from": 22.32,
+    "level": -20,
+    "fadeIn": 0.03,
+    "fadeOut": 1.6,
+    "duck": 2.5,
+    "duckThreshold": -34,
+    "note": "808xri \"Chimes\" 86 BPM. 드럼이 들어오는 곡 22.32초를 영상 0초에: 컷 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53이 박 위, 곡 44.65초 새 프레이즈 = CTA 22.33초"
+  },
   "cues": [
-    {"src": "sfx-blip", "at": 0.698, "level": -30, "note": "대화 상자 한 줄 — 1 오만상과 함께 첫 대사"},
-    {"src": "whoosh", "at": 4.186, "align": "peak", "level": -27, "note": "컷 2 새벽 카페"},
-    {"src": "sfx-blip", "at": 4.186, "level": -30, "note": "대화 상자 한 줄 — 2 대사"},
-    {"src": "click", "at": 5.581, "from": 0.225, "dur": 0.1, "trim": true, "level": -19, "fadeOut": 0.02, "note": "분쇄도 다이얼 딸깍 (박 위)"},
-    {"src": "whoosh", "at": 6.977, "align": "peak", "level": -27, "note": "컷 3 지하철"},
-    {"src": "sfx-blip", "at": 6.977, "level": -30, "note": "대화 상자 한 줄 — 3 대사"},
-    {"src": "sfx-blip", "at": 10.465, "level": -30, "note": "대화 상자 한 줄 — 4 물줄기가 빗나간 뒤 대사"},
-    {"src": "whoosh", "at": 10.465, "align": "peak", "level": -26, "note": "4 바람이 물줄기를 채 감 (그림만 바뀌고 카메라는 그대로)"},
-    {"src": "sfx-blip", "at": 12.558, "level": -30, "note": "대화 상자 한 줄 — 5 첫 줄"},
-    {"src": "sfx-blip", "at": 13.953, "level": -30, "note": "대화 상자 한 줄 — 5 둘째 줄 '적어 둔다.'"},
-    {"src": "sfx-save", "at": 15.349, "level": -20, "note": "5 기록 저장 완료 ✓ — 펜을 드는 키프레임과 같은 박"},
-    {"src": "whoosh", "at": 16.744, "align": "peak", "level": -27, "note": "컷 6 다음 날 아침"},
-    {"src": "sfx-blip", "at": 16.744, "level": -30, "note": "대화 상자 한 줄 — 6 첫 줄"},
-    {"src": "ding", "at": 18.14, "trim": true, "level": -20, "dur": 1.2, "fadeOut": 0.4, "note": "6 '…이거지.'가 다 찍힌 직후 박 — 만족의 딩"},
-    {"src": "whoosh", "at": 19.535, "align": "peak", "level": -22, "note": "엔드카드가 오른쪽에서 밀려 들어옴"},
-    {"src": "pop", "at": 20.485, "trim": true, "level": -24, "note": "29s · 22s 두 칸에 테두리"},
-    {"src": "click", "at": 21.385, "from": 0.225, "dur": 0.1, "trim": true, "level": -22, "fadeOut": 0.02, "note": "'이 레시피로 다시 추출' 탭"},
-    {"src": "sfx-check", "at": 21.605, "level": -21, "note": "어제 값이 채워진 실제 화면으로 바뀜"},
-    {"src": "bell", "at": 22.326, "trim": true, "level": -15, "note": "CTA · 로고 (곡의 프레이즈 첫 박)"}
+    {
+      "src": "sfx-step",
+      "at": 0.03,
+      "level": -27,
+      "rate": 1.0,
+      "note": "1 골목 발소리 — 걷기 스프라이트의 디딤 프레임(초당 2걸음), 발은 화면 아래로 빠져 있음"
+    },
+    {
+      "src": "sfx-step",
+      "at": 0.53,
+      "level": -28,
+      "rate": 0.93,
+      "note": "발소리"
+    },
+    {
+      "src": "sfx-step",
+      "at": 1.03,
+      "level": -27,
+      "rate": 1.0,
+      "note": "발소리"
+    },
+    {
+      "src": "sfx-step",
+      "at": 1.53,
+      "level": -28,
+      "rate": 0.93,
+      "note": "발소리"
+    },
+    {
+      "src": "sfx-step",
+      "at": 2.03,
+      "level": -27,
+      "rate": 1.0,
+      "note": "발소리"
+    },
+    {
+      "src": "sfx-step",
+      "at": 2.53,
+      "level": -28,
+      "rate": 0.93,
+      "note": "발소리"
+    },
+    {
+      "src": "sfx-step",
+      "at": 3.03,
+      "level": -27,
+      "rate": 1.0,
+      "note": "발소리"
+    },
+    {
+      "src": "sfx-step",
+      "at": 3.53,
+      "level": -28,
+      "rate": 0.93,
+      "note": "발소리"
+    },
+    {
+      "src": "sfx-step",
+      "at": 4.03,
+      "level": -27,
+      "rate": 1.0,
+      "note": "발소리"
+    },
+    {
+      "src": "whoosh",
+      "at": 4.186,
+      "align": "peak",
+      "level": -29,
+      "note": "컷 2 카페 안"
+    },
+    {
+      "src": "sfx-check",
+      "at": 4.236,
+      "level": -29,
+      "note": "목표 바뀜: 첫 샷 맛보기"
+    },
+    {
+      "src": "sfx-blip",
+      "at": 5.581,
+      "level": -30,
+      "note": "대화 상자 — '으… 첫 샷부터 시다.' (시큼한 표정 키프레임과 같은 박)"
+    },
+    {
+      "src": "sfx-blip",
+      "at": 6.977,
+      "level": -30,
+      "note": "컷 3 폰 — '22초에 시다.'"
+    },
+    {
+      "src": "click",
+      "at": 7.674,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -22,
+      "fadeOut": 0.02,
+      "note": "'이 한 잔 기록하기' 탭"
+    },
+    {
+      "src": "sfx-blip",
+      "at": 7.714,
+      "level": -31,
+      "note": "'앱에 남겨 둔다.' (폰 컷은 위쪽 한 줄 상자, 줄만 바뀜)"
+    },
+    {
+      "src": "click",
+      "at": 9.07,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -22,
+      "fadeOut": 0.02,
+      "note": "'레시피 저장하기' 탭"
+    },
+    {
+      "src": "sfx-save",
+      "at": 9.15,
+      "level": -24,
+      "note": "첫 샷 기록 저장"
+    },
+    {
+      "src": "sfx-check",
+      "at": 9.817,
+      "level": -29,
+      "note": "컷 4 목표 바뀜: 분쇄도 한 칸 곱게"
+    },
+    {
+      "src": "sfx-blip",
+      "at": 10.116,
+      "level": -30,
+      "note": "'딱 한 칸만… 곱게.'"
+    },
+    {
+      "src": "click",
+      "at": 10.814,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -18,
+      "fadeOut": 0.02,
+      "note": "다이얼이 한 칸 돌아가는 키프레임 — 딸깍"
+    },
+    {
+      "src": "sfx-check",
+      "at": 11.512,
+      "level": -22,
+      "note": "목표 ✓ (손을 뗀 키프레임)"
+    },
+    {
+      "src": "whoosh",
+      "at": 12.558,
+      "align": "peak",
+      "level": -30,
+      "note": "컷 5 두 번째 샷"
+    },
+    {
+      "src": "sfx-check",
+      "at": 12.608,
+      "level": -29,
+      "note": "목표 바뀜: 두 번째 샷 맛보기"
+    },
+    {
+      "src": "sfx-blip",
+      "at": 14.302,
+      "level": -30,
+      "note": "'…29초. 이번엔 달다.' (눈이 커지는 키프레임과 같은 박)"
+    },
+    {
+      "src": "ding",
+      "at": 15.349,
+      "trim": true,
+      "level": -24,
+      "dur": 1.0,
+      "fadeOut": 0.35,
+      "note": "활짝 웃으며 작은 주먹 (그 키프레임이 박 위에 도착) — 만족의 딩"
+    },
+    {
+      "src": "sfx-blip",
+      "at": 16.744,
+      "level": -30,
+      "note": "컷 6 폰 — '이 값은 저장.'"
+    },
+    {
+      "src": "click",
+      "at": 17.267,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -22,
+      "fadeOut": 0.02,
+      "note": "'이 한 잔 기록하기' 탭"
+    },
+    {
+      "src": "click",
+      "at": 18.14,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -22,
+      "fadeOut": 0.02,
+      "note": "'레시피 저장하기' 탭"
+    },
+    {
+      "src": "sfx-complete",
+      "at": 18.314,
+      "level": -19,
+      "note": "미션 완료 카드 (직접 합성한 상승 아르페지오)"
+    },
+    {
+      "src": "whoosh",
+      "at": 19.535,
+      "align": "peak",
+      "level": -22,
+      "note": "엔드카드가 오른쪽에서 밀려 들어옴"
+    },
+    {
+      "src": "sfx-check",
+      "at": 20.485,
+      "level": -27,
+      "note": "29s · 22s 두 칸에 테두리 (부드러운 블립, 팝 대신)"
+    },
+    {
+      "src": "click",
+      "at": 21.385,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -22,
+      "fadeOut": 0.02,
+      "note": "'이 레시피로 다시 추출' 탭"
+    },
+    {
+      "src": "sfx-check",
+      "at": 21.605,
+      "level": -21,
+      "note": "어제 값이 채워진 실제 화면으로 바뀜"
+    },
+    {
+      "src": "bell",
+      "at": 22.326,
+      "trim": true,
+      "level": -15,
+      "note": "CTA · 로고 (곡의 프레이즈 첫 박)"
+    }
   ]
 }

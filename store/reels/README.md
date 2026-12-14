@@ -14,8 +14,9 @@
 - **5편 · 서비스 흐름**(29.9초): 4편 일러스트 캐스트 A **비니 바리스타**가 "오늘 커피가 딱 좋았다면 친구한테도 알려줄까?"로 시작해, 랜딩 `사용 방법`의
   네 단계(01 기록 → 02 추출 → 03 로그북 → 04 공유)를 한 바퀴 돈다. 슬라이더 `IDEAL` → 타이머(빨리 감기) → 저장 → 기록 완료 카드 → 로그북 →
   링크 복사 → 친구가 열어 저장. `reel-service.html`, `STORYBOARD-service.md`
-- **6편 · 게임 속 하루**(26.0초): 캐러셀 "2000년대 게임 속 하루"의 영상판. 하루가 PS2 시절 3D 게임풍 서울에서 신 첫 샷 → 분쇄도 한 칸 →
-  지하철 · 한강 → 밤에 적어 두기 → 다음 날 그 값 그대로, 끝에 실제 앱의 `이 레시피로 다시 추출`. `reel-ps2.html`, `PROMPTS-ps2.md`
+- **6편 · 게임 속 하루**(26.0초, v3): 하루가 PS2 시절 3D 게임풍 여름 서울에서 골목을 걸어 카페로 → 신 첫 샷 → 폰의 실제 앱에 22초 '실패' 저장 →
+  분쇄도 한 칸 → 29초 '성공' 저장 → 미션 완료, 끝에 실제 앱의 `이 레시피로 다시 추출`. 3인칭 추적 카메라 · 미니맵 · 목표 문구 같은 오픈 월드 게임 문법을
+  우리 브랜드로 그렸다. `reel-ps2.html`, `STORYBOARD-ps2-v3.md`, `PROMPTS-ps2.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -35,7 +36,8 @@
 | `BRIEF-service.md`, `STORYBOARD-service*.md`, `REVIEW-codex-service-v*.md` | 5편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-service.html`, `scripts/capture-service.js`, `assets/reel-service/` | 5편 타임라인(그림 캐스트 A, `character-art.js`)과 게스트 모드 캡처. 작은 글씨와 가려지는 버튼은 같은 화면의 3배 크롭(`z-*.webp`)을 폰 밖으로 띄운다. 타이머 · 저장 창은 1편 `assets/reel/` |
 | `carousel-ps2.html`, `assets/ps2/`, `PROMPTS-ps2.md`, `scripts/render-slides.js` | 캐러셀 "2000년대 게임 속 하루"(7장, 4:5 · 9:16). 하루(4편 그림 캐스트 A)를 PS2 시절 3D 게임풍으로 Codex가 그린 서울 장면 6장 + 실제 앱 기록 화면. 프롬프트 · 자막 · 캡션은 `PROMPTS-ps2.md`, 완성본은 `out/ps2/` |
-| `reel-ps2.html`, `audio/cues-ps2.json`, `STORYBOARD-ps2-v2.md`, `REVIEW-codex-ps2-v*.md` | 6편: 캐러셀과 같은 그림 + Codex가 연출하고 그린 키프레임 8장(`assets/ps2/scene-Na · Nb.webp`, 같은 카메라에서 자세 · 표정 · 물줄기만 바뀜)을 박 위에서 바꾸고, 대화 상자 자막 · 실제 앱 엔드카드(예시 원두명으로 다시 캡처한 `assets/ps2/app-*.webp`). Codex 연출안 · 큐 시트 · 검수 |
+| `reel-ps2.html`, `audio/cues-ps2.json`, `STORYBOARD-ps2-v3.md`, `REVIEW-codex-ps2-v*.md` | 6편 v3: Codex가 그린 여름 골목 · 뒷모습 걷기 스프라이트 · 초록 화면 폰 · 실내 키프레임 34장(`assets/ps2/v3/`), 폰 화면 아래 실제 앱 캡처(`assets/ps2/v3/scr-*.webp`, 예시 원두명), 대화 상자 · 미니맵 · 목표 · 미션 완료 카드, 실제 앱 엔드카드(`assets/ps2/app-*.webp`). v1 · v2 연출안은 `STORYBOARD-ps2-v2.md` |
+| `scripts/ps2-cutout.py`, `scripts/ps2-motion.py` | 6편 v3 소재 만들기: 걷기 스프라이트 · 폰 키잉과 앱 캡처 맞춤 / 실내 키프레임 사이 광학 흐름 모핑 프레임과 크롭(`assets/ps2/v3/mo/`, `motion.js`). OpenCV 필요 |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
@@ -74,8 +76,9 @@ node store/reels/scripts/capture-service.js                          # → asset
 python3 store/reels/scripts/prep-screens.py shots-service reel-service
 node store/reels/scripts/render.js store/reels/out/reel-service-silent.mp4 --page=reel-service.html
 
-# 6편 (캐러셀과 같은 assets/ps2/ 그림 + 예시 원두명 앱 캡처) — 캐러셀은 render-slides.js --count=7 [--h=1920]
+# 6편 v3 (Codex가 그린 PNG → assets/ps2/v3/, 예시 원두명 앱 캡처) — 캐러셀은 render-slides.js --count=7 [--h=1920]
 NMC_EXAMPLE_BEANS=1 node store/reels/scripts/capture-barista.js store/reels/assets/shots-ps2
+python3 store/reels/scripts/ps2-cutout.py SRC_DIR && python3 store/reels/scripts/ps2-motion.py SRC_DIR
 node store/reels/scripts/render.js store/reels/out/reel-ps2-silent.mp4 --page=reel-ps2.html
 
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
@@ -89,7 +92,7 @@ python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # re
 # 어른 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-adult-$k-silent.mp4 · note-my-coffee-reel-character-adult-$k.mp4로 바꿔서)
 python3 store/reels/scripts/mix-audio.py audio/cues-character-art.json      # 일러스트 캐스트 a(b · c는 파일 이름만 바꿔서): Pixabay Chimes + Pixabay 효과음
 python3 store/reels/scripts/mix-audio.py audio/cues-service.json            # 5편: 4편 일러스트와 같은 Pixabay 음원
-python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: 같은 Pixabay 음원 + 합성 타자음 · 저장음 · 체크음
+python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: 같은 Pixabay 음원 + 합성 발소리 · 대화 상자 · 저장 · 체크 · 미션 완료음
 ```
 
 ## 랜딩 페이지
