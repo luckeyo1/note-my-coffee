@@ -2,7 +2,7 @@
 // Strategy: network-first (always try the network, fall back to cache offline).
 // Cache name is versioned; old versions are deleted on activate.
 
-const VERSION = 'v25';
+const VERSION = 'v26';
 const CACHE_NAME = `note-my-coffee-${VERSION}`;
 
 const PRECACHE_ASSETS = [
@@ -141,6 +141,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (isPassthrough(req, url)) return;
+  // 랜딩 릴스(video/*.mp4)는 브라우저가 Range 요청으로 나눠 받는다(206). 206은 Cache API에
+  // 넣을 수 없고, Safari는 SW를 거친 Range 응답으로 재생을 시작하지 못하는 경우가 있다.
+  // 오프라인에서 20초 영상을 볼 일도 없으니 SW를 아예 거치지 않게 한다.
+  if (req.destination === 'video' || url.pathname.endsWith('.mp4')) return;
 
   event.respondWith(networkFirst(req, url));
 });

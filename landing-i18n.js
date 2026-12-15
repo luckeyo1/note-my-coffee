@@ -173,6 +173,18 @@
         'persona.title3': { ko: '오픈 전 다이얼링을 기억에 맡기던 사람', en: 'Dialing in from memory before opening', ja: '開店前のダイヤルインを記憶任せにしていた人', zh: '開店前靠記憶調校' },
         'persona.desc3': { ko: '어제 맞춰둔 값을 그대로 꺼내 씁니다. 로그인하면 카페 PC에서도 같은 기록이 열립니다.', en: 'Pull up yesterday’s values as-is. Sign in and the same logs open on the café PC too.', ja: '昨日合わせた値をそのまま取り出す。ログインすればカフェのPCでも同じ記録が開きます。', zh: '直接叫出昨天調好的數值。登入後，咖啡館電腦也能開同一份記錄。' },
 
+        // REELS (릴스 두 편 — 영상 자막은 한국어라 다른 언어는 note에서 밝힌다)
+        'reels.tag': { ko: '영상 — 20초', en: 'Video — 20 seconds', ja: '動画 — 20秒', zh: '影片 — 20 秒' },
+        'reels.title': { ko: '기록하는 아침을<br><em>20초</em>로.', en: 'A logged morning,<br>in <em>20 seconds</em>.', ja: '記録する朝を<br><em>20秒</em>で。', zh: '記錄的早晨，<br><em>20 秒</em>看完。' },
+        'reels.sound': { ko: '소리 있음', en: 'With sound', ja: '音あり', zh: '有聲音' },
+        'reels.a_title': { ko: '바리스타의 오픈 전 다이얼링', en: 'A barista dials in before opening', ja: 'バリスタの開店前ダイヤルイン', zh: '咖啡師開店前的萃取調校' },
+        'reels.a_desc': { ko: '22초 만에 36g이 찬 첫 샷은 신맛이 튑니다. 분쇄도만 곱게 바꾼 둘째 샷은 29초, 단맛이 또렷합니다. 두 잔을 모두 남기고, 다음 날은 어제 값에서 시작합니다.', en: 'The first shot hits 36 g in 22 seconds and tastes sour. With only the grind made finer, the second runs 29 seconds and the sweetness comes through. Both get logged, and the next morning starts from yesterday’s numbers.', ja: '最初のショットは22秒で36gに達し、酸味が立ちます。挽き目だけ細かくした2杯目は29秒、甘さがはっきり。2杯とも記録し、翌朝は昨日の数値から始めます。', zh: '第一杯 22 秒就萃到 36 g，酸味突出。只把研磨調細，第二杯 29 秒，甜感清楚。兩杯都記下來，隔天早上從昨天的數字開始。' },
+        'reels.a_aria': { ko: '바리스타의 오픈 전 다이얼링 영상, 22초', en: 'Video: a barista dials in before opening, 22 seconds', ja: '動画：バリスタの開店前ダイヤルイン、22秒', zh: '影片：咖啡師開店前的萃取調校，22 秒' },
+        'reels.b_title': { ko: '기록부터 공개 레시피까지', en: 'From logging to public recipes', ja: '記録から公開レシピまで', zh: '從記錄到公開食譜' },
+        'reels.b_desc': { ko: '숫자 네 개로 한 잔을 남기고, 타이머로 시간을 채우고, 지난 기록을 검색해 공유 카드로 만드는 흐름.', en: 'Log a cup with four numbers, let the timer fill in the time, search past brews, and turn one into a share card.', ja: '4つの数値で一杯を記録し、タイマーで時間を埋め、過去の記録を検索してシェアカードにする流れ。', zh: '用四個數字記下一杯，讓計時器填上時間，搜尋過去的紀錄，再做成分享卡。' },
+        'reels.b_aria': { ko: '기록부터 공개 레시피까지 보여주는 앱 소개 영상, 20초', en: 'Video: the app from logging to public recipes, 20 seconds', ja: '動画：記録から公開レシピまでのアプリ紹介、20秒', zh: '影片：從記錄到公開食譜的 App 介紹，20 秒' },
+        'reels.note': { ko: '실제 앱 화면으로 만들었고, 영상 속 기록은 예시입니다.', en: 'Made from real app screens; the records shown are examples. On-screen captions are in Korean.', ja: '実際のアプリ画面で作成し、映っている記録は例です。字幕は韓国語です。', zh: '以實際 App 畫面製作，影片中的紀錄為示範。字幕為韓文。' },
+
         // DEMO (03)
         'demo.tag': { ko: '03 — 실제 화면', en: '03 — Real screens', ja: '03 — 実際の画面', zh: '03 — 實際畫面' },
         'demo.title': { ko: '말보다, <em>15초</em> 데모.', en: 'Less talk — a <em>15-second</em> demo.', ja: '説明より、<em>15秒</em>デモ。', zh: '少說話，<em>15 秒</em>示範。' },

@@ -1,0 +1,18 @@
+{
+  "video": "out/note-my-coffee-reel.mp4",
+  "out": "out/note-my-coffee-reel.mp4",
+  "duration": 19.8,
+  "master": { "lufs": -14, "tp": -1.5 },
+  "bgm": { "src": "bgm-intro", "from": 19.70, "level": -20, "fadeIn": 0.06, "fadeOut": 1.7, "duck": 2, "duckThreshold": -34,
+           "note": "105 BPM. 곡 36.60초(4마디 프레이즈 시작)가 로고 16.9초에 오도록" },
+  "cues": [
+    { "src": "espresso", "at": 0.0,   "from": 9.0,  "dur": 1.5,  "level": -23, "fadeOut": 0.4,                  "note": "추출 사진" },
+    { "src": "whoosh",   "at": 1.75,  "align": "peak", "level": -20,                                           "note": "폰 올라옴" },
+    { "src": "espresso", "at": 4.35,  "from": 17.6, "dur": 1.45, "level": -21, "fadeIn": 0.1,  "fadeOut": 0.12, "note": "타이머 0→34초" },
+    { "src": "click",    "at": 5.8,   "from": 0.225, "dur": 0.1, "trim": true, "level": -15, "fadeOut": 0.02,   "note": "타이머 정지 34.0" },
+    { "src": "pop",      "at": 8.65,  "trim": true, "level": -18,                                              "note": "저장 버튼" },
+    { "src": "click",    "at": 10.1,  "from": 0.225, "dur": 0.1, "trim": true, "level": -19, "fadeOut": 0.02,   "note": "검색창 강조" },
+    { "src": "whoosh",   "at": 12.45, "align": "peak", "level": -20,                                           "note": "공유 카드로 변함" },
+    { "src": "bell",     "at": 16.9,  "trim": true, "level": -16,                                              "note": "엔드카드 로고" }
+  ]
+}
