@@ -45,7 +45,7 @@
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
 | `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4`, `out/note-my-coffee-reel-service.mp4`, `out/note-my-coffee-reel-ps2.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초 / 5편 29.9초 / 6편 26.0초, 배경음 · 효과음 포함). 4편은 일러스트 캐스트 세 편(`note-my-coffee-reel-character-art-a\|b\|c.mp4`, 각 23MB 안팎 — 그림 질감 때문에 비트레이트가 높음)도 커밋. 다른 렌더는 커밋하지 않음 |
 | `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
-| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 3 · 4편의 합성 효과음 `sfx-*.wav`는 `scripts/synth-sfx.py`가 여기에 만듦 |
+| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 합성 효과음 `sfx-*.wav`(3 · 4 · 6편)는 `scripts/synth-sfx.py`가, 6편 합성 배경음 `bgm-gfunk.wav`는 `scripts/synth-gfunk.py`가 여기에 만듦(역시 커밋하지 않음) |
 
 ## 다시 만들기 (리포지토리 루트에서)
 
@@ -85,14 +85,15 @@ node store/reels/scripts/render.js store/reels/out/reel-ps2-silent.mp4 --page=re
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
 python3 store/reels/scripts/mix-audio.py audio/cues-barista.json
-python3 store/reels/scripts/synth-sfx.py                                    # 3 · 4편 합성 효과음 → assets/audio/sfx-*.wav
+python3 store/reels/scripts/synth-sfx.py                                    # 3 · 4 · 6편 합성 효과음 → assets/audio/sfx-*.wav
+python3 store/reels/scripts/synth-gfunk.py                                  # 6편 합성 배경음(86 BPM G-funk풍) → assets/audio/bgm-gfunk.wav
 python3 store/reels/scripts/mix-audio.py audio/cues-mission.json            # reel-mission-silent.mp4 → note-my-coffee-reel-mission.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character.json          # reel-character-silent.mp4 → note-my-coffee-reel-character.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # reel-character-street-c-silent.mp4 → …-street-c.mp4 (a · b는 파일 이름만 바꿔서)
 # 어른 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-adult-$k-silent.mp4 · note-my-coffee-reel-character-adult-$k.mp4로 바꿔서)
 python3 store/reels/scripts/mix-audio.py audio/cues-character-art.json      # 일러스트 캐스트 a(b · c는 파일 이름만 바꿔서): Pixabay Chimes + Pixabay 효과음
 python3 store/reels/scripts/mix-audio.py audio/cues-service.json            # 5편: 4편 일러스트와 같은 Pixabay 음원
-python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: 같은 Pixabay 음원 + 합성 발소리 · 대화 상자 · 저장 · 체크 · 미션 완료음
+python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: 합성 G-funk + 합성 라디오 · 목표 · 골목 · 스팅어 효과음(+ Pixabay click)
 ```
 
 ## 랜딩 페이지
