@@ -1951,14 +1951,184 @@ function makeDemoVisits() {
         const sessions = visitors + Math.round(rnd() * visitors * 0.5);
         const landing = Math.round(sessions * (0.62 + rnd() * 0.1));
         const app = Math.round((sessions - landing) * (0.7 + rnd() * 0.2));
+        // 채널·유입·앱 첫 실행은 최근 45일부터 쌓였다고 가정한다(실제로도 배포 이후부터 쌓인다).
+        const extra = {};
+        if (i < 45) {
+            const twa = Math.round(sessions * (0.12 + rnd() * 0.08));
+            const pwa = Math.round(sessions * (0.04 + rnd() * 0.03));
+            const web = Math.max(0, sessions - twa - pwa);
+            Object.assign(extra, { ch_twa: twa, ch_pwa: pwa, ch_web: web });
+            const share = { direct: 0.34, kakao: 0.2, instagram: 0.17, naver: 0.1, google: 0.08, threads: 0.05, youtube: 0.03, other: 0.03 };
+            for (const [k, w] of Object.entries(share)) extra['src_' + k] = Math.round(web * w * (0.8 + rnd() * 0.4));
+            extra.first_twa = Math.round(rnd() * 3.2 * weekend);
+            extra.first_pwa = rnd() < 0.35 ? 1 : 0;
+            extra.pwa_installed = rnd() < 0.25 ? 1 : 0;
+        }
         m.set(dayKey(d), {
             visitors, sessions,
             p_landing: landing,
             p_app: app,
             p_logbook: Math.max(0, sessions - landing - app),
+            ...extra,
         });
     }
     return m;
+}
+
+/* ─────────────────── 앱 설치 · 접속 채널 · 유입 경로 ───────────────────
+ *
+ * 전부 stats_visits의 같은 일별 문서에서 나온다(firebase-config.js bumpVisit). 개인을 식별하지
+ * 않는 숫자뿐이다. 기간 필터를 따른다. 채널·유입 필드는 이 계측을 배포한 날부터 쌓인다.
+ *  - first_twa  Play 스토어 앱을 처음 연 기기(기기당 1회) ≈ 다운로드 후 첫 실행
+ *  - first_pwa  홈 화면 웹앱을 처음 연 기기
+ *  - pwa_installed  브라우저의 설치 버튼으로 웹앱을 설치한 횟수(appinstalled)
+ *  - ch_web/ch_twa/ch_pwa  채널별 세션,  src_*  브라우저 세션의 유입 경로
+ */
+
+const CHANNEL_KO = { web: '브라우저', twa: 'Play 스토어 앱', pwa: '홈 화면 웹앱' };
+const REFERRER_KO = {
+    direct: '직접 입력·북마크', kakao: '카카오톡', instagram: '인스타그램', threads: '스레드', naver: '네이버',
+    google: '구글', youtube: '유튜브', facebook: '페이스북', x: 'X(트위터)', daum: '다음', bing: '빙', other: '기타 사이트',
+};
+
+function acquisitionView(map, days) {
+    const keys = rangeDayKeys(map, days);
+    const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+    let firstTwa = 0, firstPwa = 0, installed = 0, tracked = 0;
+    const channels = new Map(), sources = new Map();
+    const series = keys.map((k) => {
+        const d = map.get(k) || {};
+        const ft = num(d.first_twa), fp = num(d.first_pwa);
+        firstTwa += ft; firstPwa += fp; installed += num(d.pwa_installed);
+        let dayTracked = false;
+        for (const [field, v] of Object.entries(d)) {
+            if (field.startsWith('ch_')) { channels.set(field.slice(3), (channels.get(field.slice(3)) || 0) + num(v)); dayTracked = true; }
+            else if (field.startsWith('src_')) sources.set(field.slice(4), (sources.get(field.slice(4)) || 0) + num(v));
+        }
+        if (dayTracked) tracked += 1;
+        return { key: k, count: ft + fp };
+    });
+    const sortDesc = (m) => [...m.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    return { firstTwa, firstPwa, installed, tracked, series, channels: sortDesc(channels), sources: sortDesc(sources) };
+}
+
+function miniKpi(label, value, sub) {
+    const box = document.createElement('div');
+    box.className = 'mini-kpi';
+    box.innerHTML = '<div class="mini-kpi-label"></div><div class="mini-kpi-value"></div><div class="mini-kpi-sub"></div>';
+    box.children[0].textContent = label;
+    box.children[1].textContent = value;
+    box.children[2].textContent = sub || '';
+    return box;
+}
+
+function renderAcquisition(label) {
+    const v = acquisitionView(visits, rangeDays);
+    const pending = !secondaryReady && !isDemo;
+
+    // ── 앱 설치 · 첫 실행 ──
+    el('installs-sub').textContent = pending
+        ? '불러오는 중…'
+        : v.tracked
+            ? `${label} · 앱을 설치하고 처음 연 기기 ${fmt(v.firstTwa + v.firstPwa)}대`
+            : '아직 집계가 없습니다. 이 계측이 배포된 뒤 앱을 처음 여는 기기부터 쌓입니다.';
+    const kpis = el('installs-kpis');
+    clear(kpis);
+    kpis.appendChild(miniKpi('Play 앱 첫 실행', pending ? '—' : fmt(v.firstTwa), '다운로드 후 연 기기'));
+    kpis.appendChild(miniKpi('웹앱 첫 실행', pending ? '—' : fmt(v.firstPwa), '홈 화면에 설치해 연 기기'));
+    kpis.appendChild(miniKpi('브라우저 설치', pending ? '—' : fmt(v.installed), '설치 버튼을 누른 횟수'));
+    renderTrend(el('installs-trend'), v.series, '일별 앱 첫 실행 추이');
+    clear(el('tv-installs'));
+    el('tv-installs').appendChild(buildTable(
+        [{ key: 'd', label: '날짜' }, { key: 'c', label: '앱 첫 실행', num: true }],
+        v.series.map((r) => ({ d: r.key, c: fmt(r.count) }))
+    ));
+
+    // ── 접속 채널 · 유입 경로 ──
+    const chTotal = v.channels.reduce((s2, [, n]) => s2 + n, 0);
+    const srcTotal = v.sources.reduce((s2, [, n]) => s2 + n, 0);
+    el('sources-sub').textContent = pending
+        ? '불러오는 중…'
+        : chTotal
+            ? `${label} · 세션 ${fmt(chTotal)}회 중 앱(Play·웹앱) ${chTotal ? Math.round(((chTotal - (v.channels.find(([k]) => k === 'web') || [0, 0])[1]) / chTotal) * 100) : 0}%`
+            : '아직 집계가 없습니다. 이 계측이 배포된 뒤 새 방문부터 쌓입니다.';
+    const bars = (rows, total, names) => rows.map(([k, n]) => ({
+        label: names[k] || k,
+        value: n,
+        valueText: `${fmt(n)} · ${total ? Math.round((n / total) * 100) : 0}%`,
+        tip: `${names[k] || k} ${fmt(n)}회`,
+    }));
+    renderHBars(el('channels-bars'), bars(v.channels, chTotal, CHANNEL_KO),
+        { ariaLabel: '접속 채널별 세션', emptyText: pending ? '불러오는 중…' : '아직 데이터가 없습니다.', valueW: 96 });
+    renderHBars(el('sources-bars'), bars(v.sources, srcTotal, REFERRER_KO),
+        { ariaLabel: '유입 경로별 브라우저 세션', emptyText: pending ? '불러오는 중…' : '아직 데이터가 없습니다.', valueW: 96 });
+    clear(el('tv-sources'));
+    el('tv-sources').appendChild(buildTable(
+        [{ key: 'g', label: '구분' }, { key: 'k', label: '항목' }, { key: 'n', label: '세션', num: true }],
+        [
+            ...v.channels.map(([k, n]) => ({ g: '채널', k: CHANNEL_KO[k] || k, n: fmt(n) })),
+            ...v.sources.map(([k, n]) => ({ g: '유입', k: REFERRER_KO[k] || k, n: fmt(n) })),
+        ]
+    ));
+}
+
+/* ─────────────────── 사이트 접속 상태 ───────────────────
+ *
+ * 관리자 브라우저에서 두 배포 주소를 직접 열어 본다(no-cors — 응답 내용은 못 읽지만 연결·응답
+ * 여부와 걸린 시간은 잴 수 있다). 서버 쪽 감시가 아니라 '지금 이 기기에서 열리나'다.
+ */
+const SITES = [
+    { name: 'Firebase Hosting', url: 'https://note-my-coffee.web.app/' },
+    { name: 'Cloudflare Pages', url: 'https://note-my-coffee.pages.dev/' },
+];
+let siteChecking = false;
+async function checkSites() {
+    if (siteChecking) return;
+    siteChecking = true;
+    const wrap = el('site-wrap');
+    const btn = el('btn-site-check');
+    btn.disabled = true;
+    el('site-sub').textContent = '확인하는 중…';
+    const results = await Promise.all(SITES.map(async (site) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        const t0 = performance.now();
+        try {
+            await fetch(site.url + '?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+            return { ...site, ok: true, ms: Math.round(performance.now() - t0) };
+        } catch (e) {
+            return { ...site, ok: false, ms: null, why: e.name === 'AbortError' ? '8초 안에 응답 없음' : '연결 실패' };
+        } finally {
+            clearTimeout(timer);
+        }
+    }));
+    clear(wrap);
+    const list = document.createElement('div');
+    list.className = 'site-list';
+    results.forEach((r) => {
+        const row = document.createElement('div');
+        row.className = 'site-row';
+        const left = document.createElement('div');
+        left.innerHTML = '<div class="site-name"></div><div class="site-url"></div>';
+        left.children[0].textContent = r.name + (location.origin + '/' === r.url ? ' (지금 이 주소)' : '');
+        left.children[1].textContent = r.url;
+        const right = document.createElement('div');
+        right.className = 'site-right';
+        right.appendChild(chipEl(r.ok ? '정상' : '응답 없음', r.ok ? 'chip-good' : 'chip-bad'));
+        const ms = document.createElement('div');
+        ms.className = 'site-ms';
+        ms.textContent = r.ok ? `${fmt(r.ms)}ms` : r.why;
+        right.appendChild(ms);
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+    });
+    wrap.appendChild(list);
+    const now = new Date();
+    el('site-sub').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 확인 · `
+        + (results.every((r) => r.ok) ? '두 주소 모두 열립니다' : '열리지 않는 주소가 있습니다');
+    btn.disabled = false;
+    siteChecking = false;
 }
 
 /* ─────────────────── 커뮤니티 관리 (posts · reports) ───────────────────
@@ -2555,6 +2725,9 @@ function showSection(name) {
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     // 숨겨져 있던 차트는 폭 0에서 그려졌다 — 보이는 지금 실제 폭으로 다시 그린다.
     render();
+    // 사진이 딸린 최근 기록은 원두 탭을 실제로 열 때만 받는다.
+    if (name === 'beans') ensureRecent();
+    if (name === 'ops') checkSites();
 }
 
 // 긴 목록은 앞의 LIST_PREVIEW개만 보이고, 이 버튼으로 펼치고 접는다.
@@ -2625,6 +2798,7 @@ function render() {
             ? '아직 방문 집계가 없습니다. (배포 후 방문이 쌓이면 표시됩니다)'
             : '불러오는 중…';
     renderTrend(el('visits-wrap'), v.series, '일별 방문자 추이');
+    renderAcquisition(label);
 
     el('trend-sub').textContent = `${label} · 하루에 저장된 레시피 수`;
     renderTrend(el('trend-wrap'), a.series);
@@ -2854,15 +3028,25 @@ function render() {
     renderPush();
 
     // 어떤 경로로 읽었는지는 숫자를 해석할 때 중요하다 — 반드시 표기한다.
-    el('foot').textContent = isDemo
+    el('foot').textContent = (timingText() ? timingText() + ' · ' : '') + (isDemo
         ? '데모 데이터 · 실제 Firestore를 조회하지 않았습니다.'
         : useAgg
             ? `집계 문서(stats_daily ${fmt(agg.daily.size)}일 · users ${fmt(agg.users.length)}명)를 읽었습니다. recipes 전체는 내려받지 않습니다.`
-            : `Firestore recipes 컬렉션 전체 ${fmt(allRecipes.length)}건을 불러와 브라우저에서 집계했습니다. 집계 문서가 준비되면 이 전체 조회는 사라집니다.`;
+            : `Firestore recipes 컬렉션 전체 ${fmt(allRecipes.length)}건을 불러와 브라우저에서 집계했습니다. 집계 문서가 준비되면 이 전체 조회는 사라집니다.`);
 }
 
 function renderRecent(wrap, recentRows) {
     clear(wrap);
+    // 집계 경로에선 원두 탭을 열 때 따로 받는다(ensureRecent) — 그 전·도중·실패 상태를 알린다.
+    if (dataMode === 'aggregate' && !isDemo && recentState !== 'ready') {
+        const p = document.createElement('p');
+        p.className = 'loading-note';
+        p.textContent = recentState === 'error'
+            ? '최근 기록을 불러오지 못했습니다. 상단 새로고침으로 다시 시도하세요.'
+            : '불러오는 중…';
+        wrap.appendChild(p);
+        return;
+    }
     const rowsShown = expanded.recent ? recentRows : recentRows.slice(0, LIST_PREVIEW);
     wrap.appendChild(buildTable(
         [
@@ -2920,18 +3104,24 @@ async function loadAllRecipes(fb) {
 
 // 집계 경로. 셋 다 작은 문서라 합쳐도 수십 KB 수준이다.
 // 집계가 비어 있으면(=아직 백필 전) null을 돌려 폴백을 유도한다.
-async function loadAggregates(fb) {
+//
+// source='cache'는 지난번에 받아 IndexedDB(Firestore 영속 캐시)에 남은 문서만 읽는다 —
+// 네트워크를 기다리지 않아 대시보드를 즉시 그리고, 이어서 'server'로 최신 값을 받아 바꾼다.
+//
+// ⚠️ 최근 기록(recipes 최신 N건)은 여기서 받지 않는다. 레시피 문서에는 사진이 base64로
+// 통째로 들어 있어(문서당 수백 KB) 이 조회 하나가 첫 화면을 몇 MB씩 붙잡고 있었다.
+// 최근 기록은 원두 탭을 열 때 따로 받는다(ensureRecent).
+async function loadAggregates(fb, source = 'server') {
+    const read = source === 'cache' ? fb.getDocsFromCache : fb.getDocs;
+    if (typeof read !== 'function') return null;
     try {
-        const [dailySnap, usersSnap, beansSnap, recentSnap] = await Promise.all([
-            fb.getDocs(fb.collection(fb.db, 'stats_daily')),
-            fb.getDocs(fb.collection(fb.db, 'users')),
-            fb.getDocs(fb.collection(fb.db, 'stats_beans')),
-            fb.getDocs(fb.query(
-                fb.collection(fb.db, 'recipes'), fb.orderBy('date', 'desc'), fb.limit(20)
-            )),
+        const [dailySnap, usersSnap, beansSnap] = await Promise.all([
+            read(fb.collection(fb.db, 'stats_daily')),
+            read(fb.collection(fb.db, 'users')),
+            read(fb.collection(fb.db, 'stats_beans')),
         ]);
 
-        if (dailySnap.empty || usersSnap.empty) return null;   // 아직 집계가 없다
+        if (dailySnap.empty || usersSnap.empty) return null;   // 아직 집계가 없다(또는 캐시가 비었다)
 
         const daily = new Map();
         dailySnap.forEach((d) => daily.set(d.id, d.data()));
@@ -2942,19 +3132,40 @@ async function loadAggregates(fb) {
         const beanNames = new Map();
         beansSnap.forEach((d) => beanNames.set(d.id, (d.data() || {}).name || ''));
 
-        const recent = [];
-        recentSnap.forEach((d) => {
-            const data = d.data();
-            delete data.imageUrl;
-            recent.push({ id: d.id, ...data });
-        });
-
-        return { daily, users, beanNames, recent };
+        return { daily, users, beanNames, recent: [] };
     } catch (e) {
         // 권한이 없거나 컬렉션이 없다 → 폴백. 대시보드를 막지는 않는다.
-        console.warn('[Stats] 집계를 읽지 못해 전체 스캔으로 대체합니다.', e);
+        if (source === 'server') console.warn('[Stats] 집계를 읽지 못해 전체 스캔으로 대체합니다.', e);
         return null;
     }
+}
+
+// 최근 기록 — 원두 탭을 처음 열 때만 받는다(사진이 딸려 와 무겁다). 집계 경로 전용:
+// 전체 스캔 경로에서는 이미 받은 allRecipes에서 뽑는다.
+const RECENT_LIMIT = 10;
+let recentState = 'idle';   // 'idle' | 'loading' | 'ready' | 'error'
+async function ensureRecent() {
+    if (isDemo || !fbRef || dataMode !== 'aggregate' || !agg) return;
+    if (recentState === 'loading' || recentState === 'ready') return;
+    recentState = 'loading';
+    renderRecent(el('recent-wrap'), []);
+    try {
+        const snap = await fbRef.getDocs(fbRef.query(
+            fbRef.collection(fbRef.db, 'recipes'), fbRef.orderBy('date', 'desc'), fbRef.limit(RECENT_LIMIT)
+        ));
+        const recent = [];
+        snap.forEach((d) => {
+            const data = d.data();
+            delete data.imageUrl;   // 받은 뒤 버린다 — 메모리에는 남기지 않는다
+            recent.push({ id: d.id, ...data });
+        });
+        if (agg) agg.recent = recent;
+        recentState = 'ready';
+    } catch (e) {
+        console.warn('[Admin] 최근 기록을 읽지 못했습니다.', e);
+        recentState = 'error';
+    }
+    if (currentSection === 'beans') render();
 }
 
 /**
@@ -3043,7 +3254,20 @@ async function rebuildAggregates(fb, onProgress) {
 
 /* ────────────────────────── wiring ────────────────────────── */
 
+let wired = false;
 function wireUI() {
+    // 캐시로 먼저 그린 뒤 서버 데이터로 다시 그릴 때 showDash가 두 번 불릴 수 있다 —
+    // 이벤트를 두 번 달면 버튼 한 번에 동작이 두 번 일어난다.
+    if (wired) return;
+    wired = true;
+
+    el('btn-refresh').addEventListener('click', () => refreshAll());
+    el('scan-banner-go').addEventListener('click', () => {
+        showSection('ops');
+        el('btn-rebuild').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    el('btn-site-check').addEventListener('click', () => checkSites());
+
     // ── 섹션 탭: 클릭 + 좌우 화살표/Home/End(WAI-ARIA 탭 패턴) ──
     const tablist = el('section-tabs');
     tablist.addEventListener('click', (e) => {
@@ -3145,7 +3369,12 @@ function wireUI() {
                     `완료 — 기록 ${fmt(r.recipes)}건에서 일별 ${fmt(r.days)}일 · 사용자 ${fmt(r.users)}명 · 원두 ${fmt(r.beans)}종을 만들었습니다. 새로고침하면 집계 경로로 열립니다.`;
                 // 방금 만든 집계로 즉시 갈아탄다 — 새로고침을 기다릴 필요가 없다.
                 agg = await loadAggregates(fbRef);
-                if (agg) { dataMode = 'aggregate'; allRecipes = []; render(); }
+                if (agg) {
+                    dataMode = 'aggregate'; allRecipes = []; recentState = 'idle';
+                    el('scan-banner').classList.add('hidden');
+                    render();
+                    if (currentSection === 'beans') ensureRecent();
+                }
             } catch (e) {
                 console.error('집계 재생성 실패', e);
                 status.textContent =
@@ -3180,6 +3409,107 @@ function showGate(title, msg, node) {
     if (node) el('gate-msg').appendChild(node);
 }
 
+/* ──────────────────── 로딩 시간 · 신선도 · 새로고침 ──────────────────── */
+
+// 어디서 시간이 걸리는지 화면(푸터)에 남긴다 — '느리다'를 숫자로 확인할 수 있게.
+// performance.now()는 페이지 이동 시작부터의 경과 시간이다.
+const marks = {};
+const mark = (k) => { if (!(k in marks)) marks[k] = performance.now(); };
+const sec = (ms) => (ms / 1000).toFixed(1) + '초';
+function timingText() {
+    if (isDemo || !marks.shown) return '';
+    const parts = [`첫 화면 ${sec(marks.shown)}`];
+    if (marks.fresh && marks.fresh !== marks.shown) parts.push(`최신 데이터 ${sec(marks.fresh)}`);
+    const detail = [];
+    if (marks.fb) detail.push(`Firebase ${sec(marks.fb)}`);
+    if (marks.auth && marks.fb) detail.push(`로그인 확인 +${sec(marks.auth - marks.fb)}`);
+    if (marks.fresh && marks.auth) detail.push(`데이터 +${sec(marks.fresh - marks.auth)}`);
+    return `불러오기: ${parts.join(' · ')}` + (detail.length ? ` (${detail.join(', ')})` : '');
+}
+
+let lastFreshAt = 0;
+function setSync(state, msg) {
+    const s = el('sync-status');
+    s.classList.remove('is-loading', 'is-fresh', 'is-error');
+    if (state === 'loading') { s.classList.add('is-loading'); s.textContent = msg || '최신 데이터 받는 중…'; }
+    else if (state === 'fresh') { s.classList.add('is-fresh'); lastFreshAt = Date.now(); s.textContent = '방금 갱신'; }
+    else if (state === 'error') { s.classList.add('is-error'); s.textContent = msg || '갱신 실패 — 저장된 데이터를 보여주는 중'; }
+    else s.textContent = '';
+}
+// '방금 갱신' → 'N분 전 갱신'으로 흘러가게.
+setInterval(() => {
+    if (!lastFreshAt || !el('sync-status').classList.contains('is-fresh')) return;
+    const mins = Math.floor((Date.now() - lastFreshAt) / 60000);
+    el('sync-status').textContent = mins < 1 ? '방금 갱신' : `${mins}분 전 갱신`;
+}, 30000);
+
+// 핵심 데이터(집계, 없으면 전체 스캔)를 서버에서 받는다.
+async function loadCore(fb) {
+    const fresh = await loadAggregates(fb, 'server');
+    if (fresh) {
+        // 이미 받아 둔 최근 기록은 유지한다(다시 받을지는 아래에서 정한다).
+        if (agg && agg.recent && agg.recent.length) fresh.recent = agg.recent;
+        agg = fresh;
+        dataMode = 'aggregate';
+        allRecipes = [];
+    } else {
+        // 집계가 아직 없거나 권한이 없다 → 예전 전체 스캔으로 떨어진다.
+        // 규칙 게시·백필 전에도 대시보드가 멀쩡히 뜨게 하려는 안전망이다.
+        dataMode = 'scan';
+        agg = null;
+        allRecipes = await loadAllRecipes(fb);
+    }
+    el('scan-banner').classList.toggle('hidden', dataMode !== 'scan');
+}
+
+// 리드·방문·커뮤니티·알림 구독 — 보조 카드. 병렬로 받고 도착하면 다시 그린다.
+// 규칙에 없거나 권한이 없으면 각자 조용히 비어서 떨어진다.
+function loadSecondary(fb) {
+    const done = Promise.all([loadLeads(fb), loadVisits(fb)])
+        .then(([l, v]) => { leads = l; visits = v; })
+        .catch((e) => console.warn('[Admin] 보조 지표를 불러오지 못했습니다.', e))
+        .finally(() => { secondaryReady = true; render(); });
+    // 커뮤니티 탭 배지가 처리 대기 신고 수를 바로 보이도록 탭을 열기 전에 미리 읽는다.
+    refreshCommunity();
+    refreshPush();
+    return done;
+}
+
+// 랜딩의 사회적 증거용 공개 집계. recipes 자체는 비공개라 익명 방문자가 셀 수 없으므로
+// 여기서 숫자만 공개 문서에 남긴다. 화면과 무관한 부수 효과라 기다리지 않는다.
+function publishLandingCount(fb) {
+    const totalCount = dataMode === 'aggregate'
+        ? [...agg.daily.values()].reduce((s2, d) => s2 + (Number(d.count) || 0), 0)
+        : allRecipes.length;
+    fb.setDoc(fb.doc(fb.db, 'public_stats', 'landing'), {
+        recipeCount: totalCount,
+        updatedAt: new Date().toISOString(),
+    }).catch((statErr) => console.warn('public_stats 갱신 실패 (대시보드에는 영향 없음)', statErr));
+}
+
+let refreshing = false;
+async function refreshAll() {
+    if (isDemo || !fbRef || refreshing) return;
+    refreshing = true;
+    el('btn-refresh').disabled = true;
+    setSync('loading');
+    try {
+        await loadCore(fbRef);
+        // 최근 기록도 다시 받게 한다 — 원두 탭이 열려 있으면 바로, 아니면 다음에 열 때.
+        if (dataMode === 'aggregate') recentState = 'idle';
+        render();
+        if (currentSection === 'beans') ensureRecent();
+        await loadSecondary(fbRef);
+        setSync('fresh');
+    } catch (e) {
+        console.warn('[Admin] 새로고침 실패', e);
+        setSync('error', `갱신 실패 (${e.code || e.message})`);
+    } finally {
+        refreshing = false;
+        el('btn-refresh').disabled = false;
+    }
+}
+
 /* ────────────────────────── boot ────────────────────────── */
 
 if (isDemo) {
@@ -3192,13 +3522,17 @@ if (isDemo) {
     el('demo-banner').classList.remove('hidden');
     el('who').textContent = '데모 모드';
     el('btn-logout').classList.add('hidden');
+    el('btn-refresh').classList.add('hidden');
     showDash();
 } else {
+    // 처음엔 로그인 화면이 아니라 '여는 중'을 보인다 — Firebase를 받고 로그인 상태를 확인하기
+    // 전에 로그인 버튼이 번쩍이면 '로그인이 풀렸나' 하고 오해한다.
     el('gate').classList.remove('hidden');
 
     import('./firebase-config.js')
         .then((fb) => {
             fbRef = fb;
+            mark('fb');
             el('btn-login').addEventListener('click', async () => {
                 try {
                     await fb.signInWithPopup(fb.auth, fb.googleProvider);
@@ -3218,6 +3552,7 @@ if (isDemo) {
             el('btn-signout-gate').addEventListener('click', signOut);
 
             fb.onAuthStateChanged(fb.auth, async (user) => {
+                el('gate-progress').classList.add('hidden');
                 if (!user) {
                     el('btn-login').classList.remove('hidden');
                     el('btn-signout-gate').classList.add('hidden');
@@ -3238,61 +3573,45 @@ if (isDemo) {
                     return;
                 }
 
+                mark('auth');
                 el('who').textContent = user.email || user.uid;
-
-                // 로딩 상태를 반드시 보여준다. 이게 없으면 데이터를 받는 동안
-                // 로그인 화면이 그대로 떠 있어서 '버튼을 눌러도 아무 일이 없다'로 보인다.
-                showGate('불러오는 중…', '운영 지표를 가져오고 있습니다.');
                 el('btn-login').classList.add('hidden');
                 el('btn-signout-gate').classList.add('hidden');
 
-                try {
-                    // ① 가벼운 경로 먼저 — 집계 문서가 있으면 recipes 전체를 안 받는다.
-                    agg = await loadAggregates(fb);
-                    if (agg) {
-                        dataMode = 'aggregate';
-                        allRecipes = [];
-                    } else {
-                        // ② 집계가 아직 없거나 권한이 없다 → 예전 전체 스캔으로 떨어진다.
-                        //    규칙 게시·백필 전에도 대시보드가 멀쩡히 뜨게 하려는 안전망이다.
-                        dataMode = 'scan';
-                        allRecipes = await loadAllRecipes(fb);
-                    }
-
-                    // 핵심 데이터가 오면 바로 그린다. 아래 보조 데이터(리드·방문)와
-                    // 공개 집계 쓰기를 기다리면 그만큼 첫 화면이 늦어진다.
+                // ① 지난번 데이터로 즉시 그린다 — Firestore 영속 캐시(IndexedDB)에서 네트워크 없이.
+                //    처음 여는 기기면 캐시가 비어 있어 건너뛴다.
+                let shown = false;
+                const cached = await loadAggregates(fb, 'cache');
+                if (cached) {
+                    agg = cached;
+                    dataMode = 'aggregate';
+                    allRecipes = [];
+                    mark('shown');
                     showDash();
+                    shown = true;
+                    setSync('loading', '저장된 데이터 표시 중 · 최신 데이터 받는 중…');
+                } else {
+                    showGate('불러오는 중…', '운영 지표를 가져오고 있습니다.');
+                    el('gate-progress').classList.remove('hidden');
+                    setSync('loading');
+                }
 
-                    // 리드·방문은 보조 카드다. 둘을 **병렬로** 받고, 도착하면 다시
-                    // 그린다 — 예전처럼 직렬로 await하면 왕복 두 번만큼 화면이 밀렸다.
-                    // 규칙에 없거나 권한이 없으면 각자 조용히 비어서 떨어진다.
-                    Promise.all([loadLeads(fb), loadVisits(fb)])
-                        .then(([l, v]) => { leads = l; visits = v; })
-                        .catch((e) => console.warn('[Admin] 보조 지표를 불러오지 못했습니다.', e))
-                        .finally(() => { secondaryReady = true; render(); });
-
-                    // 커뮤니티(신고·게시물)와 알림 구독도 배경에서 받는다. 탭 배지가
-                    // 처리 대기 신고 수를 바로 보여줄 수 있게 탭을 열기 전에 미리 읽는다.
-                    // 규칙에 없거나 권한이 없으면 해당 카드에만 안내가 뜬다.
-                    refreshCommunity();
-                    refreshPush();
-
-                    // 랜딩의 사회적 증거용 공개 집계. recipes 자체는 비공개라
-                    // 익명 방문자가 셀 수 없으므로 여기서 숫자만 공개 문서에 남긴다.
-                    // 집계 모드에서는 allRecipes가 비어 있으므로 일별 합계를 쓴다 —
-                    // 그냥 length를 쓰면 랜딩 숫자가 0으로 덮인다.
-                    const totalCount = dataMode === 'aggregate'
-                        ? [...agg.daily.values()].reduce((s, d) => s + (Number(d.count) || 0), 0)
-                        : allRecipes.length;
-                    // 화면에 필요한 값이 아니라 랜딩용 부수 효과다 — await하지 않는다.
-                    // 실패해도 대시보드는 그대로 동작해야 한다.
-                    fb.setDoc(fb.doc(fb.db, 'public_stats', 'landing'), {
-                        recipeCount: totalCount,
-                        updatedAt: new Date().toISOString()
-                    }).catch((statErr) => {
-                        console.warn('public_stats 갱신 실패 (대시보드에는 영향 없음)', statErr);
-                    });
+                // ② 서버에서 최신 값을 받아 바꾼다.
+                try {
+                    await loadCore(fb);
+                    mark('fresh');
+                    if (!shown) { mark('shown'); showDash(); shown = true; }
+                    else render();
+                    if (currentSection === 'beans') ensureRecent();
+                    loadSecondary(fb).finally(() => setSync('fresh'));
+                    publishLandingCount(fb);
                 } catch (err) {
+                    if (shown) {
+                        // 저장된 데이터로는 이미 보이고 있다 — 화면을 지우지 않고 알리기만 한다.
+                        setSync('error', `갱신 실패 (${err.code || err.message}) — 저장된 데이터를 보여주는 중`);
+                        loadSecondary(fb);
+                        return;
+                    }
                     const hint = document.createElement('code');
                     hint.textContent = user.uid;
                     showGate(
@@ -3301,6 +3620,7 @@ if (isDemo) {
                     );
                     el('gate-msg').appendChild(hint);
                     el('gate-msg').appendChild(document.createTextNode(' 입니다. ADMIN.md를 참고하세요.'));
+                    el('gate-progress').classList.add('hidden');
                     // 로딩 중에 감췄던 버튼을 되살린다 — 실패 화면에 빠져나갈 길이 없으면 안 된다.
                     el('btn-login').classList.remove('hidden');
                     el('btn-signout-gate').classList.remove('hidden');
@@ -3308,6 +3628,7 @@ if (isDemo) {
             });
         })
         .catch(() => {
+            el('gate-progress').classList.add('hidden');
             showGate('Firebase를 불러오지 못했습니다', '네트워크를 확인하거나 데모 모드로 확인해보세요.');
         });
 }
