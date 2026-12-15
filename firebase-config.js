@@ -33,7 +33,9 @@ import {
     startAfter,
     serverTimestamp,
     // 관리자 커뮤니티 카드의 게시물 수 — 문서를 내려받지 않고 서버에서 센다.
-    getCountFromServer
+    getCountFromServer,
+    // 관리자 페이지: 지난번에 받아 둔 집계를 IndexedDB 캐시에서 먼저 꺼내 즉시 그린다.
+    getDocsFromCache
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 // 공개 게시물 사진용 Storage (docs/recipe-community.md: 사진 A안).
 // 개인 기록 사진은 지금처럼 문서 base64로 남고, 공개 게시물 커버만 Storage에 올린다.
@@ -172,20 +174,86 @@ const writeFlag = (store, key, value) => {
  * 사이트 방문을 집계한다. 실패해도 조용히 무시된다 — await하거나 catch할 필요가 없다.
  * @param {string} page 방문한 화면 ('landing' | 'app' 등). 화면별 분해에 쓴다.
  */
+// ── 접속 채널 · 유입 경로 · 앱 첫 실행 ───────────────────────────────────
+// 같은 익명 카운터 문서에 숫자만 더한다(누가 왔는지는 저장하지 않는다).
+//  - 채널: 'twa'   Play 스토어 앱(TWA). 런처에서 켜면 referrer가 android-app://패키지명.
+//          'pwa'   홈 화면에 설치한 웹앱(standalone) — TWA로 확인되지 않은 설치형.
+//          'web'   일반 브라우저.
+//    한 탭 안에서는 첫 화면의 판정을 sessionStorage로 유지한다(이후 이동은 referrer가 같은 사이트).
+//  - 유입: 인앱 브라우저(UA) → utm_source → 외부 referrer 순으로 정해진 이름 하나. 모르는
+//          곳은 'other', 아무것도 없으면 'direct'. 필드가 끝없이 늘지 않게 이름을 고정한다.
+//  - 앱 첫 실행: 기기·채널당 한 번(localStorage). Play 스토어 다운로드 수의 근사치다 —
+//    설치하고 한 번도 안 연 사람은 빠지고, 앱 데이터를 지우면 다시 센다.
+const CHANNEL_KEY = 'nmcChannel';
+const FIRST_OPEN_KEY = 'nmcFirstOpen_';
+const TWA_PACKAGE = 'app.web.note_my_coffee';
+
+function detectChannel() {
+    const saved = readFlag('sessionStorage', CHANNEL_KEY);
+    if (saved === 'twa' || saved === 'pwa' || saved === 'web') return saved;
+    let ch = 'web';
+    try {
+        const ref = document.referrer || '';
+        const standalone = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches
+            || matchMedia('(display-mode: fullscreen)').matches
+            || matchMedia('(display-mode: minimal-ui)').matches)) || navigator.standalone === true;
+        if (ref.indexOf('android-app://' + TWA_PACKAGE) === 0) ch = 'twa';
+        else if (standalone) ch = 'pwa';
+    } catch (e) { /* 판정 실패는 web */ }
+    writeFlag('sessionStorage', CHANNEL_KEY, ch);
+    return ch;
+}
+
+const SOURCE_RULES = [
+    ['kakao', /kakao/], ['instagram', /instagram/], ['threads', /threads\.(net|com)/],
+    ['naver', /naver/], ['youtube', /youtube|youtu\.be/], ['facebook', /facebook|fb\.com|fban|fbav/],
+    ['x', /(^|\.)t\.co$|twitter|(^|\.)x\.com/], ['google', /google\./], ['daum', /daum/], ['bing', /bing\./],
+];
+function matchSource(text) {
+    const t = String(text || '').toLowerCase().trim();
+    if (t === 'ig') return 'instagram';
+    for (const [name, re] of SOURCE_RULES) if (t === name || re.test(t)) return name;
+    return null;
+}
+function detectSource() {
+    try {
+        // 인앱 브라우저는 referrer를 비우는 경우가 많아 UA가 더 정확하다.
+        const ua = (navigator.userAgent || '').toLowerCase();
+        if (ua.indexOf('kakaotalk') !== -1) return 'kakao';
+        if (ua.indexOf('instagram') !== -1) return 'instagram';
+        if (ua.indexOf('naver(inapp') !== -1) return 'naver';
+        const utm = new URLSearchParams(location.search).get('utm_source');
+        if (utm) return matchSource(utm) || 'other';
+        const ref = document.referrer || '';
+        if (!ref) return 'direct';
+        const host = new URL(ref).hostname;
+        if (host === location.hostname) return null;          // 사이트 안 이동은 유입이 아니다
+        if (/note-my-coffee\.(web\.app|pages\.dev|firebaseapp\.com)$/.test(host)) return null;
+        return matchSource(host) || 'other';
+    } catch (e) { return null; }
+}
+
 function bumpVisit(page) {
     try {
         const today = visitDayKey();
         const newSession = readFlag('sessionStorage', VISIT_SESSION_KEY) === null;
         const newVisitor = readFlag('localStorage', VISIT_DAY_KEY) !== today;
-        if (!newSession && !newVisitor) return;   // 오늘 이미 센 브라우저
+        const channel = detectChannel();
+        // 설치형으로 처음 열었는지 — 방문을 이미 센 날에도 따로 센다.
+        const firstOpen = channel !== 'web' && readFlag('localStorage', FIRST_OPEN_KEY + channel) === null;
+        if (!newSession && !newVisitor && !firstOpen) return;   // 오늘 이미 센 브라우저
 
         const patch = { updatedAt: new Date().toISOString() };
         if (newSession) {
             patch.sessions = increment(1);
             // 화면별 세션 — 랜딩만 보고 나간 사람과 앱까지 들어온 사람을 구분한다.
             patch['p_' + (page || 'unknown')] = increment(1);
+            patch['ch_' + channel] = increment(1);
+            const source = channel === 'web' ? detectSource() : null;
+            if (source) patch['src_' + source] = increment(1);
         }
         if (newVisitor) patch.visitors = increment(1);
+        if (firstOpen) patch['first_' + channel] = increment(1);
 
         setDoc(doc(db, 'stats_visits', today), patch, { merge: true })
             .then(() => {
@@ -193,12 +261,22 @@ function bumpVisit(page) {
                 // 플래그만 남아 영영 집계되지 않는 상태를 막는다.
                 if (newSession) writeFlag('sessionStorage', VISIT_SESSION_KEY, '1');
                 if (newVisitor) writeFlag('localStorage', VISIT_DAY_KEY, today);
+                if (firstOpen) writeFlag('localStorage', FIRST_OPEN_KEY + channel, today);
             })
             .catch((e) => console.warn('[Visits] 방문 집계 실패 (기능에는 영향 없음)', e));
     } catch (e) {
         console.warn('[Visits] 방문 집계 실패 (기능에는 영향 없음)', e);
     }
 }
+
+// 브라우저의 '앱 설치'로 홈 화면에 웹앱을 설치한 순간(Play 스토어 설치는 여기 안 잡힌다).
+try {
+    window.addEventListener('appinstalled', () => {
+        setDoc(doc(db, 'stats_visits', visitDayKey()), {
+            pwa_installed: increment(1), updatedAt: new Date().toISOString(),
+        }, { merge: true }).catch(() => {});
+    });
+} catch (e) { /* 무시 */ }
 
 export {
     track,
@@ -228,6 +306,7 @@ export {
     startAfter,
     serverTimestamp,
     getCountFromServer,
+    getDocsFromCache,
     // Storage (공개 게시물 사진)
     storage,
     storageRef,
