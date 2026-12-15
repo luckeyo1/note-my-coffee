@@ -122,12 +122,16 @@ Note My Coffee에 남겨 두면 '이 레시피로 다시 추출' 한 번에 어�
 - 표시: 왼쪽 위 "가상 캐릭터 하루 · AI 이미지", 폰 컷에서는 "… · 앱 화면은 실제 캡처 · 예시 기록", 엔드카드부터 "… · 예시 기록"(맨 위 레이어).
   목표 · 자막 · 카드 · CTA는 릴스 UI 안전 영역(위 220 · 아래 320 · 오른쪽 130px) 안.
 - 흔들림 없음: 카메라는 장면마다 한 방향 · 일정한 속도, 팝 · 바운스 · 펀치 줌 없음, 앱 화면은 탭한 순간 디졸브 없이 바뀜. 프레임 차이는 컷에서만 튐.
+- 캐릭터 둘레 떨림 수정(사용자 피드백 "캐릭터 주변이 흔들리는 오류 잡아줘"): 키프레임을 반투명으로 섞어 소매가 비치고 셔츠가 벽으로 번지던 것,
+  모핑이 팔 둘레 벽을 끌던 것, 불투명 크롭 사각형이 다시 그려지며 떨리던 것(크롬 `will-change` 레이어), 쉬고 있는 소매의 색이 키마다 바뀌던 것을
+  고쳤다. 크롭은 알파 WebP, 영역 밖은 언제나 첫 그림. 팔뚝이 꺾여 그려진 k4-1b는 다시 그렸다. 자세한 내용은 `STORYBOARD-ps2-v3.md`의 움직임 절.
 - 소리(`audio/cues-ps2.json`, 31큐, 소리 4차): 오픈월드 게임의 차 라디오 느낌. 배경음은 사용자가 Pixabay에서 받은 다섯 곡 중 Codex가 고른
   Black-Knight98 "G-Funk Vibes"(`PICK-codex-ps2-bgm.md`)를 음높이를 유지한 채 86 BPM으로 늘려 컷 박자에 맞췄다(곡 74.684초부터, 드롭이 CTA에).
   효과음은 직접 합성한 라디오 지직 · 목표 알림 · 목표 완료 · 매미 · 스쿠터 · 미션 완료 스팅어(`scripts/synth-sfx.py`)와 v3의 `sfx-step` · `sfx-blip` ·
   `sfx-save`, Pixabay 탭 `click`. 특정 게임의 음악 · 효과음 · 징글은 쓰지 않았다. 완성본 −14.3 LUFS · 트루피크 −3.0 dBTP · LRA 2.1 LU.
   Codex 선곡(`PICK-codex-ps2-bgm.md`) → 사운드 최종 검수(`REVIEW-codex-ps2-audio1.md`) 게시 가능. 자세한 내용은 `STORYBOARD-ps2-v3.md`의 소리 절.
-- 검수: Codex 9차(`REVIEW-codex-ps2-v9.md`) → 10차 → 11차 → 12차 → 13차(`REVIEW-codex-ps2-v13.md`). 항목은 `STORYBOARD-ps2-v3.md`의 검수 절.
+- 검수: Codex 9차(`REVIEW-codex-ps2-v9.md`) → 10차 → 11차 → 12차 → 13차(`REVIEW-codex-ps2-v13.md`) → 흔들림 1 · 2 · 3차
+  (`REVIEW-codex-ps2-shake3.md` 게시 가능). 항목은 `STORYBOARD-ps2-v3.md`의 검수 절.
 
 ### 이전 버전 (v1 · v2)
 

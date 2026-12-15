@@ -61,7 +61,8 @@
 
 - **걷기**: `ps2-cutout.py`가 마젠타 배경을 키잉하고(가장자리 색 번짐 제거 + 알파 1px 침식), 몸통 중심을 맞추고, 좌우 반전으로 나머지 반 사이클을 만든다.
 - **실내 동작**: 키프레임은 모두 같은 장면의 편집이라 배경이 픽셀 단위로 같다. 이웃한 두 포즈 사이 중간 프레임 2장은 OpenCV DIS 광학 흐름으로 두 그림을 각각 중간 시점으로 옮긴 뒤, 둘이 같은 것을 보여 주는 픽셀만 섞고 어긋나는 픽셀(흐름이 놓친 빠른 손 · 컵)은 시간상 가까운 쪽만 쓴다. 흐름은 큰 패치(32px)로 반 해상도까지만 구해 손과 컵이 한 덩어리로 움직인다(작은 패치는 흰 셔츠 위의 흰 컵을 늘였다). 단순 디졸브나 일반 프레임 보간은 손과 컵이 두 벌로 겹쳐 보였다(9 · 10차 검수). 한 걸음에 손이 많이 움직이는 곳은 흐름이 따라가지 못해, Codex 중간 포즈를 더 그려 걸음을 줄였다(10 · 11차 검수).
-- **저장 방식**: 장면 첫 그림(`k2-0.webp`, `k4-0.webp`) 위에 바뀐 부분만 잘라 얹는다(`mo/*.webp`, `motion.js`). 이미지 모델이 배경을 살짝 다시 그린 차이(밝기 몇 단계)는 첫 그림 픽셀로 되돌려 이음새가 없다.
+- **저장 방식**: 장면 첫 그림(`k2-0.webp`, `k4-0.webp`) 위에 바뀐 부분만 얹는다(`mo/*.webp`, `motion.js`). 크롭은 바뀐 영역을 알파로 가진 WebP이고 4px 격자로 잘라 화면(1.25배)에서 정수 픽셀에 놓인다. 영역 밖(벽 · 창 · 쉬고 있는 소매)은 언제나 같은 첫 그림이다.
+- **캐릭터 둘레가 흔들리지 않게**(사용자 피드백 "캐릭터 주변이 흔들리는 오류 잡아줘"): 원인은 넷이었다. ① 키프레임을 바탕에 반투명으로 섞어(차이 16–32단계) 바탕의 접힌 소매가 새 셔츠 위로 비치고 흰 셔츠 가장자리가 베이지 벽으로 번졌다. 키마다 모양이 달라 떨림으로 보였다. ② 사이 모핑이 팔 둘레 25px 띠를 함께 끌어 벽 · 창이 딸려 움직였다. ③ 불투명 사각형 크롭을 크롬이 `will-change` 레이어에서 그 사각형만 다시 그려, 사각형 안이 나머지 그림과 몇 단계 달랐다(투명 크롭을 켜기만 해도 차이 최대 17). 크롭이 매 프레임 바뀌니 캐릭터 둘레 상자가 떨렸다. ④ 모델이 키마다 크림색 셔츠를 조금 차갑게, 밑단을 다르게 다시 그려 쉬고 있는 소매 색과 모양이 한 프레임에 바뀌었다(13.50초). → 키프레임 색조를 바탕에 맞추고(합의하는 곳에서 잰 매끈한 보정), 실제로 바뀐 한 덩어리 영역 안에서만 키프레임을 쓰며 섞지 않는다(배경을 다시 그린 키는 문턱을 노이즈에 맞추고, 캐릭터에서 떨어진 조각은 버림). 모핑은 두 키의 영역 안에서만. 크롭은 알파 WebP, `.cam`의 `will-change` 제거(투명 크롭을 켜고 끈 화면 차이 0, 카메라 이동의 매끄러움은 그대로). 셔츠 · 컵(밝은 무채색)은 움직이지 않은 셔츠(흐름 3.5px 미만, 색 차이 60단계 미만)에서 잰 바탕과의 색 차이를 약 16px로 매끈하게 펴서 빼 주고(키의 주름 · 윤곽은 그대로, 명암만 바탕에), 영역 안 Lab 평균 · 분산도 바탕에 맞춘다. 쉬고 있는 오른쪽 소매 밝기는 키 내내 L 177–180(보정 전 163–167). 움직이지 않은 셔츠를 아예 바탕 조각으로 바꾸는 방법은 셔츠에 조각 이음새와 얼룩을 남겨 쓰지 않았다(흔들림 2차).
 - **폰**: Codex가 화면을 초록으로 비운 폰을 그렸고, 그 자리를 알파로 뚫어 아래에 실제 앱 캡처를 깐다.
 
 ## 소재 (assets/ps2/v3/, Codex 이미지 생성)
@@ -87,6 +88,7 @@
 - **걷기**: "SPRITE SHEET … walking straight AWAY from the camera, seen from directly BEHIND … in place … 4 frames, one half of a natural walk cycle … mirrored … lighting soft and even … flat pure magenta (#FF00FF)"
 - **폰**: "over-the-shoulder close-up … The phone SCREEN must be a perfectly flat, uniform pure green (#00FF00) rectangle … completely unobstructed"
 - **중간 포즈**: "This is an animation IN-BETWEEN frame. The first attached image is pose A, the second attached image is pose B … Draw the pose EXACTLY HALFWAY between A and B … Exactly one hand, one cup and one forearm on that side, with clean solid outlines; no motion blur, no ghost or double image … This frame must differ visibly from both A and B; do not copy either input." 마지막 문장이 없으면 한 장(k4-1b 첫 시도)이 입력과 똑같이 나왔다.
+- **다이얼 돌리기 다시 그림(k4-1b)**: 첫 그림은 손목 쪽 팔이 위로 밀려 팔뚝 가운데가 계단처럼 꺾였다. k4-1을 넣고 같은 요청에 "FOREARM: keep his forearm and upper arm EXACTLY where they are in the input: one straight, continuous forearm from the elbow to the wrist with clean, unbroken upper and lower outlines (no kink, step, gap or second segment); only the wrist joint and the hand rotate."를 더해 그렸다. 그 그림은 다이얼을 키워 옮겨 그려(흔들림 2차), "DIAL: the round dial knob and the grinder body stay EXACTLY as in the input: the same small knob, the same diameter, the same position on the grinder; do not enlarge, move or redraw the knob. The fingertips stay on the rim of that same small knob."를 더 넣어 두 장을 다시 그리고, 바탕 그림의 노브 윤곽과 겹치는 쪽을 골랐다.
 
 ## 검수
 
@@ -95,3 +97,6 @@
 - 11차(`REVIEW-codex-ps2-v11.md`, 수정 후 재검수): 이중상은 사라졌지만 컵을 입으로 올릴 때 컵 모양이 무너지고(13.47초), 손을 뻗고 주먹을 쥘 때 이동이 한 프레임에 몰림(10.13 · 15.00 · 15.17초). → 그 전환마다 중간 포즈 한 장씩(5장), 흐름을 큰 패치로, 하루를 58px 더 내려 뒤꿈치 밑창을 화면 밖으로.
 - 12차(`REVIEW-codex-ps2-v12.md`, 수정 후 재검수): 컵과 걷기는 통과. 손을 뻗을 때 엄지가 한 장 만에 돌아감(10.13초), 카운터를 짚은 손이 한 번에 움직이고 벌린 손가락이 한 장 만에 모임(14.70–14.93초). → 엄지가 반쯤 돈 k4-0qn, 손이 반쯤 옮겨 가는 k5-2g · k5-2h, 손가락이 반쯤 모인 k5-2ac.
 - 13차(`REVIEW-codex-ps2-v13.md`) **게시 가능**: 실내 세 구간에서 손이나 컵이 한 장 만에 튀는 곳 없음. 남은 선택 보정은 447→448번 손가락 사이가 조금 빠르게 닫히는 것과 148 · 395번 컵 입구의 순간적인 기울어짐.
+- 흔들림 1차(`REVIEW-codex-ps2-shake1.md`, 수정 후 재검수): 캐릭터 둘레의 떨림 · 번짐은 세 구간 모두 해결, 떨리는 사각형 · 알파 경계 없음, 카메라 매끄러움. 남은 것은 원래부터 있던 10.80–11.47초 팔뚝 계단(키프레임 k4-1b 자체의 그림 오류)과 13.50초 오른쪽 어깨 색 변화. → k4-1b를 "팔은 한 줄로 이어지고 손목과 손만 돈다"로 다시 그려 교체(아래 프롬프트 요지), 셔츠 판정을 고침(크림색 셔츠가 '밝은 무채색' 기준 채도 60에 걸려 빠져 있었음).
+- 흔들림 2차(`REVIEW-codex-ps2-shake2.md`, 수정 후 재검수): 팔 꺾임 · 어깨 변색 해결, 둘레 떨림은 1차 수준으로 안정. 새로 그린 k4-1b의 다이얼이 커지고 왼쪽으로 약 15px 옮겨져 10.80 · 11.50초에 튐, 셔츠를 바탕 조각과 키 조각으로 나눈 이음새 · 얼룩(6.3 · 13.5 · 15.4초). → 다이얼을 그대로 두라는 조건을 더해 k4-1b를 다시 그리고(바탕 노브 윤곽과 겹치는 쪽), 셔츠는 조각 대신 명암 보정으로.
+- 흔들림 3차(`REVIEW-codex-ps2-shake3.md`) **게시 가능**: 다이얼 위치 · 크기 안정, 팔 윤곽 이어짐, 셔츠 얼룩 · 회색 띠 사라짐, 세 실내 구간의 캐릭터 둘레(컵 · 소매 옆 벽, 팔 뒤 벽, 어깨 옆 창틀)가 동작을 따라 들썩이지 않음. 남은 선택 사항은 15.3초부터 오른쪽 소매 끝 천 한 겹과 왼쪽 어깨 위 창틀의 옅은 흰 윤곽(둘 다 위치 고정).
