@@ -1,6 +1,6 @@
 # 음원 출처 (Pixabay)
 
-릴스의 배경음과 효과음은 Pixabay에서 받습니다(3편의 게임 신호음, 4편의 말풍선 · 스프링 소리는 직접 합성, 6편은 버튼 탭 `click` 말고 배경음까지 모두 직접 합성 — 아래). [Pixabay 콘텐츠 라이선스](https://pixabay.com/service/license-summary/)에 따라
+릴스의 배경음과 효과음은 Pixabay에서 받습니다(3편의 게임 신호음, 4편의 말풍선 · 스프링 소리는 직접 합성, 6편의 효과음 대부분도 직접 합성 — 아래). [Pixabay 콘텐츠 라이선스](https://pixabay.com/service/license-summary/)에 따라
 영상 안에서는 출처 표기 없이 상업적으로 쓸 수 있습니다. 다만 원본 파일을 그대로 재배포하는 것은 금지되어 있어서, 이 리포지토리(공개)에는
 파일을 올리지 않습니다. 받은 파일은 아래 이름으로 `store/reels/assets/audio/`에 두면(.gitignore) `scripts/mix-audio.py`가 찾습니다.
 
@@ -14,6 +14,7 @@
 | `click.mp3` | 타이머 정지 · 검색창 | "UI click" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-ui-click-43196/ |
 | `pop.mp3` | 성공 · 저장 버튼 · 다시 추출 | "UI Pop sound" — 47313572 · https://pixabay.com/sound-effects/film-special-effects-ui-pop-sound-316482/ |
 | `bell.mp3` | 엔드카드 로고 | "Clear Bell Notification Sound" — KoiRoylers · https://pixabay.com/sound-effects/film-special-effects-clear-bell-notification-sound-351709/ |
+| `bgm-wc-blackknight.mp3` | 6편 배경음 | "G-Funk Vibes" — Black-Knight98 · https://pixabay.com/music/beats-g-funk-vibes-309447/ |
 | `bgm-chimes.mp3` | 4편 일러스트 캐스트 배경음 | "Jazzy Soul x Boom Bap x Hip Hop Instrumental - \"Chimes\"" — 808xri · https://pixabay.com/music/beats-jazzy-soul-x-boom-bap-x-hip-hop-instrumental-quotchimesquot-220606/ |
 | `bgm-latin.mp3` | (후보, 쓰지 않음) | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
 | `bubble.mp3` | 4편 일러스트: 말풍선 6개(셋째 "찾았다"는 `ding`) | "Bubble Pop 04" — Universfield · https://pixabay.com/sound-effects/people-bubble-pop-04-323580/ |
@@ -40,15 +41,16 @@
 `whoosh`(화면 전환 · 확대), `click`(띄운 버튼과 폰 속 탭 9번), `pop`, `ding`(`IDEAL` · 친구 로그북에 `쏙!`), `espresso`(빨리 감기 동안),
 `popper`(기록 완료 카드 · 엔드카드), `bell`(엔드카드 로고), `wink`. 합성 소리는 없습니다.
 
-6편(게임 속 하루, `cues-ps2.json`, v3)은 "GTA스럽게"라는 요청에 따라 오픈월드 게임 라디오 느낌으로 바꾸면서, Pixabay 음원은 `click`(폰 속 탭 4번 ·
-다이얼 · 다시 추출 탭)만 남기고 나머지를 모두 직접 합성합니다. 특정 게임의 음악 · 효과음 · 징글이나 기존 곡의 멜로디 · 리프는 옮기지 않았습니다.
-- 배경음 `bgm-gfunk.wav`(`scripts/synth-gfunk.py`): 영상 박(86 BPM)에 맞춰 작곡한 27초 웨스트코스트 G-funk풍 연주곡. 808 킥 · 스네어 · 16분 하이햇,
-  슬라이드하는 신스 베이스, Fm9 – D♭maj9 – C7♯9 로즈 코드, 포르타멘토 신스 리드(골목 · 두 번째 샷 웃음 · CTA에만). 폰 화면 컷은 저역 통과로 먹먹하게,
-  미션 완료 카드 동안은 밴드가 멈춘다.
-- 효과음(`scripts/synth-sfx.py`): 컷마다 라디오 채널 돌리는 지직 `sfx-radio`, 목표 알림 `sfx-hud`, 목표 ✓ · 값이 채워질 때 `sfx-objdone`,
-  시큼한 표정의 `sfx-drop`, 골목의 매미 `sfx-cicada` · 지나가는 배달 스쿠터 `sfx-scooter` · 먼 경적 `sfx-horn`, 미션 완료 카드의 808 + 신스 브라스
-  스팅어 `sfx-stinger`(우리가 쓴 iv9 – V7♯9 – i9 세 번 찌르기), CTA의 `sfx-impact`, 그리고 v3 때부터 쓰던 발소리 `sfx-step`, 대화 상자 `sfx-blip`, 저장음 `sfx-save`.
-- 이전(소리 2차까지)에는 `bgm-chimes`(곡 22.32초부터), `whoosh`, `ding`, `bell`과 합성 `sfx-check` · `sfx-complete`를 썼다.
+6편(게임 속 하루, `cues-ps2.json`, v3)은 "GTA스럽게"라는 요청에 따라 오픈월드 게임의 차 라디오 느낌으로 바꿨습니다(소리 4차).
+- 배경음: 사용자가 Pixabay에서 받은 웨스트코스트 G-funk 다섯 곡 중 Codex가 고른 `bgm-wc-blackknight`(선정 근거와 후보별 평은
+  `PICK-codex-ps2-bgm.md`). 90 BPM 곡을 음높이를 유지한 채 0.955556배(`tempo`, rubberband)로 늘려 영상의 86 BPM 컷 박자에 맞춘다.
+  제목에 게임 · 가수 이름이 들어간 "type beat" 두 곡(E17S "GTA 5 TYPEBEAT", 5XBeatz "2Pac - WestSide")은 샘플 · 인용 · Content ID 위험 때문에 뺐다.
+- 효과음(`scripts/synth-sfx.py`, 직접 합성): 첫 컷의 라디오 채널 돌리는 지직 `sfx-radio`, 목표 알림 `sfx-hud`, 목표 ✓ · 값이 채워질 때 `sfx-objdone`,
+  골목의 매미 `sfx-cicada` · 지나가는 배달 스쿠터 `sfx-scooter`, 미션 완료 카드의 808 + 신스 브라스 스팅어 `sfx-stinger`(우리가 쓴 iv9 – V7♯9 – i9 세 번
+  찌르기), v3 때부터 쓰던 발소리 `sfx-step`, 대화 상자 `sfx-blip`, 저장음 `sfx-save`. Pixabay 효과음은 `click`(폰 속 탭 · 다이얼 · 다시 추출 탭)만.
+  `sfx-drop` · `sfx-horn` · `sfx-impact`도 만들지만 Codex 믹스 지시에 따라 지금 큐에서는 쓰지 않는다. 특정 게임의 음악 · 효과음 · 징글은 쓰지 않았다.
+- 이전: 소리 2차까지는 `bgm-chimes`(곡 22.32초부터) · `whoosh` · `ding` · `bell`과 합성 `sfx-check` · `sfx-complete`, 소리 3차는 직접 작곡 · 합성한
+  86 BPM G-funk풍 연주곡 `bgm-gfunk`(`scripts/synth-gfunk.py`, 지금도 같은 이름으로 만들 수 있음).
 
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
 표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다
@@ -71,8 +73,9 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
   곡 23.90초부터 써서 첫 프레임부터 드럼이 깔리고, 프레이즈 시작(곡 44.65초)이 엔드카드 로고 20.75초에, 그 앞 필 마디가 17.96–20.75초에 온다.
 - 5편 배경음(`bgm-chimes`): 드럼이 들어오는 곡 22.32초를 영상 0초에 둔다. 마디 첫 박 2.79 · 5.58 · 8.37 · 13.95 · 22.33초에 온도 · 빨리 감기 · 정지 화면 ·
   기록 완료 · 친구 폰이 오고, 프레이즈 시작(곡 44.65초)이 친구 폰 22.33초에 온다.
-- 6편 배경음(`bgm-gfunk`, 합성): 영상 0초가 곡 0초. 86 BPM으로 작곡해 컷 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53초가 박 위, 크래시와 리드가 15.35초(웃음)와
-  22.33초(CTA)에 오고, 18.31–19.53초(미션 완료 카드)는 밴드가 멈춘다.
+- 6편 배경음(`bgm-wc-blackknight`): 90.00 BPM. 곡 74.684초(브레이크다운 뒤 킥 · 베이스가 돌아오는 마디 첫 박, 어택 약 5ms 앞)를 영상 0초에 두고
+  0.955556배로 늘리면 86 BPM이 되어 컷 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53초가 박 위에 온다. 32박 뒤 곡 96.02초 — 3박 동안 저역이 빠졌다가
+  킥 · 베이스가 돌아오는 드롭 — 이 CTA 22.33초에 온다. 폰 컷(6.98–9.77, 16.74–18.36)은 음악만 700Hz 저역 통과, 미션 완료 카드(18.31–19.53)는 −24dB.
 - 1편 배경음: 105 BPM(마디 2.29초), 4마디(9.14초)마다 코드 진행이 바뀐다. 곡 19.70초부터 써서 프레이즈 시작(곡 36.60초)이 로고 16.9초에 온다.
 - 추출음: 원본 앞 8초는 기계 조작음, 15.0 · 16.5초에는 컵 부딪는 소리가 있어 9.0–10.5초와 17.6–20.5초만 쓴다. 5편은 빨리 감기 2.62초 동안 9.00–11.62초.
 - 클릭: 원본은 누름 · 뗌 두 번이라 첫 클릭만 0.1초 쓴다. 그라인더는 모터가 도는 처음 0.85초.

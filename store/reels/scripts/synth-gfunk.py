@@ -16,6 +16,9 @@ The arrangement follows the reel (beats):
   26.25–28  mission complete: the band stops so the stinger (synth-sfx.py: sfx-stinger) plays alone
   28    end card: the beat comes back;  32  CTA: crash, the lead again to the end
 
+Reel 6's current cue sheet (sound pass 4) uses a Pixabay G-funk track instead, stretched to 86 BPM (audio/CREDITS.md);
+this script is kept so pass 3 can be rebuilt.
+
 usage:  python3 store/reels/scripts/synth-gfunk.py       → assets/audio/bgm-gfunk.wav (27 s, stereo, 48 kHz)
 """
 import subprocess

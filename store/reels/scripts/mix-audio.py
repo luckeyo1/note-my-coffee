@@ -24,7 +24,11 @@ mix by the numbers in the sheet), gain (extra dB on top), fadeIn / fadeOut (s),
 align ("start" | "peak": the loudest 20 ms lands on `at`), trim (skip the file's leading silence so
 the sound starts on the frame; true = 30 dB below the clip's peak, or a number of dB),
 rate (playback speed, also shifts pitch), lowpass / highpass (Hz), note (ignored; what it is for).
-For "bgm", level sets the median loudness (400 ms windows) of the part that is used.
+For "bgm", level sets the median loudness (400 ms windows) of the part that is used. Two more bgm fields:
+tempo (time-stretch factor with the pitch kept, via ffmpeg's rubberband filter: 0.9558 plays a 90 BPM song at
+86 BPM; `from` stays in the file's own seconds), and spans: [{"from", "to" (s in the reel), "lowpass" (Hz),
+"gain" (dB), "ramp" (s, default 0.05, centred on each edge), "note"}] to muffle or pull down the music over a
+stretch of the reel (a phone screen, a card that plays its own sound); applied before ducking.
 """
 import json
 import subprocess
@@ -45,10 +49,16 @@ def find_src(name, src_dir):
     return hits[0]
 
 
-def decode(path, start=0.0, dur=None, rate=1.0, lowpass=None, highpass=None):
-    """Decode to float32 stereo at SR. `rate` speeds up/slows down (pitch follows), like a tape."""
+def decode(path, start=0.0, dur=None, rate=1.0, lowpass=None, highpass=None, tempo=1.0):
+    """Decode to float32 stereo at SR. `rate` speeds up/slows down (pitch follows), like a tape;
+    `tempo` stretches time with the pitch kept (rubberband)."""
     af = []
-    if rate != 1.0:
+    if tempo != 1.0 and rate != 1.0:
+        raise ValueError("give either rate (tape speed) or tempo (time-stretch), not both")
+    if tempo != 1.0:
+        rate = tempo  # file seconds consumed per output second
+        af += [f"aresample={SR}", f"rubberband=tempo={tempo:.6f}"]
+    elif rate != 1.0:
         af += [f"asetrate={SR * rate:.3f}", f"aresample={SR}"]
     if highpass:
         af.append(f"highpass=f={highpass}")
@@ -141,6 +151,24 @@ def envelope(x, attack=0.01, release=0.25):
     return np.pad(out, (0, len(x) - len(out)), mode="edge")
 
 
+def lowpass_fft(x, fc, order=2):
+    """Zero-phase Butterworth-shaped low-pass through the FFT (no phase shift, so it crossfades cleanly)."""
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    h = (1 / np.sqrt(1 + (f / fc) ** (2 * order))).astype(np.float32)
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * h[:, None], n=len(x), axis=0).astype(np.float32)
+
+
+def apply_span(music, sp):
+    """Crossfade the music into a low-passed and/or turned-down copy between sp["from"] and sp["to"]."""
+    ramp = sp.get("ramp", 0.05)
+    t = np.arange(len(music)) / SR
+    w = np.clip(np.minimum(t - (sp["from"] - ramp / 2), (sp["to"] + ramp / 2) - t) / max(ramp, 1e-3), 0, 1)
+    w = (0.5 - 0.5 * np.cos(np.pi * w)).astype(np.float32)[:, None]
+    wet = lowpass_fft(music, sp["lowpass"]) if sp.get("lowpass") else music
+    wet = wet * np.float32(10 ** (sp.get("gain", 0) / 20))
+    return music * (1 - w) + wet * w
+
+
 def mix(sheet, src_dir):
     total = int(round(sheet["duration"] * SR))
     sfx = np.zeros((total, 2), dtype=np.float32)
@@ -153,11 +181,13 @@ def mix(sheet, src_dir):
     b = sheet.get("bgm")
     if b:
         dur = sheet["duration"] - b.get("at", 0.0)
-        clip = decode(find_src(b["src"], src_dir), b.get("from", 0.0), dur)
+        clip = decode(find_src(b["src"], src_dir), b.get("from", 0.0), dur, tempo=b.get("tempo", 1.0))
         if "level" in b:
             clip = to_level(clip, b["level"], "median")
         clip = fades(clip * np.float32(10 ** (b.get("gain", 0) / 20)), b.get("fadeIn", 0.0), b.get("fadeOut", 0.0))
         place(music, clip, b.get("at", 0.0))
+        for sp in b.get("spans", []):
+            music = apply_span(music, sp)
         if b.get("duck"):
             env_db = 20 * np.log10(envelope(sfx) + 1e-9)
             depth = np.clip((env_db - b.get("duckThreshold", -34)) / 12, 0, 1)

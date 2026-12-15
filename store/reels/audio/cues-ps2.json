@@ -2,82 +2,108 @@
   "video": "out/reel-ps2-silent.mp4",
   "out": "out/note-my-coffee-reel-ps2.mp4",
   "duration": 26.0,
-  "note": "6편(2000년대 게임 속 하루) v3 · 소리 3차: 오픈월드 게임 라디오 느낌. 배경음은 86 BPM에 맞춰 직접 합성한 웨스트코스트 G-funk풍 연주곡 (scripts/synth-gfunk.py — 특정 곡 · 게임 음악의 멜로디나 리프를 옮기지 않은 오리지널), 효과음도 모두 직접 합성 (scripts/synth-sfx.py: 라디오 지직 컷, 목표 알림, 매미 · 스쿠터 · 경적 골목 소리, 미션 완료 스팅어, CTA 임팩트). 버튼 탭만 Pixabay click. 특정 게임의 효과음 · 음악은 쓰지 않는다",
+  "note": "6편(2000년대 게임 속 하루) v3 · 소리 4차: 오픈월드 게임의 차 라디오 느낌. 배경음은 사용자가 Pixabay에서 받은 다섯 곡 중 Codex가 고른 Black-Knight98 \"G-Funk Vibes\"(PICK-codex-ps2-bgm.md)를 음높이를 유지한 채 86 BPM으로 늘려 컷 박자에 맞춤. 효과음은 직접 합성(scripts/synth-sfx.py: 라디오 지직, 목표 알림 · 완료, 매미 · 스쿠터, 미션 완료 스팅어, 발소리 · 대화 상자 · 저장) + Pixabay click. 특정 게임의 효과음 · 음악은 쓰지 않는다",
   "master": {
     "lufs": -14,
-    "tp": -2.8
+    "tp": -3.2
   },
   "bgm": {
-    "src": "bgm-gfunk",
-    "from": 0,
+    "src": "bgm-wc-blackknight",
+    "from": 74.684,
+    "tempo": 0.955556,
     "level": -20,
-    "fadeIn": 0.01,
+    "fadeIn": 0.005,
     "fadeOut": 1.6,
-    "duck": 2.5,
+    "duck": 1.2,
     "duckThreshold": -34,
-    "note": "직접 합성한 86 BPM G-funk풍 연주곡(27초, 영상 박에 맞춰 작곡). 컷 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53이 마디/박 위. 폰 화면 컷(6.98–9.77, 16.74–18.31)은 이어폰 너머처럼 먹먹하게, 미션 완료 카드(18.31–19.53)는 밴드가 멈추고 스팅어만, 15.35 · 22.33에 크래시와 신스 리드"
+    "spans": [
+      {
+        "from": 6.977,
+        "to": 9.767,
+        "lowpass": 700,
+        "gain": -1,
+        "ramp": 0.08,
+        "note": "폰 컷 1 — 음악만 먹먹하게(탭 · 블립 · 저장음은 그대로)"
+      },
+      {
+        "from": 16.744,
+        "to": 18.364,
+        "lowpass": 700,
+        "gain": -1,
+        "ramp": 0.08,
+        "note": "폰 컷 2 — 음악이 충분히 내려간 뒤에 필터를 연다"
+      },
+      {
+        "from": 18.264,
+        "to": 19.485,
+        "gain": -24,
+        "ramp": 0.1,
+        "note": "미션 완료 카드 18.314–19.535 — 음악 −24dB 위에 스팅어 (ramp가 경계 중심이라 50ms 앞당김)"
+      }
+    ],
+    "note": "Black-Knight98 \"G-Funk Vibes\"(Pixabay 309447), 90 BPM → 0.955556배(rubberband, 음높이 유지) = 86 BPM. 곡 74.684초(브레이크다운 뒤 킥 · 베이스가 돌아오는 마디 첫 박, 실제 어택 약 5ms 앞)를 영상 0초에. 32박 뒤 곡 96.02초 — 3박 동안 저역이 빠졌다가 킥 · 베이스가 돌아오는 드롭 — 이 CTA 22.33초에 온다"
   },
   "cues": [
     {
       "src": "sfx-step",
       "at": 0.03,
-      "level": -27,
+      "level": -30,
       "rate": 1.0,
       "note": "1 골목 발소리 — 걷기 스프라이트의 디딤 프레임(초당 2걸음), 발은 화면 아래로 빠져 있음"
     },
     {
       "src": "sfx-step",
       "at": 0.53,
-      "level": -28,
+      "level": -31,
       "rate": 0.93,
       "note": "발소리"
     },
     {
       "src": "sfx-step",
       "at": 1.03,
-      "level": -27,
+      "level": -30,
       "rate": 1.0,
       "note": "발소리"
     },
     {
       "src": "sfx-step",
       "at": 1.53,
-      "level": -28,
+      "level": -31,
       "rate": 0.93,
       "note": "발소리"
     },
     {
       "src": "sfx-step",
       "at": 2.03,
-      "level": -27,
+      "level": -30,
       "rate": 1.0,
       "note": "발소리"
     },
     {
       "src": "sfx-step",
       "at": 2.53,
-      "level": -28,
+      "level": -31,
       "rate": 0.93,
       "note": "발소리"
     },
     {
       "src": "sfx-step",
       "at": 3.03,
-      "level": -27,
+      "level": -30,
       "rate": 1.0,
       "note": "발소리"
     },
     {
       "src": "sfx-step",
       "at": 3.53,
-      "level": -28,
+      "level": -31,
       "rate": 0.93,
       "note": "발소리"
     },
     {
       "src": "sfx-step",
       "at": 4.03,
-      "level": -27,
+      "level": -30,
       "rate": 1.0,
       "note": "발소리"
     },
@@ -85,27 +111,21 @@
       "src": "sfx-cicada",
       "at": 0.0,
       "dur": 4.2,
-      "level": -31,
+      "level": -35,
       "fadeOut": 0.3,
       "note": "여름 골목 매미 — 카페로 컷되기 전에 사라짐"
     },
     {
       "src": "sfx-scooter",
       "at": 1.1,
-      "level": -28,
+      "level": -30,
       "note": "배달 스쿠터가 골목 밖 도로를 지나감 (도플러)"
-    },
-    {
-      "src": "sfx-horn",
-      "at": 2.9,
-      "level": -32,
-      "note": "멀리서 짧은 경적 두 번"
     },
     {
       "src": "sfx-radio",
       "at": 4.186,
       "align": "peak",
-      "level": -27,
+      "level": -31,
       "note": "컷 2 카페 안 — 라디오 채널 돌리는 지직"
     },
     {
@@ -121,16 +141,10 @@
       "note": "대화 상자 — '으… 첫 샷부터 시다.' (시큼한 표정 키프레임과 같은 박)"
     },
     {
-      "src": "sfx-drop",
-      "at": 5.581,
-      "level": -27,
-      "note": "시큼한 표정 — 힘 빠지는 '웜'"
-    },
-    {
       "src": "sfx-blip",
       "at": 6.977,
       "level": -27,
-      "note": "컷 3 폰 — '22초에 시다.'"
+      "note": "컷 3 폰 — '22초에 시다.' (다음 줄 '앱에 남겨 둔다.'는 7.674 탭과 같은 박 B11이라 블립 생략)"
     },
     {
       "src": "click",
@@ -138,15 +152,10 @@
       "from": 0.225,
       "dur": 0.1,
       "trim": true,
-      "level": -22,
+      "level": -24,
       "fadeOut": 0.02,
-      "note": "'이 한 잔 기록하기' 탭"
-    },
-    {
-      "src": "sfx-blip",
-      "at": 7.714,
-      "level": -28,
-      "note": "'앱에 남겨 둔다.' (폰 컷은 위쪽 한 줄 상자, 줄만 바뀜)"
+      "note": "'이 한 잔 기록하기' 탭",
+      "fadeIn": 0.002
     },
     {
       "src": "click",
@@ -154,9 +163,10 @@
       "from": 0.225,
       "dur": 0.1,
       "trim": true,
-      "level": -22,
+      "level": -24,
       "fadeOut": 0.02,
-      "note": "'레시피 저장하기' 탭"
+      "note": "'레시피 저장하기' 탭",
+      "fadeIn": 0.002
     },
     {
       "src": "sfx-save",
@@ -182,22 +192,16 @@
       "from": 0.225,
       "dur": 0.1,
       "trim": true,
-      "level": -18,
+      "level": -19,
       "fadeOut": 0.02,
-      "note": "다이얼이 한 칸 돌아가는 키프레임 — 딸깍"
+      "note": "다이얼이 한 칸 돌아가는 키프레임 — 딸깍",
+      "fadeIn": 0.002
     },
     {
       "src": "sfx-objdone",
       "at": 11.512,
-      "level": -21,
+      "level": -24,
       "note": "목표 ✓ (손을 뗀 키프레임)"
-    },
-    {
-      "src": "sfx-radio",
-      "at": 12.558,
-      "align": "peak",
-      "level": -28,
-      "note": "컷 5 두 번째 샷"
     },
     {
       "src": "sfx-hud",
@@ -208,7 +212,7 @@
     {
       "src": "sfx-blip",
       "at": 14.302,
-      "level": -27,
+      "level": -24,
       "note": "'…29초. 이번엔 달다.' (눈이 커지는 키프레임과 같은 박)"
     },
     {
@@ -223,9 +227,10 @@
       "from": 0.225,
       "dur": 0.1,
       "trim": true,
-      "level": -22,
+      "level": -24,
       "fadeOut": 0.02,
-      "note": "'이 한 잔 기록하기' 탭"
+      "note": "'이 한 잔 기록하기' 탭",
+      "fadeIn": 0.002
     },
     {
       "src": "click",
@@ -233,27 +238,24 @@
       "from": 0.225,
       "dur": 0.1,
       "trim": true,
-      "level": -22,
+      "level": -24,
       "fadeOut": 0.02,
-      "note": "'레시피 저장하기' 탭"
+      "note": "'레시피 저장하기' 탭",
+      "fadeIn": 0.002
     },
     {
       "src": "sfx-stinger",
       "at": 18.314,
       "level": -19,
-      "note": "미션 완료 카드 — 밴드가 멈춘 자리에 직접 합성한 808 + 신스 브라스 스팅어"
-    },
-    {
-      "src": "sfx-radio",
-      "at": 19.535,
-      "align": "peak",
-      "level": -25,
-      "note": "엔드카드가 오른쪽에서 밀려 들어옴"
+      "note": "미션 완료 카드 — 음악이 내려간 자리에 직접 합성한 808 + 신스 브라스 스팅어, 엔드카드(19.535)에서 끝냄",
+      "dur": 1.221,
+      "fadeOut": 0.12,
+      "fadeIn": 0.008
     },
     {
       "src": "sfx-hud",
       "at": 20.485,
-      "level": -28,
+      "level": -25,
       "note": "29s · 22s 두 칸에 테두리"
     },
     {
@@ -262,21 +264,16 @@
       "from": 0.225,
       "dur": 0.1,
       "trim": true,
-      "level": -22,
+      "level": -24,
       "fadeOut": 0.02,
-      "note": "'이 레시피로 다시 추출' 탭"
+      "note": "'이 레시피로 다시 추출' 탭",
+      "fadeIn": 0.002
     },
     {
       "src": "sfx-objdone",
       "at": 21.605,
-      "level": -22,
+      "level": -24,
       "note": "어제 값이 채워진 실제 화면으로 바뀜"
-    },
-    {
-      "src": "sfx-impact",
-      "at": 22.326,
-      "level": -18,
-      "note": "CTA · 로고 — 808 임팩트 (곡의 크래시 · 리드와 같은 박)"
     }
   ]
 }

@@ -36,7 +36,7 @@
 | `BRIEF-service.md`, `STORYBOARD-service*.md`, `REVIEW-codex-service-v*.md` | 5편의 브리프 · 최종 콘티(와 Codex 제안) · Codex 검수(v1 → v3, "게시 가능") |
 | `reel-service.html`, `scripts/capture-service.js`, `assets/reel-service/` | 5편 타임라인(그림 캐스트 A, `character-art.js`)과 게스트 모드 캡처. 작은 글씨와 가려지는 버튼은 같은 화면의 3배 크롭(`z-*.webp`)을 폰 밖으로 띄운다. 타이머 · 저장 창은 1편 `assets/reel/` |
 | `carousel-ps2.html`, `assets/ps2/`, `PROMPTS-ps2.md`, `scripts/render-slides.js` | 캐러셀 "2000년대 게임 속 하루"(7장, 4:5 · 9:16). 하루(4편 그림 캐스트 A)를 PS2 시절 3D 게임풍으로 Codex가 그린 서울 장면 6장 + 실제 앱 기록 화면. 프롬프트 · 자막 · 캡션은 `PROMPTS-ps2.md`, 완성본은 `out/ps2/` |
-| `reel-ps2.html`, `audio/cues-ps2.json`, `STORYBOARD-ps2-v3.md`, `REVIEW-codex-ps2-v*.md` | 6편 v3: Codex가 그린 여름 골목 · 뒷모습 걷기 스프라이트 · 초록 화면 폰 · 실내 키프레임 34장(`assets/ps2/v3/`), 폰 화면 아래 실제 앱 캡처(`assets/ps2/v3/scr-*.webp`, 예시 원두명), 대화 상자 · 미니맵 · 목표 · 미션 완료 카드, 실제 앱 엔드카드(`assets/ps2/app-*.webp`). v1 · v2 연출안은 `STORYBOARD-ps2-v2.md` |
+| `reel-ps2.html`, `audio/cues-ps2.json`, `STORYBOARD-ps2-v3.md`, `REVIEW-codex-ps2-v*.md`, `PICK-codex-ps2-bgm.md`, `REVIEW-codex-ps2-audio*.md` | 6편 v3: Codex가 그린 여름 골목 · 뒷모습 걷기 스프라이트 · 초록 화면 폰 · 실내 키프레임 34장(`assets/ps2/v3/`), 폰 화면 아래 실제 앱 캡처(`assets/ps2/v3/scr-*.webp`, 예시 원두명), 대화 상자 · 미니맵 · 목표 · 미션 완료 카드, 실제 앱 엔드카드(`assets/ps2/app-*.webp`). v1 · v2 연출안은 `STORYBOARD-ps2-v2.md` |
 | `scripts/ps2-cutout.py`, `scripts/ps2-motion.py` | 6편 v3 소재 만들기: 걷기 스프라이트 · 폰 키잉과 앱 캡처 맞춤 / 실내 키프레임 사이 광학 흐름 모핑 프레임과 크롭(`assets/ps2/v3/mo/`, `motion.js`). OpenCV 필요 |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
@@ -45,7 +45,7 @@
 | `assets/reel/`, `assets/reel-barista/` | 실제 앱(한국어, 게스트 모드) 화면 캡처, 720px 폭(1편 / 2편) |
 | `out/note-my-coffee-reel.mp4`, `out/note-my-coffee-reel-barista.mp4`, `out/note-my-coffee-reel-mission.mp4`, `out/note-my-coffee-reel-character.mp4`, `out/note-my-coffee-reel-service.mp4`, `out/note-my-coffee-reel-ps2.mp4` | **완성본**(1편 19.8초 / 2편 22.5초 / 3편 24.5초 / 4편 25.0초 / 5편 29.9초 / 6편 26.0초, 배경음 · 효과음 포함). 4편은 일러스트 캐스트 세 편(`note-my-coffee-reel-character-art-a\|b\|c.mp4`, 각 23MB 안팎 — 그림 질감 때문에 비트레이트가 높음)도 커밋. 다른 렌더는 커밋하지 않음 |
 | `audio/` | 사운드: 편마다 큐 시트(`cues-*.json`), 음원 출처와 라이선스(`CREDITS.md`), Codex 기획 검수와 완성본 검수("게시 가능") |
-| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 합성 효과음 `sfx-*.wav`(3 · 4 · 6편)는 `scripts/synth-sfx.py`가, 6편 합성 배경음 `bgm-gfunk.wav`는 `scripts/synth-gfunk.py`가 여기에 만듦(역시 커밋하지 않음) |
+| `assets/audio/` | Pixabay에서 받은 원본 음원. 라이선스상 파일 재배포가 안 되어 커밋하지 않음(`CREDITS.md`의 이름으로 두면 됨). 합성 효과음 `sfx-*.wav`(3 · 4 · 6편)는 `scripts/synth-sfx.py`가, 6편 소리 3차의 합성 배경음 `bgm-gfunk.wav`(지금은 안 씀)는 `scripts/synth-gfunk.py`가 여기에 만듦(역시 커밋하지 않음) |
 
 ## 다시 만들기 (리포지토리 루트에서)
 
@@ -86,14 +86,14 @@ python3 store/reels/scripts/audio-info.py                                   # �
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
 python3 store/reels/scripts/mix-audio.py audio/cues-barista.json
 python3 store/reels/scripts/synth-sfx.py                                    # 3 · 4 · 6편 합성 효과음 → assets/audio/sfx-*.wav
-python3 store/reels/scripts/synth-gfunk.py                                  # 6편 합성 배경음(86 BPM G-funk풍) → assets/audio/bgm-gfunk.wav
+python3 store/reels/scripts/synth-gfunk.py                                  # 6편 소리 3차의 합성 배경음(지금은 안 씀) → assets/audio/bgm-gfunk.wav
 python3 store/reels/scripts/mix-audio.py audio/cues-mission.json            # reel-mission-silent.mp4 → note-my-coffee-reel-mission.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character.json          # reel-character-silent.mp4 → note-my-coffee-reel-character.mp4
 python3 store/reels/scripts/mix-audio.py audio/cues-character-street.json   # reel-character-street-c-silent.mp4 → …-street-c.mp4 (a · b는 파일 이름만 바꿔서)
 # 어른 캐스트도 cues-character-street.json을 쓴다(video · out을 reel-character-adult-$k-silent.mp4 · note-my-coffee-reel-character-adult-$k.mp4로 바꿔서)
 python3 store/reels/scripts/mix-audio.py audio/cues-character-art.json      # 일러스트 캐스트 a(b · c는 파일 이름만 바꿔서): Pixabay Chimes + Pixabay 효과음
 python3 store/reels/scripts/mix-audio.py audio/cues-service.json            # 5편: 4편 일러스트와 같은 Pixabay 음원
-python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: 합성 G-funk + 합성 라디오 · 목표 · 골목 · 스팅어 효과음(+ Pixabay click)
+python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: Pixabay G-funk(86 BPM으로 늘림) + 합성 라디오 · 목표 · 골목 · 스팅어 효과음 + click
 ```
 
 ## 랜딩 페이지
