@@ -1,0 +1,6 @@
+# Cloudflare Pages 전용(Firebase Hosting은 이 파일을 배포하지 않는다 — firebase.json ignore).
+# 공개 레시피 페이지는 Firebase Cloud Functions가 그린다. Pages에는 함수가 없으므로
+# 같은 주소를 Firebase Hosting(정식 주소)으로 보낸다.
+/r/*                  https://note-my-coffee.web.app/r/:splat            301
+/recipes              https://note-my-coffee.web.app/recipes             301
+/sitemap-recipes.xml  https://note-my-coffee.web.app/sitemap-recipes.xml 301

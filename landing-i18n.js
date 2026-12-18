@@ -291,6 +291,7 @@
         // FOOTER + STICKY
         'footer.brand': { ko: 'Note My Coffee · 바리스타가 만든 커피 기록 앱', en: 'Note My Coffee · a coffee-logging app built by a barista', ja: 'Note My Coffee · バリスタがつくったコーヒー記録アプリ', zh: 'Note My Coffee · 咖啡師打造的咖啡記錄 App' },
         'footer.cheatsheet': { ko: '다이얼링 치트시트', en: 'Dialing cheat sheet', ja: 'ダイヤルイン チートシート', zh: '調校速查表' },
+        'footer.recipes': { ko: '공개 레시피', en: 'Public recipes', ja: '公開レシピ', zh: '公開配方' },
         'footer.privacy': { ko: '개인정보처리방침', en: 'Privacy policy', ja: 'プライバシーポリシー', zh: '隱私權政策' },
         'footer.contact': { ko: '문의', en: 'Contact', ja: 'お問い合わせ', zh: '聯絡' },
         'sticky.text': { ko: '첫 기록은 로그인 없이<br>30초면 끝납니다.', en: 'First log needs no sign-in —<br>done in 30 seconds.', ja: '最初の記録はログイン不要<br>30秒で完了。', zh: '第一筆記錄免登入<br>30 秒就完成。' },

@@ -249,12 +249,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // 전체 공개 레시피는 서버가 그리는 /r/{id}가 검색용 정식 주소다(functions/recipe-pages.js).
+    // 이 화면은 브라우저에서 그려져 검색엔진이 내용을 잘 못 읽으므로, 같은 레시피를 가리키는
+    // 정식 주소를 알려 /r/ 쪽으로 모은다. 링크 공유·비공개는 /r/가 404라 걸지 않는다.
+    function setCanonical(p) {
+        if (!p || p.visibility !== 'public' || (p.status || 'active') !== 'active') return;
+        let link = document.querySelector('link[rel="canonical"]');
+        if (!link) {
+            link = document.createElement('link');
+            link.rel = 'canonical';
+            document.head.appendChild(link);
+        }
+        link.href = 'https://note-my-coffee.web.app/r/' + encodeURIComponent(postId);
+    }
+
     async function loadPost() {
         if (!postId) { viewUnavailable('badLink'); return; }
         try {
             post = await getPost(postId);
             loaded = true;
             if (!post) { viewUnavailable('unavailMaybe'); return; }
+            setCanonical(post);
             render();
         } catch (e) {
             console.error('[post] 로드 실패', e);

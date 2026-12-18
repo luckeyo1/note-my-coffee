@@ -14,6 +14,18 @@
       {
         "source": "/s",
         "function": { "functionId": "shareOg", "region": "asia-northeast3" }
+      },
+      {
+        "source": "/r/**",
+        "function": { "functionId": "recipePages", "region": "asia-northeast3" }
+      },
+      {
+        "source": "/recipes",
+        "function": { "functionId": "recipePages", "region": "asia-northeast3" }
+      },
+      {
+        "source": "/sitemap-recipes.xml",
+        "function": { "functionId": "recipePages", "region": "asia-northeast3" }
       }
     ],
     "ignore": [
@@ -33,6 +45,7 @@
       "scripts/**",
       "functions/**",
       "store/**",
+      "_redirects",
       "package.json",
       "package-lock.json",
       "생성된 이미지*.png",
