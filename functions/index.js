@@ -16,6 +16,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
 const { buildShareHtml } = require("./share-og");
+const recipePages = require("./recipe-pages");
 
 initializeApp();
 const db = getFirestore();
@@ -117,4 +118,19 @@ exports.shareOg = onRequest(
     res.set("Cache-Control", "public, max-age=300, s-maxage=600");
     res.status(200).send(html);
   }
+);
+
+// 공개 레시피를 검색엔진이 읽을 수 있는 HTML로(/r/{postId}, /recipes, /sitemap-recipes.xml).
+// 앱의 공개 레시피 화면은 브라우저에서 그려져 검색에 잡히지 않았다. 렌더 로직은
+// recipe-pages.js(순수 함수), 여기서는 Firestore를 주입해 연결만 한다.
+// 호스팅 rewrite는 firebase.json. 응답은 호스팅 CDN이 Cache-Control에 따라 잠시 저장한다.
+exports.recipePages = onRequest(
+  {
+    region: "asia-northeast3",
+    invoker: "public",
+    memory: "256MiB",
+    maxInstances: 10,
+    cors: false,
+  },
+  (req, res) => recipePages.handleRequest(db, req, res)
 );

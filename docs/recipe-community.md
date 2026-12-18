@@ -311,3 +311,25 @@ SNS·프로필은 **덧붙이기(additive)**다 — 지금 `main`은 기능 없�
 
 > 애초에 되돌릴 일을 줄이려면: **프리뷰 채널**(`firebase hosting:channel:deploy preview-sns`)
 > 에서 먼저 확인하고 마음에 들 때만 `main` 병합. 프리뷰는 프로덕션 URL을 건드리지 않는다.
+
+## 검색 노출 — 서버에서 그리는 공개 레시피 (2026-12)
+
+`post.html?id=…`은 브라우저가 Firestore에서 읽어 그리는 화면이라 검색엔진이 받는 HTML에
+내용이 없었고 사이트맵에도 없었다. 그래서 Cloud Function `recipePages`
+(`functions/recipe-pages.js`)가 같은 게시물을 서버에서 HTML로 그린다.
+
+| 주소 | 내용 |
+|---|---|
+| `/r/{postId}` | 레시피 한 건 — 로스터리+원두 제목, 추출 조건, 권장 범위와 비교한 "읽는 법", 따라 내리기, 비슷한 레시피, `Recipe`·`BreadcrumbList` 구조화 데이터 |
+| `/recipes` | 공개 레시피 모음(로스터리별) — 검색엔진이 개별 페이지로 가는 길. 랜딩 푸터에 링크 |
+| `/sitemap-recipes.xml` | 위 페이지 목록(`robots.txt`에 등록) |
+
+- **노출 범위**는 앱 규칙과 같다: `visibility == 'public' && status == 'active'`만. 링크 공유·비공개·
+  숨김은 404(`noindex`). 공개를 거두면 호스팅 CDN 캐시(`s-maxage` 15분) 뒤에 내려간다.
+- 로스터리는 로스터리 칸 → 원두 이름 앞 괄호(`[로우키]서울블렌드`) → 잘 알려진 로스터리
+  이름(`나무사이로 브릴리`) 순서로 정한다(`KNOWN_ROASTERS`).
+- "읽는 법"의 권장 범위는 앱의 배지(`main.js` `qualityRanges`)와 같은 값이다 — 바꾸면 둘 다 바꾼다.
+- 사람은 페이지의 **앱에서 이 레시피로 내리기**로 기존 `post.html`(가져오기)로 간다.
+  `post.html`은 전체 공개 게시물일 때 `<link rel="canonical">`을 `/r/{id}`로 건다.
+- Cloudflare Pages(`pages.dev`)에는 함수가 없어 `_redirects`로 같은 주소를 `web.app`으로 보낸다.
+- 새 사이트맵은 Google Search Console과 네이버 서치어드바이저에 한 번 제출해야 빨리 읽힌다.
