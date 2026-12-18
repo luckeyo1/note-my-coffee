@@ -3,6 +3,7 @@ assets/shots/
 assets/shots-barista/
 assets/shots-service/
 assets/shots-ps2/
+assets/shots-trend/
 # Pixabay audio downloads — usable inside the finished videos, but the license forbids redistributing the files (see audio/CREDITS.md).
 # Also holds sfx-*.wav, our own tones — regenerate with scripts/synth-sfx.py
 assets/audio/
@@ -18,6 +19,7 @@ out/*
 !out/note-my-coffee-reel-character-art-c.mp4
 !out/note-my-coffee-reel-service.mp4
 !out/note-my-coffee-reel-ps2.mp4
+!out/note-my-coffee-reel-trend.mp4
 !out/ps2/
 out/ps2/*
 !out/ps2/slide-*.jpg

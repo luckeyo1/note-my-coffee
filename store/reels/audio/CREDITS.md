@@ -52,6 +52,13 @@
 - 이전: 소리 2차까지는 `bgm-chimes`(곡 22.32초부터) · `whoosh` · `ding` · `bell`과 합성 `sfx-check` · `sfx-complete`, 소리 3차는 직접 작곡 · 합성한
   86 BPM G-funk풍 연주곡 `bgm-gfunk`(`scripts/synth-gfunk.py`, 지금도 같은 이름으로 만들 수 있음).
 
+7편(트렌드: 합이 0인 둘, `cues-trend.json`)은 유행하는 밈 음원 · 저작권 곡을 쓰지 않고 Codex 콘티의 소리 제안대로 직접 만들었습니다.
+- 배경음: `scripts/synth-lounge.py`가 작곡 · 합성하는 120 BPM 홀리데이 라운지 `bgm-lounge`(펠트 피아노 Dmaj9 – Bm9 – Em9 – A13, 두 박마다 한 음인 베이스,
+  2 · 4박 브러시, 네 마디마다 첼레스타 두 음, 17.5초부터 썰매 방울, 18–26초 비브라폰 선율, 엔드카드 D6/9). 영상의 컷 격자(0.5초)에 맞춰 처음부터 120 BPM으로 써서
+  늘리지 않는다. 세 번의 '멍'(2.5–3.0 · 5.5–6.0 · 9.0–10.5초)에서는 잔향까지 끊고 10.0초에 첼레스타 한 음만.
+- 효과음(같은 스크립트, 직접 합성): 원두가 쏟아져 쟁반에 구르는 `sfx-beans`, 필터 `sfx-paper`, 찬물 두 줄기가 부딪치는 `sfx-splash`, 한 번에 깔끔히 담는 원두
+  `sfx-dose`, 가는 드립포트 물줄기 `sfx-pour`, 두 잔 `sfx-clink`. Pixabay는 `click`(앱 탭 두 번) · `ding`(목표가 165g으로) · `bell`(엔드카드)만.
+
 Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에서 소유권 알림이 뜰 수 있습니다(Codex 검수에서 1편 배경음에 등록
 표시가 있다고 확인). 그런 곡을 쓴다면 Pixabay의 다운로드 증명서를 보관하세요. 알림 자체를 피하려면 등록 표시가 없는 곡으로 바꿉니다
 (대안: "Bossa Nova Morning Café" — sleepvolume · https://pixabay.com/music/bossa-nova-bossa-nova-morning-caf%C3%A9-233025/).

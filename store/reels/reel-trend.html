@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 7 합이 0인 둘이 홈파티 커피 담당 (1080×1920)</title>
+<!-- 릴스 7편(STORYBOARD-trend.md): 2026년 10월 말부터 숏폼에서 퍼진 '합이 0인 둘' 커피 대참사 밈의 형식만 빌려(무표정 · 단계마다 사고 · 카메라를 멍하니 보는 한 박자),
+     우리 캐릭터 하루와 새 친구 소담으로 다시 했다. 원본 영상의 인물 · 소품 · 제목 · 음원은 쓰지 않는다.
+     그림은 assets/trend/(Codex 이미지 생성 키프레임, 한 장면 한 장): A = 정면 허리 위 투 숏, B = 같은 축의 조리대 클로즈업, K03 = 두 얼굴.
+     앱 화면은 실제 캡처(assets/reel-trend/, scripts/capture-trend.js, 게스트 모드 · 예시 원두)를 크게 잘라 보여 준다. 앱에 없는 UI는 그리지 않는다.
+     120 BPM(한 박 0.5초) 격자에 맞춘 하드 컷. 흔들림 · 바운스 · 팝 없음: 카메라는 컷마다 아주 느린 직선 줌만, 강조 테두리와 탭 표시는 짧게 페이드.
+     소리는 audio/cues-trend.json. -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<style>
+  :root {
+    --cream: #FCFAF6; --ink: #241C15; --clay: #B4532A; --clay-text: #9E421D; --ghost: #5A4F44; --mustard: #F2C14E; --coffee: #2A1F17;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; font-family: var(--sans); background: #000; }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .scene > .pic { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; } /* a 1024×1536 keyframe at 1.25×, 100 px off each side */
+
+  /* the app shots: the real capture, cut to one region and enlarged on a cream card over the blurred kitchen */
+  .bgblur { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; }
+  .card { position: absolute; overflow: hidden; background: var(--cream); border-radius: 26px; box-shadow: 0 0 0 3px rgba(36, 28, 21, 0.18), 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .card > img { position: absolute; left: 0; top: 0; }
+  .ring { position: absolute; border: 5px solid var(--clay); border-radius: 16px; opacity: 0; }
+  .tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(180, 83, 42, 0.34); border: 4px solid var(--clay); opacity: 0; }
+
+  /* meme title (top) and the step chip under it */
+  #title { left: 64px; right: 156px; top: 262px; z-index: 20; text-align: left; color: #FFF; font-size: 64px; font-weight: 900; line-height: 1.17; letter-spacing: -0.035em;
+    -webkit-text-stroke: 14px #140E0A; paint-order: stroke fill; }
+  #step { left: 64px; top: 428px; z-index: 20; padding: 8px 20px 10px; background: var(--mustard); color: #1B140E; font-size: 42px; font-weight: 850; letter-spacing: -0.025em; border-radius: 10px; visibility: hidden; }
+  #step.dots { letter-spacing: 0.12em; }
+
+  /* captions over the app shots and the timer inset: an optional speaker chip + one or two lines */
+  #cap { left: 64px; right: 156px; top: 262px; z-index: 20; display: flex; align-items: flex-start; gap: 18px; visibility: hidden; }
+  #cap .who { flex: none; margin-top: 10px; padding: 4px 14px 6px; background: var(--mustard); color: #1B140E; font-size: 32px; font-weight: 850; border-radius: 9px; letter-spacing: -0.01em; }
+  #cap .txt { color: #FFF; font-size: 62px; font-weight: 900; line-height: 1.18; letter-spacing: -0.035em; -webkit-text-stroke: 14px #140E0A; paint-order: stroke fill; }
+  #cap .ln { display: block; }
+
+  /* speech bubbles in the two-shot */
+  .bub { position: absolute; z-index: 22; padding: 18px 28px 22px; background: var(--cream); color: var(--ink); border-radius: 26px; box-shadow: 0 0 0 4px #140E0A; visibility: hidden; }
+  .bub .who { display: inline-block; margin-bottom: 6px; padding: 2px 12px 4px; background: var(--ink); color: var(--cream); font-size: 26px; font-weight: 800; border-radius: 7px; }
+  .bub .say { font-size: 50px; font-weight: 850; line-height: 1.22; letter-spacing: -0.03em; }
+  .bub .ln { display: block; }
+  .bub::after { content: ''; position: absolute; bottom: -30px; width: 40px; height: 34px; background: var(--cream); clip-path: polygon(0 0, 100% 0, 30% 100%); filter: drop-shadow(0 0 0 #140E0A); }
+  .bub .tail { position: absolute; bottom: -38px; width: 50px; height: 42px; background: #140E0A; clip-path: polygon(0 0, 100% 0, 30% 100%); z-index: -1; }
+  #bubS { left: 404px; top: 300px; }
+  #bubS::after { left: 300px; } #bubS .tail { left: 296px; }
+  #bubH { left: 120px; top: 330px; }
+  #bubH::after { left: 150px; } #bubH .tail { left: 146px; }
+
+  /* the honesty tag: always on, bottom left */
+  #tag { left: 64px; top: 1392px; z-index: 40; max-width: 860px; padding: 9px 16px 11px; background: rgba(20, 14, 10, 0.78); color: var(--cream); font-size: 31px; font-weight: 650; letter-spacing: -0.015em; border-radius: 9px; }
+  /* time skipped between the two timer captures: our own label, outside the app screen */
+  #gap { left: 76px; top: 962px; z-index: 21; padding: 6px 16px 8px; background: rgba(20, 14, 10, 0.82); color: var(--mustard); font-size: 32px; font-weight: 800; letter-spacing: -0.02em; border-radius: 9px; visibility: hidden; }
+
+  /* end card */
+  #end { inset: 0; z-index: 30; background: var(--coffee); color: var(--cream); visibility: hidden; text-align: center; }
+  #end .abs { left: 72px; right: 172px; }
+  #brand { top: 318px; display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 44px; font-weight: 750; letter-spacing: -0.02em; }
+  #punch { top: 470px; font-size: 92px; font-weight: 900; line-height: 1.12; letter-spacing: -0.045em; color: var(--mustard); }
+  #slogan { top: 712px; font-size: 52px; font-weight: 700; line-height: 1.32; letter-spacing: -0.03em; }
+  #ctab { top: 924px; display: flex; justify-content: center; }
+  #ctab span { display: inline-block; padding: 26px 40px 28px; background: var(--mustard); color: #1B140E; font-size: 48px; font-weight: 850; line-height: 1.22; letter-spacing: -0.03em; border-radius: 18px; }
+  #free { top: 1150px; font-size: 40px; font-weight: 650; line-height: 1.4; letter-spacing: -0.02em; color: rgba(252, 250, 246, 0.86); }
+  #url { top: 1300px; font-size: 38px; font-weight: 700; letter-spacing: -0.01em; color: rgba(252, 250, 246, 0.92); }
+  #hud { position: fixed; left: 8px; top: 8px; color: #fff; font: 12px monospace; z-index: 99; }
+  body.render #hud { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scenes"></div>
+  <div class="abs" id="title">합이 0인 둘이<br>홈파티 커피 담당</div>
+  <div class="abs" id="step"></div>
+  <div class="abs" id="cap"><span class="who"></span><span class="txt"></span></div>
+  <div class="bub" id="bubS"><span class="who">소담</span><div class="say"><span class="ln">어제 맛있던 거</span><span class="ln">물 몇 g이었지?</span></div><span class="tail"></span></div>
+  <div class="bub" id="bubH"><span class="who">하루</span><div class="say"><span class="ln">…적어 뒀다.</span></div><span class="tail"></span></div>
+  <div class="abs" id="end">
+    <div class="abs" id="brand"><svg width="40" height="55" viewBox="134 92 244 336" aria-hidden="true"><path d="M256 100 C332 100 370 168 370 232 C370 300 322 352 256 420 C190 352 142 300 142 232 C142 168 180 100 256 100 Z" fill="#B4532A"/><circle cx="256" cy="212" r="18" fill="#FCFAF6"/><path d="M256 230 C246 290 266 346 256 426" fill="none" stroke="#FCFAF6" stroke-width="14"/></svg>Note My Coffee</div>
+    <div class="abs" id="punch">합은<br>기록에서 나온다</div>
+    <div class="abs" id="slogan">어제의 좋은 한 잔,<br>오늘의 기준으로.</div>
+    <div class="abs" id="ctab"><span>프로필 링크에서<br>첫 레시피 기록하기</span></div>
+    <div class="abs" id="free">무료 · 설치 없이<br>첫 기록은 로그인 없이</div>
+    <div class="abs" id="url">note-my-coffee.web.app</div>
+  </div>
+  <div class="abs" id="gap"></div>
+  <div class="abs" id="tag"></div>
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const RENDER = new URLSearchParams(location.search).has('render');
+  if (RENDER) document.body.classList.add('render');
+
+  const BEAT = 0.5; // 120 BPM: every cut sits on the half-second grid (STORYBOARD-trend.md)
+  const DURATION = 30.0, FPS = 30;
+  const END = 27.0;
+
+  // The app regions: CSS px of the 390-wide capture [x0, y0, x1, y1], and where they sit on the stage.
+  // s = stage px per CSS px (the capture is 3x, so up to 3.0 stays sharp).
+  const APP = {
+    s1: { src: 'log-yesterday', r: [6, 16, 384, 272] },
+    s2: { src: 'rebrew-toast', r: [8, 300, 382, 730] },
+    s3: { src: 'rebrew', r: [20, 312, 370, 466] },
+    s4: { src: 'timer-ready', r: [8, 250, 382, 546] },
+    s5: { src: 'timer-010', r: [8, 196, 382, 342], inset: true }, // the stage line and the water target: the clock itself stays out, the stream stays in
+    s6: { src: 'timer-060', r: [8, 196, 382, 342], inset: true },
+    s7: { src: 'summary', r: [8, 150, 382, 352] },
+  };
+  const BOX = { x: 76, y: 452, w: 840, h: 900 };     // the largest card: inside the safe area, clear of the right 140 px
+  const INSET = { x: 76, y: 1020, w: 840, h: 340 };  // the timer under the pour: the kettle, the stream and the coffee bed stay visible above it
+
+  // rings (CSS px rects of the capture) and taps (CSS px points), with when they come on
+  const RINGS = {
+    s1: [{ r: [14, 216, 135, 44], at: 14.0, off: 14.85 }],
+    s2: [{ r: [97.5, 652.5, 195, 62.5], at: 15.35 }],
+    s3: [{ r: [33, 406, 324, 44], at: 16.75, off: 17.35 }],
+    s4: [{ r: [16, 349.6, 358, 48], at: 19.8 }], // the first pour only: four rows in one second are too many to read
+    s5: [{ r: [16, 257.6, 358, 78], at: 20.9 }],
+    s6: [{ r: [16, 257.6, 358, 78], at: 22.3 }],
+    s7: [{ r: [252, 220, 120, 58], at: 25.6 }],
+  };
+  const TAPS = { s1: { p: [138, 238], at: 14.8 }, s3: { p: [292, 428], at: 17.3 } }; // on the link's arrow and the button's empty right side, clear of the words
+
+  // A = the front two-shot (slow push from the top, so the wall above their heads stays for the title),
+  // B = the counter close-up (slow push from the middle), F = the two faces.
+  const SHOTS = [
+    { t0: 0.0, t1: 1.5, pic: 'k01', cam: 'A' },
+    { t0: 1.5, t1: 2.5, pic: 'k02', cam: 'B' },
+    { t0: 2.5, t1: 3.0, pic: 'k03', cam: 'F' },
+    { t0: 3.0, t1: 4.0, pic: 'k04', cam: 'A' },
+    { t0: 4.0, t1: 5.5, pic: 'k05', cam: 'B' },
+    { t0: 5.5, t1: 6.0, pic: 'k03', cam: 'F' },
+    { t0: 6.0, t1: 7.5, pic: 'k06', cam: 'A' },
+    { t0: 7.5, t1: 9.0, pic: 'k07', cam: 'B' },
+    { t0: 9.0, t1: 10.5, pic: 'k03', cam: 'F' },
+    { t0: 10.5, t1: 13.0, pic: 'k08', cam: 'A' },
+    { t0: 13.0, t1: 15.0, app: 's1' },
+    { t0: 15.0, t1: 16.5, app: 's2' },
+    { t0: 16.5, t1: 17.5, app: 's3' },
+    { t0: 17.5, t1: 18.5, pic: 'k09', cam: 'B' },
+    { t0: 18.5, t1: 19.5, pic: 'k10', cam: 'B' },
+    { t0: 19.5, t1: 20.5, app: 's4' },
+    { t0: 20.5, t1: 22.0, pic: 'k11', cam: 'B', app: 's5', span: [20.5, 23.5] }, // one picture, one push over both pours (only the timer card changes on 22.0)
+    { t0: 22.0, t1: 23.5, pic: 'k11', cam: 'B', app: 's6', span: [20.5, 23.5], gap: '50초 뒤' },
+    { t0: 23.5, t1: 25.0, pic: 'k12', cam: 'A' },
+    { t0: 25.0, t1: END, app: 's7', fade: 4 / FPS },
+  ];
+  const CAM = { A: { o: [540, 0], z: [1.0, 1.03] }, B: { o: [540, 960], z: [1.0, 1.025] }, F: { o: [540, 760], z: [1.0, 1.015] } };
+
+  const STEPS = [
+    { t: 0.0, t1: 1.5, text: '어제처럼 한 잔만' },
+    { t: 1.5, t1: 3.0, text: '① 원두 담기' },
+    { t: 3.0, t1: 4.0, text: '② 필터 끼우기' },
+    { t: 4.0, t1: 6.0, text: '② 필터가 두 장?' },
+    { t: 6.0, t1: 9.0, text: '③ 찬물로 연습' },
+    { t: 9.0, t1: 10.5, text: '…', dots: true },
+    { t: 17.5, t1: 18.5, text: '① 원두 20g' },
+    { t: 18.5, t1: 19.5, text: '② 필터 한 장' },
+    { t: 23.5, t1: 25.0, text: '이제 합이 맞네' },
+  ];
+  const TITLE = [0, 10.5];
+  const CAPS = [
+    { t: 13.0, t1: 15.0, lines: ['어제의 핸드드립'] },
+    { t: 15.0, t1: 16.5, lines: ['어제 값이 채워졌다'] },
+    { t: 16.5, t1: 17.5, lines: ['이번엔 한 명씩'] },
+    { t: 19.5, t1: 20.5, who: '하루', lines: ['넌 읽고', '난 부을게'] },
+    { t: 20.5, t1: 22.0, who: '소담', lines: ['뜸은 40g까지'] },
+    { t: 22.0, t1: 23.5, who: '소담', lines: ['총 165g까지!'] },
+    { t: 25.0, t1: END, lines: ['하루의 최근 7일'] },
+  ];
+  const BUBS = [{ id: '#bubS', t: 10.5, t1: 12.0 }, { id: '#bubH', t: 12.0, t1: 13.0 }];
+  const TAG = (t) => {
+    const s = SHOTS.find((x) => t >= x.t0 && t < x.t1);
+    if (t >= END) return '가상 캐릭터 하루 · 소담 · AI 이미지 · 예시 기록';
+    if (s && s.app && s.pic) return 'AI 이미지 · 앱 화면은 실제 캡처 · 타이머 일부 장면';
+    if (s && s.app) return '앱 화면은 실제 캡처 · 예시 기록';
+    return t < 3.0 ? '가상 캐릭터 하루 · 소담 · AI 이미지 · 예시 기록' : '가상 캐릭터 · AI 이미지';
+  };
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const css = (el, o) => { for (const k in o) el.style[k] = typeof o[k] === 'number' ? o[k] + 'px' : o[k]; };
+
+  // build: one scene per shot
+  const root = $('#scenes');
+  const fit = (a, box) => {
+    const [x0, y0, x1, y1] = a.r, w = x1 - x0, h = y1 - y0;
+    const s = Math.min(box.w / w, box.h / h, 3.0);
+    return { s, w: w * s, h: h * s, x: box.x + (box.w - w * s) / 2, y: box.y };
+  };
+  SHOTS.forEach((sh, i) => {
+    sh.next = SHOTS[i + 1];
+    const sc = document.createElement('div'); sc.className = 'scene'; sc.id = 'sc' + i;
+    if (sh.pic) { const im = new Image(); im.className = 'pic'; im.alt = ''; im.src = `assets/trend/${sh.pic}.webp`; sc.appendChild(im); sh.el = im; }
+    else { const im = new Image(); im.className = 'bgblur'; im.alt = ''; im.src = 'assets/trend/bg-blur.webp'; sc.appendChild(im); }
+    if (sh.app) {
+      const a = APP[sh.app], g = fit(a, a.inset ? INSET : BOX);
+      const card = document.createElement('div'); card.className = 'card'; css(card, { left: g.x, top: g.y, width: g.w, height: g.h });
+      const im = new Image(); im.alt = ''; im.src = `assets/reel-trend/${a.src}.webp`;
+      css(im, { width: 390 * g.s, left: -a.r[0] * g.s, top: -a.r[1] * g.s }); card.appendChild(im);
+      sh.rings = (RINGS[sh.app] || []).map((rg) => {
+        const el = document.createElement('div'); el.className = 'ring'; const pad = 8;
+        css(el, { left: (rg.r[0] - a.r[0]) * g.s - pad, top: (rg.r[1] - a.r[1]) * g.s - pad, width: rg.r[2] * g.s + 2 * pad, height: rg.r[3] * g.s + 2 * pad });
+        card.appendChild(el); return { el, ...rg };
+      });
+      const tp = TAPS[sh.app];
+      if (tp) { const el = document.createElement('div'); el.className = 'tap'; css(el, { left: (tp.p[0] - a.r[0]) * g.s, top: (tp.p[1] - a.r[1]) * g.s }); card.appendChild(el); sh.tap = { el, at: tp.at }; }
+      sc.appendChild(card);
+    }
+    root.appendChild(sc); sh.sc = sc;
+  });
+
+  let lastCap = null, lastStep = null;
+  async function seek(t) {
+    SHOTS.forEach((sh) => {
+      // a shot stays under the next one while that one dissolves in (the summary under the end card, K12 under the summary): no black frame
+      const hold = sh.t1 === END ? 4 / FPS : (sh.next && sh.next.fade) || 0;
+      const on = t >= sh.t0 && t < sh.t1 + hold;
+      sh.sc.style.visibility = on ? 'visible' : 'hidden';
+      if (!on) return;
+      sh.sc.style.opacity = sh.fade ? clamp((t - sh.t0) / sh.fade) : 1;
+      if (sh.el && sh.cam) {
+        const [a, b] = sh.span || [sh.t0, sh.t1], c = CAM[sh.cam], u = clamp((t - a) / (b - a));
+        sh.el.style.transformOrigin = `${c.o[0] + 100}px ${c.o[1]}px`;
+        sh.el.style.transform = `scale(${lerp(c.z[0], c.z[1], u)})`; // constant speed, from the cut on: no ease, no shake
+      }
+      (sh.rings || []).forEach((rg) => { rg.el.style.opacity = clamp((t - rg.at) / 0.15) * (rg.off ? 1 - clamp((t - rg.off) / 0.1) : 1); });
+      if (sh.tap) { const d = t - sh.tap.at; sh.tap.el.style.opacity = d >= 0 && d < 0.3 ? 1 - clamp((d - 0.15) / 0.15) : 0; }
+    });
+
+    $('#title').style.visibility = t >= TITLE[0] && t < TITLE[1] ? 'visible' : 'hidden';
+    const st = STEPS.find((x) => t >= x.t && t < x.t1);
+    if (st !== lastStep) { $('#step').textContent = st ? st.text : ''; $('#step').classList.toggle('dots', !!(st && st.dots)); lastStep = st; }
+    $('#step').style.visibility = st ? 'visible' : 'hidden';
+    $('#step').style.top = (t >= TITLE[0] && t < TITLE[1]) ? '428px' : '270px';
+
+    const cp = CAPS.find((x) => t >= x.t && t < x.t1);
+    if (cp !== lastCap) {
+      $('#cap .who').textContent = cp && cp.who ? cp.who : '';
+      $('#cap .who').style.display = cp && cp.who ? 'block' : 'none';
+      $('#cap .txt').innerHTML = cp ? cp.lines.map((l) => `<span class="ln">${esc(l)}</span>`).join('') : '';
+      lastCap = cp;
+    }
+    $('#cap').style.visibility = cp ? 'visible' : 'hidden';
+    BUBS.forEach((b) => { $(b.id).style.visibility = t >= b.t && t < b.t1 ? 'visible' : 'hidden'; });
+
+    const end = $('#end');
+    end.style.visibility = t >= END ? 'visible' : 'hidden';
+    end.style.opacity = clamp((t - END) / (4 / FPS));
+    const gs = SHOTS.find((x) => x.gap && t >= x.t0 && t < x.t1);
+    $('#gap').style.visibility = gs ? 'visible' : 'hidden';
+    if (gs) $('#gap').textContent = '⏱ ' + gs.gap;
+    $('#tag').textContent = TAG(t);
+  }
+
+  async function ready() {
+    const text = $('#stage').textContent + STEPS.map((s) => s.text).join('') + CAPS.map((c) => (c.who || '') + c.lines.join('')).join('')
+      + '가상 캐릭터 하루 소담 AI 이미지 예시 기록 앱 화면은 실제 캡처 타이머 일부 장면 · ①②③…!? ⏱ 50초 뒤';
+    const loads = [];
+    for (const w of [600, 650, 700, 750, 800, 850, 900]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    await Promise.all(loads);
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready(), cues: { BEAT, END, SHOTS: SHOTS.map(({ t0, t1, pic, app }) => ({ t0, t1, pic, app })), STEPS, CAPS, BUBS, RINGS, TAPS } };
+
+  if (!RENDER) {
+    const fitStage = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fitStage); fitStage();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>
