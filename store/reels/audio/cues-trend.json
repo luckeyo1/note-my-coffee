@@ -2,22 +2,123 @@
   "video": "out/reel-trend-silent.mp4",
   "out": "out/note-my-coffee-reel-trend.mp4",
   "duration": 30.0,
-  "note": "7편(트렌드: 합이 0인 둘). 배경음은 직접 작곡 · 합성한 120 BPM 홀리데이 라운지(scripts/synth-lounge.py), 세 번의 '멍' 장면에서 잔향까지 끊긴다. 사고 · 합이 맞는 순간의 소리도 같은 스크립트로 합성. Pixabay는 탭 click · 165g ding · 엔드카드 bell만",
-  "master": { "lufs": -14, "tp": -1.5 },
-  "bgm": { "src": "bgm-lounge", "from": 0.0, "level": -21, "fadeIn": 0.0, "fadeOut": 0.0, "duck": 2, "duckThreshold": -34,
-           "note": "첫 프레임에 첫 음. 2.5–3.0 · 5.5–6.0 · 9.0–10.5 무음(10.0 첼레스타 한 음), 17.5부터 썰매 방울, 27.0 D6/9, 29.5부터 감쇠 — 곡 안에 이미 들어 있다" },
+  "note": "7편(트렌드: 합이 0인 둘). 배경음은 직접 작곡 · 합성한 120 BPM 홀리데이 라운지(scripts/synth-lounge.py), 세 번의 '멍' 장면에서 잔향까지 끊긴다. 사고 · 합이 맞는 순간의 소리도 같은 스크립트로 합성. Pixabay는 탭 click · 165g ding · 엔드카드 bell만. v2(STORYBOARD-trend-v2-codex.md 7절): 사고음 셋은 컷보다 2프레임 먼저, 폰으로 들어가는 12.7초에 공기음, 물소리는 3프레임 먼저 · 두 번째 물줄기는 잔이 닿은 뒤 23.6초까지 꼬리",
+  "master": {
+    "lufs": -14,
+    "tp": -1.5
+  },
+  "bgm": {
+    "src": "bgm-lounge",
+    "from": 0.0,
+    "level": -21,
+    "fadeIn": 0.02,
+    "fadeOut": 0.0,
+    "duck": 2,
+    "duckThreshold": -34,
+    "note": "첫 프레임에 첫 음. 2.5–3.0 · 5.5–6.0 · 9.0–10.5 무음(10.0 첼레스타 한 음), 17.5부터 썰매 방울, 27.0 D6/9, 29.5부터 감쇠 — 곡 안에 이미 들어 있다. 0.02초 페이드인: AAC가 첫 13ms에 만드는 과도 피크(-1.0dBTP)를 없앤다 → -1.8dBTP. 멍 구간 게이트는 컷 15ms 전에 닫힌다(v2)"
+  },
   "cues": [
-    { "src": "sfx-beans",  "at": 1.5,  "trim": true, "level": -15, "note": "① 원두가 한 입구로 몰려 쟁반에 쏟아짐 (또르륵)" },
-    { "src": "sfx-paper",  "at": 4.0,  "trim": true, "level": -17, "note": "② 필터 두 겹 (바삭)" },
-    { "src": "sfx-splash", "at": 7.5,  "trim": true, "level": -15, "note": "③ 찬물 두 줄기가 부딪침 (촤락)" },
-    { "src": "click",      "at": 14.8, "from": 0.225, "dur": 0.1, "trim": true, "level": -22, "fadeOut": 0.02, "note": "이 레시피로 다시 추출 탭" },
-    { "src": "click",      "at": 17.3, "from": 0.225, "dur": 0.1, "trim": true, "level": -22, "fadeOut": 0.02, "note": "타이머 탭" },
-    { "src": "sfx-dose",   "at": 17.5, "trim": true, "level": -22, "note": "① 원두 20g, 하루 혼자 (사르륵)" },
-    { "src": "sfx-paper",  "at": 18.5, "trim": true, "level": -23, "note": "② 필터 한 장 (사각)" },
-    { "src": "sfx-pour",   "at": 20.5, "trim": true, "level": -24, "fadeOut": 0.2, "note": "가는 물줄기, 뜸" },
-    { "src": "sfx-pour",   "at": 22.0, "trim": true, "level": -24, "fadeIn": 0.05, "fadeOut": 0.3, "note": "가는 물줄기, 1차 붓기" },
-    { "src": "ding",       "at": 22.0, "trim": true, "level": -22, "dur": 1.2, "fadeOut": 0.4, "note": "목표가 40 → 165g으로" },
-    { "src": "sfx-clink",  "at": 23.5, "trim": true, "level": -18, "note": "두 잔이 맞닿음" },
-    { "src": "bell",       "at": 27.0, "trim": true, "level": -17, "note": "엔드카드" }
+    {
+      "src": "sfx-beans",
+      "at": 1.4333,
+      "trim": true,
+      "level": -15,
+      "note": "① 원두가 한 입구로 몰려 쟁반에 쏟아짐 (또르륵) · 2프레임 먼저(J컷)"
+    },
+    {
+      "src": "sfx-paper",
+      "at": 3.9333,
+      "trim": true,
+      "level": -17,
+      "note": "② 필터 두 겹 (바삭) · 2프레임 먼저"
+    },
+    {
+      "src": "sfx-splash",
+      "at": 7.4333,
+      "trim": true,
+      "level": -15,
+      "note": "③ 찬물 두 줄기가 부딪침 (촤락) · 2프레임 먼저"
+    },
+    {
+      "src": "sfx-air",
+      "at": 12.7,
+      "trim": true,
+      "level": -31,
+      "note": "v2 폰 포털: 소담의 폰으로 밀고 들어가는 숨(9프레임 올라 12프레임 감쇠)"
+    },
+    {
+      "src": "click",
+      "at": 14.8,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -22,
+      "fadeOut": 0.02,
+      "note": "이 레시피로 다시 추출 탭"
+    },
+    {
+      "src": "click",
+      "at": 17.3,
+      "from": 0.225,
+      "dur": 0.1,
+      "trim": true,
+      "level": -22,
+      "fadeOut": 0.02,
+      "note": "타이머 탭"
+    },
+    {
+      "src": "sfx-dose",
+      "at": 17.5,
+      "trim": true,
+      "level": -22,
+      "note": "① 원두 20g, 하루 혼자 (사르륵)"
+    },
+    {
+      "src": "sfx-paper",
+      "at": 18.5,
+      "trim": true,
+      "level": -23,
+      "note": "② 필터 한 장 (사각)"
+    },
+    {
+      "src": "sfx-pour",
+      "at": 20.4,
+      "trim": true,
+      "level": -24,
+      "fadeOut": 0.2,
+      "note": "가는 물줄기, 뜸 · 3프레임 먼저"
+    },
+    {
+      "src": "sfx-pour-long",
+      "at": 21.9,
+      "trim": true,
+      "level": -24,
+      "fadeIn": 0.1,
+      "fadeOut": 0.25,
+      "note": "1차 붓기: 앞 물줄기와 3프레임 교차, 잔이 닿은 뒤 23.6초까지 꼬리"
+    },
+    {
+      "src": "ding",
+      "at": 22.0,
+      "trim": true,
+      "level": -22,
+      "dur": 1.2,
+      "fadeOut": 0.4,
+      "note": "목표가 40 → 165g으로"
+    },
+    {
+      "src": "sfx-clink",
+      "at": 23.5,
+      "trim": true,
+      "level": -18,
+      "note": "두 잔이 맞닿음"
+    },
+    {
+      "src": "bell",
+      "at": 27.0,
+      "trim": true,
+      "level": -17,
+      "note": "엔드카드"
+    }
   ]
 }

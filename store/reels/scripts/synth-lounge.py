@@ -15,7 +15,8 @@ filtered noise), so the script is committed and its output is not (assets/audio/
   26.0     A13, 27.0 the end card on D6/9 (with the Pixabay bell in the cue sheet), fading from 29.5
 
 Foley (same script, our own sounds): sfx-beans (beans pouring over and rattling on the brass tray), sfx-paper (paper filters),
-sfx-splash (two cold streams colliding), sfx-dose (one neat pour of beans), sfx-pour (a thin kettle stream), sfx-clink (two cups).
+sfx-splash (two cold streams colliding), sfx-dose (one neat pour of beans), sfx-pour (a thin kettle stream), sfx-clink (two cups);
+v2 adds sfx-air (the push into the phone) and sfx-pour-long (the second pour, its tail under the clink).
 
 usage:  python3 store/reels/scripts/synth-lounge.py   → assets/audio/bgm-lounge.wav (30 s, stereo, 48 kHz) and sfx-*.wav
 """
@@ -189,7 +190,8 @@ def music():
     gate = np.ones(N)
     x = np.arange(N) / SR
     for a, b in STARES:
-        gate *= 1 - np.clip((x - a) / 0.012, 0, 1) * np.clip((b - x) / 0.012, 0, 1)
+        # closed 15 ms before the cut into the stare (no tail leaks into the stillness), open again 0–12 ms after the cut out of it
+        gate *= 1 - np.clip((x - (a - 0.027)) / 0.012, 0, 1) * np.clip((b + 0.012 - x) / 0.012, 0, 1)
     band *= gate[:, None]
     y = band + free
     y *= np.clip((DUR - x) / 0.5, 0, 1)[:, None]  # 29.5–30.0 fade
@@ -258,6 +260,18 @@ def clink():
     return (y + y2) * np.clip(x / 0.002, 0, 1)
 
 
+def air(dur=0.7, rise=0.3):
+    """v2 phone portal (12.7–13.4 s): a soft breath of air as the camera pushes into Sodam's phone; the band slides up as it nears."""
+    x = tt(dur)
+    lo = spectral(rng.standard_normal(len(x)), lo=180, hi=900)
+    hi = spectral(rng.standard_normal(len(x)), lo=900, hi=4200)
+    u = np.clip(x / dur, 0, 1)
+    y = lo * (1 - u) + 0.8 * hi * u
+    env = np.clip(x / rise, 0, 1) ** 1.5 * np.clip((dur - x) / (dur - rise), 0, 1) ** 2
+    l, r = y * env, np.roll(y, int(0.004 * SR)) * env  # a hair of width
+    return np.stack([l, r], axis=1)
+
+
 def write(name, y):
     y = np.asarray(y, dtype=np.float64)
     if y.ndim == 1:
@@ -281,3 +295,5 @@ if __name__ == "__main__":
     write("sfx-dose", dose())
     write("sfx-pour", stream(1.5, 500, 2600, 0.35))
     write("sfx-clink", clink())
+    write("sfx-air", air())                                  # v2: the portal into the phone
+    write("sfx-pour-long", stream(1.8, 500, 2600, 0.35))    # v2: the second pour runs under the clink (tail to 23.6 s)

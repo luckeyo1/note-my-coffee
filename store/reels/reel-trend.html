@@ -3,60 +3,58 @@
 <head>
 <meta charset="utf-8">
 <title>Note My Coffee — 릴스 7 합이 0인 둘이 홈파티 커피 담당 (1080×1920)</title>
-<!-- 릴스 7편(STORYBOARD-trend.md): 2026년 10월 말부터 숏폼에서 퍼진 '합이 0인 둘' 커피 대참사 밈의 형식만 빌려(무표정 · 단계마다 사고 · 카메라를 멍하니 보는 한 박자),
-     우리 캐릭터 하루와 새 친구 소담으로 다시 했다. 원본 영상의 인물 · 소품 · 제목 · 음원은 쓰지 않는다.
-     그림은 assets/trend/(Codex 이미지 생성 키프레임, 한 장면 한 장): A = 정면 허리 위 투 숏, B = 같은 축의 조리대 클로즈업, K03 = 두 얼굴.
-     앱 화면은 실제 캡처(assets/reel-trend/, scripts/capture-trend.js, 게스트 모드 · 예시 원두)를 크게 잘라 보여 준다. 앱에 없는 UI는 그리지 않는다.
-     120 BPM(한 박 0.5초) 격자에 맞춘 하드 컷. 흔들림 · 바운스 · 팝 없음: 카메라는 컷마다 아주 느린 직선 줌만, 강조 테두리와 탭 표시는 짧게 페이드.
-     소리는 audio/cues-trend.json. -->
+<!-- 릴스 7편 v2(STORYBOARD-trend.md · Codex 연출 STORYBOARD-trend-v2-codex.md): '합이 0인 둘' 커피 대참사 밈의 형식만 빌려
+     (무표정 · 단계마다 사고 · 카메라를 멍하니 보는 한 박자) 우리 캐릭터 하루와 소담으로 다시 했다. 원본 영상의 인물 · 소품 · 제목 · 음원은 쓰지 않는다.
+     v2는 2.5D 카메라: 키프레임(assets/trend/kNN.webp, Codex 이미지 생성)마다 깊이 지도(dNN.webp, Depth Anything V2로 추정)를 깔고
+     WebGL로 가림까지 계산한 시차 · 돌리 · 초점 이동을 건다. 장면은 카메라 움직임과 초점으로 이어진다(A 얼굴→손, B 손→입구, 멍은 완전히 정지).
+     앱은 소담이 든 폰 화면(K13–K16의 초록 화면, assets/trend/screens.json)에 실제 캡처(assets/reel-trend/, 게스트 모드 · 예시 원두)를
+     원근 그대로 얹어 보여 준다. 앱에 없는 UI는 그리지 않는다. 흔들림 · 바운스 · 팝 없음. 소리는 audio/cues-trend.json. -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <style>
   :root {
-    --cream: #FCFAF6; --ink: #241C15; --clay: #B4532A; --clay-text: #9E421D; --ghost: #5A4F44; --mustard: #F2C14E; --coffee: #2A1F17;
+    --cream: #FCFAF6; --ink: #241C15; --clay: #B4532A; --mustard: #F2C14E; --coffee: #2A1F17;
     --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    --lift: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.24));
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #000; overflow: hidden; }
   #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; font-family: var(--sans); background: #000; }
+  #gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
   .abs { position: absolute; }
-  .scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
-  .scene > .pic { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; } /* a 1024×1536 keyframe at 1.25×, 100 px off each side */
 
-  /* the app shots: the real capture, cut to one region and enlarged on a cream card over the blurred kitchen */
-  .bgblur { position: absolute; left: -100px; top: 0; width: 1280px; height: 1920px; }
-  .card { position: absolute; overflow: hidden; background: var(--cream); border-radius: 26px; box-shadow: 0 0 0 3px rgba(36, 28, 21, 0.18), 0 24px 60px rgba(0, 0, 0, 0.45); }
-  .card > img { position: absolute; left: 0; top: 0; }
-  .ring { position: absolute; border: 5px solid var(--clay); border-radius: 16px; opacity: 0; }
-  .tap { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(180, 83, 42, 0.34); border: 4px solid var(--clay); opacity: 0; }
-
-  /* meme title (top) and the step chip under it */
-  #title { left: 64px; right: 156px; top: 262px; z-index: 20; text-align: left; color: #FFF; font-size: 64px; font-weight: 900; line-height: 1.17; letter-spacing: -0.035em;
-    -webkit-text-stroke: 14px #140E0A; paint-order: stroke fill; }
-  #step { left: 64px; top: 428px; z-index: 20; padding: 8px 20px 10px; background: var(--mustard); color: #1B140E; font-size: 42px; font-weight: 850; letter-spacing: -0.025em; border-radius: 10px; visibility: hidden; }
+  /* meme title (top) and the step chip under it: fixed to the screen, a soft shadow lifts them off the picture */
+  #title { left: 76px; right: 156px; top: 262px; z-index: 20; text-align: left; color: #FFF; font-size: 64px; font-weight: 900; line-height: 1.17; letter-spacing: -0.035em;
+    -webkit-text-stroke: 14px #140E0A; paint-order: stroke fill; filter: var(--lift); }
+  #step { left: 76px; top: 428px; z-index: 20; padding: 8px 20px 10px; background: var(--mustard); color: #1B140E; font-size: 42px; font-weight: 850; letter-spacing: -0.025em; border-radius: 10px; visibility: hidden; filter: var(--lift); }
   #step.dots { letter-spacing: 0.12em; }
 
-  /* captions over the app shots and the timer inset: an optional speaker chip + one or two lines */
-  #cap { left: 64px; right: 156px; top: 262px; z-index: 20; display: flex; align-items: flex-start; gap: 18px; visibility: hidden; }
+  /* captions over the app shots: an optional speaker chip + one or two lines */
+  #cap { left: 76px; right: 156px; top: 262px; z-index: 20; display: flex; align-items: flex-start; gap: 18px; visibility: hidden; filter: var(--lift); }
   #cap .who { flex: none; margin-top: 10px; padding: 4px 14px 6px; background: var(--mustard); color: #1B140E; font-size: 32px; font-weight: 850; border-radius: 9px; letter-spacing: -0.01em; }
   #cap .txt { color: #FFF; font-size: 62px; font-weight: 900; line-height: 1.18; letter-spacing: -0.035em; -webkit-text-stroke: 14px #140E0A; paint-order: stroke fill; }
   #cap .ln { display: block; }
+  /* over a real app screen the lines sit on a dark plate, so the UI underneath never runs into the letters */
+  #cap.boxed .ln { display: table; margin-bottom: 8px; padding: 0 18px 8px; background: #140E0A; border-radius: 14px; }
+  #cap.boxed.wide .ln { min-width: 470px; }
 
   /* speech bubbles in the two-shot */
-  .bub { position: absolute; z-index: 22; padding: 18px 28px 22px; background: var(--cream); color: var(--ink); border-radius: 26px; box-shadow: 0 0 0 4px #140E0A; visibility: hidden; }
+  .bub { position: absolute; z-index: 22; padding: 18px 28px 22px; background: var(--cream); color: var(--ink); border-radius: 26px; box-shadow: 0 0 0 4px #140E0A, 0 8px 18px rgba(0, 0, 0, 0.28); visibility: hidden; }
   .bub .who { display: inline-block; margin-bottom: 6px; padding: 2px 12px 4px; background: var(--ink); color: var(--cream); font-size: 26px; font-weight: 800; border-radius: 7px; }
   .bub .say { font-size: 50px; font-weight: 850; line-height: 1.22; letter-spacing: -0.03em; }
   .bub .ln { display: block; }
-  .bub::after { content: ''; position: absolute; bottom: -30px; width: 40px; height: 34px; background: var(--cream); clip-path: polygon(0 0, 100% 0, 30% 100%); filter: drop-shadow(0 0 0 #140E0A); }
+  .bub::after { content: ''; position: absolute; bottom: -30px; width: 40px; height: 34px; background: var(--cream); clip-path: polygon(0 0, 100% 0, 30% 100%); }
   .bub .tail { position: absolute; bottom: -38px; width: 50px; height: 42px; background: #140E0A; clip-path: polygon(0 0, 100% 0, 30% 100%); z-index: -1; }
   #bubS { left: 404px; top: 300px; }
   #bubS::after { left: 300px; } #bubS .tail { left: 296px; }
   #bubH { left: 120px; top: 330px; }
   #bubH::after { left: 150px; } #bubH .tail { left: 146px; }
 
-  /* the honesty tag: always on, bottom left */
-  #tag { left: 64px; top: 1392px; z-index: 40; max-width: 860px; padding: 9px 16px 11px; background: rgba(20, 14, 10, 0.78); color: var(--cream); font-size: 31px; font-weight: 650; letter-spacing: -0.015em; border-radius: 9px; }
-  /* time skipped between the two timer captures: our own label, outside the app screen */
-  #gap { left: 76px; top: 962px; z-index: 21; padding: 6px 16px 8px; background: rgba(20, 14, 10, 0.82); color: var(--mustard); font-size: 32px; font-weight: 800; letter-spacing: -0.02em; border-radius: 9px; visibility: hidden; }
+  /* the honesty tag: always on, bottom left; a second line above it where AI picture and real capture share a shot */
+  .tag { left: 64px; z-index: 40; max-width: 876px; padding: 9px 16px 11px; background: rgba(20, 14, 10, 0.92); color: var(--cream); font-size: 31px; font-weight: 650; letter-spacing: -0.015em; border-radius: 9px; white-space: nowrap; }
+  #tag { top: 1392px; }
+  #tag2 { top: 1324px; visibility: hidden; }
+  /* time skipped between the two timer captures: our own label, under the caption, off the app screen */
+  #gap { left: 76px; top: 365px; z-index: 21; padding: 6px 16px 8px; background: rgba(20, 14, 10, 0.82); color: var(--mustard); font-size: 32px; font-weight: 800; letter-spacing: -0.02em; border-radius: 9px; visibility: hidden; filter: var(--lift); }
 
   /* end card */
   #end { inset: 0; z-index: 30; background: var(--coffee); color: var(--cream); visibility: hidden; text-align: center; }
@@ -74,7 +72,7 @@
 </head>
 <body>
 <div id="stage">
-  <div id="scenes"></div>
+  <canvas id="gl" width="1080" height="1920"></canvas>
   <div class="abs" id="title">합이 0인 둘이<br>홈파티 커피 담당</div>
   <div class="abs" id="step"></div>
   <div class="abs" id="cap"><span class="who"></span><span class="txt"></span></div>
@@ -89,7 +87,8 @@
     <div class="abs" id="url">note-my-coffee.web.app</div>
   </div>
   <div class="abs" id="gap"></div>
-  <div class="abs" id="tag"></div>
+  <div class="abs tag" id="tag2"></div>
+  <div class="abs tag" id="tag"></div>
 </div>
 <div id="hud"></div>
 <script>
@@ -98,62 +97,72 @@
   const RENDER = new URLSearchParams(location.search).has('render');
   if (RENDER) document.body.classList.add('render');
 
-  const BEAT = 0.5; // 120 BPM: every cut sits on the half-second grid (STORYBOARD-trend.md)
+  const BEAT = 0.5; // 120 BPM: every cut sits on the half-second grid
   const DURATION = 30.0, FPS = 30;
-  const END = 27.0;
+  const END = 27.0, FEND = END * FPS;
+  const F = (s) => Math.round(s * FPS);
 
-  // The app regions: CSS px of the 390-wide capture [x0, y0, x1, y1], and where they sit on the stage.
-  // s = stage px per CSS px (the capture is 3x, so up to 3.0 stays sharp).
-  const APP = {
-    s1: { src: 'log-yesterday', r: [6, 16, 384, 272] },
-    s2: { src: 'rebrew-toast', r: [8, 300, 382, 730] },
-    s3: { src: 'rebrew', r: [20, 312, 370, 466] },
-    s4: { src: 'timer-ready', r: [8, 250, 382, 546] },
-    s5: { src: 'timer-010', r: [8, 196, 382, 342], inset: true }, // the stage line and the water target: the clock itself stays out, the stream stays in
-    s6: { src: 'timer-060', r: [8, 196, 382, 342], inset: true },
-    s7: { src: 'summary', r: [8, 150, 382, 352] },
-  };
-  const BOX = { x: 76, y: 452, w: 840, h: 900 };     // the largest card: inside the safe area, clear of the right 140 px
-  const INSET = { x: 76, y: 1020, w: 840, h: 340 };  // the timer under the pour: the kettle, the stream and the coffee bed stay visible above it
+  // ── camera ─────────────────────────────────────────────────────────────────────────────────────────────
+  // A key: [frame, z, lookX, lookY, Px, Py, k, focus, blur, ease]. ease = how the segment that ENDS at this key moves:
+  // I easeInOut · O easeOut · E easeIn · L linear · H hold (stay on the previous value, then step to this one at its frame).
+  // A point q of the 1280×1920 picture (the 1024×1536 keyframe at 1.25×, 100 px off each side) at depth d (0 far … 1 near) lands on
+  //   (540, 960) + z (1 + k d) (q − look) + d P.        Blur radius = blur × |d − focus| px (depth of field).
+  const EASE = { I: (u) => u * u * (3 - 2 * u), O: (u) => 1 - (1 - u) * (1 - u), E: (u) => u * u, L: (u) => u, H: (u) => (u >= 1 ? 1 : 0) };
+  const A = (f0, f1, fEnd) => [[f0, 1.04, 540, 948, -12, 0, 0.012, 0.32, 5], [f1, 1.08, 540, 996, 12, -8, 0.034, fEnd, 7, 'I']]; // faces → hands, a slow pedestal down
+  const B = (f0, f1, fa, fb, ba, bb) => [[f0, 1.08, 540, 920, 12, -8, 0.034, fa, ba], [f1, 1.05, 540, 976, 20, -12, 0.018, fb, bb, 'O']]; // carried in from A, settling on the mouth of the dripper
+  const STARE = [[0, 1, 540, 960, 0, 0, 0, 0.84, 3]];   // the meme's stare: no move at all, the same pixels all three times
+  const PHONE = [[0, 1, 540, 960, 0, 0, 0, 0.75, 0]];  // the phone inserts: the keyframe's own depth of field
+  // a slow truck across a phone insert: the glass (one flat plane, d ≈ .65–.79) slides a few px against the bokeh behind it; the screen itself never warps
+  const DRIFT = (f0, f1, a, b) => [[f0, 1, 540, 960, a, 0, 0, 0.75, 0], [f1, 1, 540, 960, b, 0, 0, 0.75, 0, 'L']];
+  const onPhone = (z) => 502 + 38 / z;                   // zoom about (502, 960), the middle of the glass
+  // K15, both pours on one track (no restart at the 50 s jump): the glass (d .718) holds still while the kitchen behind slides 5 px,
+  // then at the end the glass parts from the kitchen (P −16 on top)
+  const K15 = [[615, 1, 540, 960, 0, 0, 0, 0.75, 0], [690, 1, 545, 960, 5 / 0.718, 0, 0, 0.75, 0, 'L'], [704, 1, 545, 960, 5 / 0.718 - 16, 0, 0, 0.75, 0, 'E']];
 
-  // rings (CSS px rects of the capture) and taps (CSS px points), with when they come on
+  // ── shots ──────────────────────────────────────────────────────────────────────────────────────────────
+  // f0..f1 frames (f1 not included). cap = the real capture on the phone glass; mix = [second capture, from frame, frames] (a screen-only dissolve).
+  const SHOTS = [
+    { f0: 0, f1: 45, pic: 'k01', keys: A(0, 44, 0.59) },
+    { f0: 45, f1: 75, pic: 'k02', keys: B(45, 74, 0.40, 0.61, 7, 5) },
+    { f0: 75, f1: 90, pic: 'k03', keys: STARE },
+    { f0: 90, f1: 120, pic: 'k04', keys: A(90, 119, 0.50) },
+    { f0: 120, f1: 165, pic: 'k05', keys: B(120, 164, 0.36, 0.58, 7, 5) },
+    { f0: 165, f1: 180, pic: 'k03', keys: STARE },
+    { f0: 180, f1: 225, pic: 'k06', keys: A(180, 224, 0.50) },
+    { f0: 225, f1: 270, pic: 'k07', keys: B(225, 269, 0.36, 0.57, 6, 4) },
+    { f0: 270, f1: 315, pic: 'k03', keys: STARE },
+    // the question, then the answer: the camera drifts to Sodam's green sleeve and the phone, and goes on pushing into it (portal, part 1)
+    { f0: 315, f1: 390, pic: 'k08', keys: [[315, 1.04, 540, 952, -10, 0, 0.012, 0.30, 5], [359, 1.06, 562, 974, 4, -4, 0.022, 0.40, 6, 'I'], [366, 1.06, 562, 974, 4, -4, 0.022, 0.40, 6, 'L'], [389, 1.12, 622, 1040, 18, -10, 0.038, 0.48, 8, 'E']] },
+    // portal, part 2: the reverse insert from Sodam's side, still moving in, settling on yesterday's card
+    { f0: 390, f1: 450, pic: 'k13', cap: 's1', keys: [[390, 1, 540, 960, 0, 0, 0, 0.75, 0], [404, 1.06, onPhone(1.06), 960, -2, 0, 0, 0.75, 0, 'O'], [449, 1.06, onPhone(1.06), 960, -12, 0, 0, 0.75, 0, 'L']] },
+    { f0: 450, f1: 525, pic: 'k14', cap: 's2', mix: ['s3', 495, 4], keys: DRIFT(450, 524, 8, -8) },
+    // out of the phone: the camera is still backing away as K09 starts
+    { f0: 525, f1: 555, pic: 'k09', keys: [[525, 1.06, 540, 956, -10, 0, 0.022, 0.40, 6], [554, 1.04, 540, 970, 0, -4, 0.012, 0.61, 4, 'O']] },
+    { f0: 555, f1: 585, pic: 'k10', keys: [[555, 1.04, 540, 970, 0, -4, 0.012, 0.57, 4], [584, 1.06, 558, 980, 12, -6, 0.024, 0.48, 6, 'I']] },
+    { f0: 585, f1: 615, pic: 'k16', cap: 's4', keys: DRIFT(585, 614, 6, -6) },
+    { f0: 615, f1: 660, pic: 'k15', cap: 's5', keys: K15 },
+    // 50 s later: same hands, same phone; at the end the glass and the kitchen part a little (the phone is one flat plane, d .75)
+    { f0: 660, f1: 705, pic: 'k15', cap: 's6', gap: '50초 뒤', keys: K15 },
+    { f0: 705, f1: 750, pic: 'k12', keys: [[705, 1.06, 554, 982, -12, 0, 0.024, 0.55, 5], [749, 1.03, 540, 950, 0, 0, 0.008, 0.33, 4, 'O']] },
+    // the two cups meet; between them, the phone with the week (dissolve in, 6 frames)
+    { f0: 750, f1: FEND, pic: 'k16', cap: 's7', fadeIn: 6, keys: [[750, 1, 540, 960, 0, 0, 0, 0.75, 0], [794, 1, 540, 960, 0, 0, 0, 0.75, 0, 'L'], [809, 1.04, onPhone(1.04), 960, 0, 0, 0, 0.75, 0, 'I']] },
+  ];
+  const END_FADE = 6;
+
+  // the real captures (390×807 CSS px at 3×) and what to point at on them (CSS px [x, y, w, h], seconds)
+  const CAPS_SRC = { s1: 'log-yesterday', s2: 'rebrew-toast', s3: 'rebrew', s4: 'timer-ready', s5: 'timer-010', s6: 'timer-060', s7: 'summary' };
   const RINGS = {
     s1: [{ r: [14, 216, 135, 44], at: 14.0, off: 14.85 }],
-    s2: [{ r: [97.5, 652.5, 195, 62.5], at: 15.35 }],
+    s2: [{ r: [108, 719, 174, 0], at: 15.35 }], // h = 0: an underline under the toast (a box around it ran through 320.0 just above)
     s3: [{ r: [33, 406, 324, 44], at: 16.75, off: 17.35 }],
-    s4: [{ r: [16, 349.6, 358, 48], at: 19.8 }], // the first pour only: four rows in one second are too many to read
+    s4: [{ r: [16, 349.6, 358, 48], at: 19.8 }], // the first pour only
     s5: [{ r: [16, 257.6, 358, 78], at: 20.9 }],
     s6: [{ r: [16, 257.6, 358, 78], at: 22.3 }],
     s7: [{ r: [252, 220, 120, 58], at: 25.6 }],
   };
-  const TAPS = { s1: { p: [138, 238], at: 14.8 }, s3: { p: [292, 428], at: 17.3 } }; // on the link's arrow and the button's empty right side, clear of the words
+  const TAPS = { s1: { p: [138, 238], at: 14.8 }, s3: { p: [292, 428], at: 17.3 } };
 
-  // A = the front two-shot (slow push from the top, so the wall above their heads stays for the title),
-  // B = the counter close-up (slow push from the middle), F = the two faces.
-  const SHOTS = [
-    { t0: 0.0, t1: 1.5, pic: 'k01', cam: 'A' },
-    { t0: 1.5, t1: 2.5, pic: 'k02', cam: 'B' },
-    { t0: 2.5, t1: 3.0, pic: 'k03', cam: 'F' },
-    { t0: 3.0, t1: 4.0, pic: 'k04', cam: 'A' },
-    { t0: 4.0, t1: 5.5, pic: 'k05', cam: 'B' },
-    { t0: 5.5, t1: 6.0, pic: 'k03', cam: 'F' },
-    { t0: 6.0, t1: 7.5, pic: 'k06', cam: 'A' },
-    { t0: 7.5, t1: 9.0, pic: 'k07', cam: 'B' },
-    { t0: 9.0, t1: 10.5, pic: 'k03', cam: 'F' },
-    { t0: 10.5, t1: 13.0, pic: 'k08', cam: 'A' },
-    { t0: 13.0, t1: 15.0, app: 's1' },
-    { t0: 15.0, t1: 16.5, app: 's2' },
-    { t0: 16.5, t1: 17.5, app: 's3' },
-    { t0: 17.5, t1: 18.5, pic: 'k09', cam: 'B' },
-    { t0: 18.5, t1: 19.5, pic: 'k10', cam: 'B' },
-    { t0: 19.5, t1: 20.5, app: 's4' },
-    { t0: 20.5, t1: 22.0, pic: 'k11', cam: 'B', app: 's5', span: [20.5, 23.5] }, // one picture, one push over both pours (only the timer card changes on 22.0)
-    { t0: 22.0, t1: 23.5, pic: 'k11', cam: 'B', app: 's6', span: [20.5, 23.5], gap: '50초 뒤' },
-    { t0: 23.5, t1: 25.0, pic: 'k12', cam: 'A' },
-    { t0: 25.0, t1: END, app: 's7', fade: 4 / FPS },
-  ];
-  const CAM = { A: { o: [540, 0], z: [1.0, 1.03] }, B: { o: [540, 960], z: [1.0, 1.025] }, F: { o: [540, 760], z: [1.0, 1.015] } };
-
+  // ── words ──────────────────────────────────────────────────────────────────────────────────────────────
   const STEPS = [
     { t: 0.0, t1: 1.5, text: '어제처럼 한 잔만' },
     { t: 1.5, t1: 3.0, text: '① 원두 담기' },
@@ -173,75 +182,227 @@
     { t: 19.5, t1: 20.5, who: '하루', lines: ['넌 읽고', '난 부을게'] },
     { t: 20.5, t1: 22.0, who: '소담', lines: ['뜸은 40g까지'] },
     { t: 22.0, t1: 23.5, who: '소담', lines: ['총 165g까지!'] },
-    { t: 25.0, t1: END, lines: ['하루의 최근 7일'] },
+    { t: 25.0, t1: END, lines: ['하루의 최근 7일'], wide: true }, // the plate also covers the app's own header behind it
   ];
   const BUBS = [{ id: '#bubS', t: 10.5, t1: 12.0 }, { id: '#bubH', t: 12.0, t1: 13.0 }];
-  const TAG = (t) => {
-    const s = SHOTS.find((x) => t >= x.t0 && t < x.t1);
-    if (t >= END) return '가상 캐릭터 하루 · 소담 · AI 이미지 · 예시 기록';
-    if (s && s.app && s.pic) return 'AI 이미지 · 앱 화면은 실제 캡처 · 타이머 일부 장면';
-    if (s && s.app) return '앱 화면은 실제 캡처 · 예시 기록';
-    return t < 3.0 ? '가상 캐릭터 하루 · 소담 · AI 이미지 · 예시 기록' : '가상 캐릭터 · AI 이미지';
+  const FULL = '가상 캐릭터 하루 · 소담 · AI 이미지 · 예시 기록';
+  const TAGS = (fr, sh) => {               // [bottom line, line above it or '']
+    if (fr < 90 || fr >= FEND + END_FADE) return [FULL, ''];
+    if (sh && sh.cap === 's5' || sh && sh.cap === 's6') return ['AI 이미지 · 앱 화면은 실제 캡처 · 예시 기록', '']; // one line: a second one would sit on the 뜸 들이기 row
+    if (sh && sh.cap) return ['앱 화면은 실제 캡처 · 예시 기록', '가상 캐릭터 · AI 이미지'];
+    return ['가상 캐릭터 · AI 이미지', ''];
   };
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const lerp = (a, b, u) => a + (b - a) * u;
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const css = (el, o) => { for (const k in o) el.style[k] = typeof o[k] === 'number' ? o[k] + 'px' : o[k]; };
 
-  // build: one scene per shot
-  const root = $('#scenes');
-  const fit = (a, box) => {
-    const [x0, y0, x1, y1] = a.r, w = x1 - x0, h = y1 - y0;
-    const s = Math.min(box.w / w, box.h / h, 3.0);
-    return { s, w: w * s, h: h * s, x: box.x + (box.w - w * s) / 2, y: box.y };
-  };
-  SHOTS.forEach((sh, i) => {
-    sh.next = SHOTS[i + 1];
-    const sc = document.createElement('div'); sc.className = 'scene'; sc.id = 'sc' + i;
-    if (sh.pic) { const im = new Image(); im.className = 'pic'; im.alt = ''; im.src = `assets/trend/${sh.pic}.webp`; sc.appendChild(im); sh.el = im; }
-    else { const im = new Image(); im.className = 'bgblur'; im.alt = ''; im.src = 'assets/trend/bg-blur.webp'; sc.appendChild(im); }
-    if (sh.app) {
-      const a = APP[sh.app], g = fit(a, a.inset ? INSET : BOX);
-      const card = document.createElement('div'); card.className = 'card'; css(card, { left: g.x, top: g.y, width: g.w, height: g.h });
-      const im = new Image(); im.alt = ''; im.src = `assets/reel-trend/${a.src}.webp`;
-      css(im, { width: 390 * g.s, left: -a.r[0] * g.s, top: -a.r[1] * g.s }); card.appendChild(im);
-      sh.rings = (RINGS[sh.app] || []).map((rg) => {
-        const el = document.createElement('div'); el.className = 'ring'; const pad = 8;
-        css(el, { left: (rg.r[0] - a.r[0]) * g.s - pad, top: (rg.r[1] - a.r[1]) * g.s - pad, width: rg.r[2] * g.s + 2 * pad, height: rg.r[3] * g.s + 2 * pad });
-        card.appendChild(el); return { el, ...rg };
-      });
-      const tp = TAPS[sh.app];
-      if (tp) { const el = document.createElement('div'); el.className = 'tap'; css(el, { left: (tp.p[0] - a.r[0]) * g.s, top: (tp.p[1] - a.r[1]) * g.s }); card.appendChild(el); sh.tap = { el, at: tp.at }; }
-      sc.appendChild(card);
+  // ── WebGL ──────────────────────────────────────────────────────────────────────────────────────────────
+  const cv = $('#gl');
+  const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false, premultipliedAlpha: false });
+  const VS = `#version 300 es
+  in vec2 p; out vec2 v; void main() { v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+  // separable blur; with dep bound and aware = 1 it leaves out samples clearly nearer than the centre (no halo of the face on the wall behind it)
+  const BLUR = `#version 300 es
+  precision highp float; in vec2 v; out vec4 o; uniform sampler2D t, dep; uniform vec2 dir; uniform float sig, aware;
+  void main() {
+    float dc = texture(dep, v).r; vec4 a = vec4(0.0); float w = 0.0; int r = int(ceil(sig * 2.5));
+    for (int i = -24; i <= 24; i++) {
+      if (abs(i) > r) continue;
+      vec2 uv = v + dir * float(i); float k = exp(-float(i * i) / (2.0 * sig * sig));
+      k *= mix(1.0, smoothstep(dc + 0.14, dc + 0.05, texture(dep, uv).r), aware);
+      a += k * texture(t, uv); w += k;
     }
-    root.appendChild(sc); sh.sc = sc;
-  });
+    o = a / max(w, 1e-4);
+  }`;
+  const SCENE = `#version 300 es
+  precision highp float; in vec2 v; out vec4 o;
+  uniform sampler2D img, b1, b2, b3, dep, depb, capA, capB;
+  uniform vec2 res, look, P; uniform float z, k, focus, blur, alpha, march;
+  uniform float capOn, capMix, rad; uniform mat3 Hc;
+  uniform vec4 ring0, ring1; uniform float ringA0, ringA1; uniform vec3 tap;
+  const vec2 IMG = vec2(1024.0, 1536.0);
+  vec2 uvOf(vec2 q) { return vec2((q.x + 100.0) / 1.25 / IMG.x, 1.0 - q.y / 1.25 / IMG.y); }
+  float D(vec2 q) { return texture(dep, uvOf(q)).r; }
+  vec2 inv(vec2 s, float L) { return look + (s - vec2(540.0, 960.0) - L * P) / (z * (1.0 + k * L)); }
+  float sdBox(vec2 p, vec2 h, float r) { vec2 d = abs(p) - h + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
+  const vec3 CLAY = vec3(180.0, 83.0, 42.0) / 255.0;
+  void main() {
+    vec2 s = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y) / res * vec2(1080.0, 1920.0);
+    vec2 q = inv(s, 0.0);
+    if (march > 0.5) {                       // first surface hit, nearest to farthest: near things hide far things
+      const int N = 40; float Lp = 1.0; float dp = D(inv(s, 1.0)) - 1.0;
+      for (int i = 1; i <= N; i++) {
+        float L = 1.0 - float(i) / float(N); vec2 qi = inv(s, L); float di = D(qi) - L;
+        if (di >= 0.0) { float u = dp / (dp - di); q = inv(s, mix(Lp, L, u)); break; }
+        Lp = L; dp = di; q = qi;
+      }
+    }
+    vec2 uv = uvOf(q);
+    float dB = texture(depb, uv).r;          // softened depth for the blur amount: no hard seam where sharp meets soft
+    float rImg = blur * abs(dB - focus) / (1.25 * z);   // blur radius in keyframe px
+    vec3 c0 = texture(img, uv).rgb, c1 = texture(b1, uv).rgb, c2 = texture(b2, uv).rgb, c3 = texture(b3, uv).rgb;
+    vec3 col = rImg < 1.5 ? mix(c0, c1, rImg / 1.5) : rImg < 3.0 ? mix(c1, c2, (rImg - 1.5) / 1.5) : mix(c2, c3, clamp((rImg - 3.0) / 3.0, 0.0, 1.0));
+    if (capOn > 0.5) {                       // the real capture on the green glass, through the glass's own perspective
+      vec3 h = Hc * vec3((q.x + 100.0) / 1.25, q.y / 1.25, 1.0); vec2 css = h.xy / h.z;
+      float fw = max(fwidth(css.x), 1e-4);  // CSS px per output px
+      float sd = sdBox(css - vec2(195.0, 403.5), vec2(194.6, 403.1), rad);
+      float g = c0.g - max(c0.r, c0.b);
+      float key = smoothstep(0.18, 0.42, g);
+      float m = clamp(0.5 - (sd - 3.0) / fw, 0.0, 1.0) * key;               // the capture may run 3 CSS px past the fitted glass, wherever it is still green
+      if (sd < 8.0 && g > 0.0) col.g = min(col.g, max(col.r, col.b) + 0.02);   // no green fringe on the bezel
+      vec2 cu = vec2(css.x / 390.0, 1.0 - css.y / 807.0);
+      vec3 sc = mix(texture(capA, cu).rgb, texture(capB, cu).rgb, capMix);
+      sc += 0.04 * (1.0 - smoothstep(0.0, 6.0, css.x));                      // a faint glass sheen on the left edge
+      float ro = 0.0;                                                          // rings: 5 px, 8 px clear of the region
+      for (int i = 0; i < 2; i++) {
+        vec4 R = i == 0 ? ring0 : ring1; float a = i == 0 ? ringA0 : ringA1; if (a <= 0.0) continue;
+        float pad = 8.0 * fw;
+        float e = R.w <= 0.0 ? length(css - vec2(clamp(css.x, R.x, R.x + R.z), R.y)) / fw          // a 5 px underline
+                             : abs(sdBox(css - (R.xy + R.zw * 0.5), R.zw * 0.5 + pad, 16.0 * fw)) / fw;
+        ro = max(ro, a * clamp(3.0 - e, 0.0, 1.0));
+      }
+      sc = mix(sc, CLAY, ro);
+      if (tap.z > 0.0) {                                                       // the tap: 46 px, a 4 px ring around a light fill
+        float e = length(css - tap.xy) / fw;
+        sc = mix(sc, CLAY, tap.z * 0.34 * clamp(23.5 - e, 0.0, 1.0));
+        sc = mix(sc, CLAY, tap.z * clamp(1.0 - abs(e - 21.0) + 1.0, 0.0, 1.0));
+      }
+      col = mix(col, sc, m);
+    }
+    o = vec4(col, alpha);
+  }`;
+  const prog = (fs) => {
+    const p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+      const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+    return { p, u };
+  };
+  const pBlur = prog(BLUR), pScene = prog(SCENE);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const tex = (src, w, h, mip) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (src) { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); if (mip) gl.generateMipmap(gl.TEXTURE_2D); }
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    return t;
+  };
+  const FB = gl.createFramebuffer();
+  const blurred = (t, dep, sig, aware) => {
+    const W = 1024, H = 1536, a = tex(null, W, H), b = tex(null, W, H);
+    gl.useProgram(pBlur.p); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+    gl.uniform1i(pBlur.u.t, 0); gl.uniform1i(pBlur.u.dep, 1); gl.uniform1f(pBlur.u.sig, sig); gl.uniform1f(pBlur.u.aware, aware);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, dep);
+    for (const [src, dst, dir] of [[t, a, [1 / W, 0]], [a, b, [0, 1 / H]]]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, FB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dst, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src);
+      gl.uniform2f(pBlur.u.dir, dir[0], dir[1]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(a); return b;
+  };
+  const load = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('load ' + src)); im.src = src; });
+
+  // pictures: kNN + depth dNN (in the phone inserts the glass and bezel are one flat plane); blur levels built on first use
+  const PICS = [...new Set(SHOTS.map((s) => s.pic))];
+  const HAS_DEPTH = () => true;
+  const RAW = {}, BUILT = {}, CAPTEX = {};
+  let SCREENS = {};
+  let flatDepth = null;
+  const build = (p) => {
+    if (BUILT[p]) return BUILT[p];
+    const r = RAW[p], ti = tex(r.im), td = r.dp ? tex(r.dp) : flatDepth;
+    const tdb = r.dp ? blurred(td, td, 3.0, 0) : flatDepth;
+    const lev = r.dp ? [blurred(ti, td, 0.75, 1), blurred(ti, td, 1.5, 1), blurred(ti, td, 3.0, 1)] : [ti, ti, ti];
+    return (BUILT[p] = { ti, td, tdb, lev });
+  };
+
+  // homography: four image px corners → CSS px of the capture (row-major), solved once per screen
+  const homog = (src, dst) => {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [X, Y] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -X * x, -X * y]); b.push(X);
+      A.push([0, 0, 0, x, y, 1, -Y * x, -Y * y]); b.push(Y);
+    }
+    for (let c = 0; c < 8; c++) {           // Gauss–Jordan
+      let piv = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+      [A[c], A[piv]] = [A[piv], A[c]]; [b[c], b[piv]] = [b[piv], b[c]];
+      for (let r = 0; r < 8; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let j = c; j < 8; j++) A[r][j] -= f * A[c][j]; b[r] -= f * b[c]; }
+    }
+    const h = b.map((v, i) => v / A[i][i]);
+    return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+  };
+
+  const camAt = (keys, fr) => {
+    if (fr <= keys[0][0]) return keys[0].slice(1, 9);
+    for (let i = 1; i < keys.length; i++) {
+      const a = keys[i - 1], b = keys[i];
+      if (fr <= b[0]) {
+        const e = EASE[b[9] || 'L'](clamp((fr - a[0]) / (b[0] - a[0])));
+        return a.slice(1, 9).map((v, j) => v + (b[j + 1] - v) * e);
+      }
+    }
+    return keys[keys.length - 1].slice(1, 9);
+  };
+  const ringAlpha = (rg, fr) => {
+    const a = F(rg.at), on = clamp((fr - a + 1) / 5);            // 5-frame fade in
+    return rg.off ? on * (1 - clamp((fr - F(rg.off) + 1) / 3)) : on; // 3-frame fade out
+  };
+  const tapAlpha = (tp, fr) => { const d = fr - F(tp.at); return d < 0 ? 0 : d < 2 ? (d + 1) / 2 : 1 - clamp((d - 1) / 4); }; // 2 in, 4 out
+
+  function draw(sh, fr, alpha) {
+    const B = build(sh.pic), U = pScene.u;
+    const [z, lx, ly, px, py, k, focus, blur] = camAt(sh.keys, Math.min(fr, sh.f1 - 1));
+    gl.useProgram(pScene.p);
+    const bind = (i, name, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(U[name], i); };
+    bind(0, 'img', B.ti); bind(1, 'b1', B.lev[0]); bind(2, 'b2', B.lev[1]); bind(3, 'b3', B.lev[2]); bind(4, 'dep', B.td); bind(5, 'depb', B.tdb);
+    gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.look, lx, ly); gl.uniform2f(U.P, px, py);
+    gl.uniform1f(U.z, z); gl.uniform1f(U.k, k); gl.uniform1f(U.focus, focus); gl.uniform1f(U.blur, blur); gl.uniform1f(U.alpha, alpha);
+    gl.uniform1f(U.march, HAS_DEPTH(sh.pic) && (px || py || k) ? 1 : 0);
+    if (sh.cap) {
+      const S = SCREENS[sh.pic];
+      const second = sh.mix && fr >= sh.mix[1] ? sh.mix[0] : null;
+      const mixU = second ? EASE.I(clamp((fr - sh.mix[1] + 1) / sh.mix[2])) : 0;
+      bind(6, 'capA', CAPTEX[sh.cap]); bind(7, 'capB', CAPTEX[second || sh.cap]);
+      gl.uniform1f(U.capOn, 1); gl.uniform1f(U.capMix, mixU); gl.uniform1f(U.rad, S.radius_css);
+      const h = S.H; gl.uniformMatrix3fv(U.Hc, false, [h[0], h[3], h[6], h[1], h[4], h[7], h[2], h[5], h[8]]);
+      // rings and taps of whichever capture is showing (after a screen dissolve: the new one's)
+      const cur = mixU >= 1 ? second : sh.cap;
+      const rs = (RINGS[cur] || []).filter((rg) => fr >= F(rg.at) - 1 && fr >= sh.f0);
+      const fade = cur === sh.cap ? 1 - mixU : 1;                      // the old screen's ring goes with the old screen
+      const R = [0, 1].map((i) => rs[i] ? [rs[i].r, fade * ringAlpha(rs[i], fr)] : [[0, 0, 0, 0], 0]);
+      gl.uniform4f(U.ring0, ...R[0][0]); gl.uniform1f(U.ringA0, R[0][1]); gl.uniform4f(U.ring1, ...R[1][0]); gl.uniform1f(U.ringA1, R[1][1]);
+      const tp = TAPS[cur]; gl.uniform3f(U.tap, tp ? tp.p[0] : 0, tp ? tp.p[1] : 0, tp ? tapAlpha(tp, fr) : 0);
+    } else { bind(6, 'capA', flatDepth); bind(7, 'capB', flatDepth); gl.uniform1f(U.capOn, 0); gl.uniform1f(U.ringA0, 0); gl.uniform1f(U.ringA1, 0); gl.uniform3f(U.tap, 0, 0, 0); }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
 
   let lastCap = null, lastStep = null;
   async function seek(t) {
-    SHOTS.forEach((sh) => {
-      // a shot stays under the next one while that one dissolves in (the summary under the end card, K12 under the summary): no black frame
-      const hold = sh.t1 === END ? 4 / FPS : (sh.next && sh.next.fade) || 0;
-      const on = t >= sh.t0 && t < sh.t1 + hold;
-      sh.sc.style.visibility = on ? 'visible' : 'hidden';
-      if (!on) return;
-      sh.sc.style.opacity = sh.fade ? clamp((t - sh.t0) / sh.fade) : 1;
-      if (sh.el && sh.cam) {
-        const [a, b] = sh.span || [sh.t0, sh.t1], c = CAM[sh.cam], u = clamp((t - a) / (b - a));
-        sh.el.style.transformOrigin = `${c.o[0] + 100}px ${c.o[1]}px`;
-        sh.el.style.transform = `scale(${lerp(c.z[0], c.z[1], u)})`; // constant speed, from the cut on: no ease, no shake
-      }
-      (sh.rings || []).forEach((rg) => { rg.el.style.opacity = clamp((t - rg.at) / 0.15) * (rg.off ? 1 - clamp((t - rg.off) / 0.1) : 1); });
-      if (sh.tap) { const d = t - sh.tap.at; sh.tap.el.style.opacity = d >= 0 && d < 0.3 ? 1 - clamp((d - 0.15) / 0.15) : 0; }
-    });
+    const fr = Math.round(t * FPS);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const i = SHOTS.findIndex((s) => fr >= s.f0 && fr < s.f1), sh = SHOTS[i] || SHOTS[SHOTS.length - 1];
+    if (sh.fadeIn && fr - sh.f0 < sh.fadeIn) {   // dissolve: the outgoing shot stays on its last key underneath (no black frame)
+      draw(SHOTS[i - 1], sh.f0 - 1, 1);
+      draw(sh, fr, EASE.I((fr - sh.f0 + 1) / sh.fadeIn));
+    } else draw(sh, fr, 1);
 
     $('#title').style.visibility = t >= TITLE[0] && t < TITLE[1] ? 'visible' : 'hidden';
     const st = STEPS.find((x) => t >= x.t && t < x.t1);
     if (st !== lastStep) { $('#step').textContent = st ? st.text : ''; $('#step').classList.toggle('dots', !!(st && st.dots)); lastStep = st; }
     $('#step').style.visibility = st ? 'visible' : 'hidden';
     $('#step').style.top = (t >= TITLE[0] && t < TITLE[1]) ? '428px' : '270px';
-
     const cp = CAPS.find((x) => t >= x.t && t < x.t1);
     if (cp !== lastCap) {
       $('#cap .who').textContent = cp && cp.who ? cp.who : '';
@@ -250,29 +411,40 @@
       lastCap = cp;
     }
     $('#cap').style.visibility = cp ? 'visible' : 'hidden';
+    $('#cap').classList.toggle('boxed', !!sh.cap);
+    $('#cap').classList.toggle('wide', !!(cp && cp.wide));
     BUBS.forEach((b) => { $(b.id).style.visibility = t >= b.t && t < b.t1 ? 'visible' : 'hidden'; });
-
     const end = $('#end');
-    end.style.visibility = t >= END ? 'visible' : 'hidden';
-    end.style.opacity = clamp((t - END) / (4 / FPS));
-    const gs = SHOTS.find((x) => x.gap && t >= x.t0 && t < x.t1);
-    $('#gap').style.visibility = gs ? 'visible' : 'hidden';
-    if (gs) $('#gap').textContent = '⏱ ' + gs.gap;
-    $('#tag').textContent = TAG(t);
+    end.style.visibility = fr >= FEND ? 'visible' : 'hidden';
+    end.style.opacity = EASE.I(clamp((fr - FEND + 1) / END_FADE));
+    $('#gap').style.visibility = sh.gap && fr < FEND ? 'visible' : 'hidden';
+    if (sh.gap) $('#gap').textContent = '⏱ ' + sh.gap;
+    const [t1, t2] = TAGS(fr, fr < FEND + END_FADE ? sh : null);
+    $('#tag').textContent = t1; $('#tag2').textContent = t2; $('#tag2').style.visibility = t2 ? 'visible' : 'hidden';
   }
 
   async function ready() {
-    const text = $('#stage').textContent + STEPS.map((s) => s.text).join('') + CAPS.map((c) => (c.who || '') + c.lines.join('')).join('')
-      + '가상 캐릭터 하루 소담 AI 이미지 예시 기록 앱 화면은 실제 캡처 타이머 일부 장면 · ①②③…!? ⏱ 50초 뒤';
-    const loads = [];
-    for (const w of [600, 650, 700, 750, 800, 850, 900]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
-    await Promise.all(loads);
+    const text = $('#stage').textContent + STEPS.map((s) => s.text).join('') + CAPS.map((c) => (c.who || '') + c.lines.join(''))
+      + FULL + '가상 캐릭터 AI 이미지 예시 기록 앱 화면은 실제 캡처 타이머 일부 장면 · ①②③…!? ⏱ 50초 뒤';
+    await Promise.all([600, 650, 700, 750, 800, 850, 900].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, text)));
     await document.fonts.ready;
-    await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+    SCREENS = await (await fetch('assets/trend/screens.json')).json();
+    for (const k in SCREENS) SCREENS[k].H = homog(SCREENS[k].quad, [[0, 0], [390, 0], [390, 807], [0, 807]]);
+    const flat = document.createElement('canvas'); flat.width = flat.height = 1; const fx = flat.getContext('2d'); fx.fillStyle = 'rgb(191,191,191)'; fx.fillRect(0, 0, 1, 1);
+    flatDepth = tex(flat);
+    await Promise.all([
+      ...PICS.map(async (p) => { const [im, dp] = await Promise.all([load(`assets/trend/${p}.webp`), HAS_DEPTH(p) ? load(`assets/trend/d${p.slice(1)}.webp`) : null]); RAW[p] = { im, dp }; }),
+      ...Object.entries(CAPS_SRC).map(async ([k, n]) => { CAPTEX[k] = tex(await load(`assets/reel-trend/${n}.webp`), 0, 0, true); }),
+    ]);
+    PICS.forEach(build);
     await seek(0);
   }
 
-  window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready(), cues: { BEAT, END, SHOTS: SHOTS.map(({ t0, t1, pic, app }) => ({ t0, t1, pic, app })), STEPS, CAPS, BUBS, RINGS, TAPS } };
+  // for review scripts: the camera of the shot on screen at frame fr (the outgoing one under a dissolve is not included)
+  const cam = (fr) => { const sh = SHOTS.find((s) => fr >= s.f0 && fr < s.f1) || SHOTS[SHOTS.length - 1];
+    const [z, lx, ly, px, py, k, focus, blur] = camAt(sh.keys, Math.min(fr, sh.f1 - 1)); return { pic: sh.pic, f0: sh.f0, z, look: [lx, ly], P: [px, py], k, focus, blur }; };
+  window.REEL = { duration: DURATION, fps: FPS, seek, cam, ready: ready(),
+    cues: { BEAT, END, SHOTS: SHOTS.map(({ f0, f1, pic, cap }) => ({ t0: f0 / FPS, t1: f1 / FPS, pic, cap })), STEPS, CAPS, BUBS, RINGS, TAPS } };
 
   if (!RENDER) {
     const fitStage = () => {

@@ -20,6 +20,8 @@
 - **7편 · 트렌드: 합이 0인 둘**(30.0초): 2026년 10월 말부터 숏폼에서 퍼진 '합이 0인 둘' 커피 대참사 밈의 형식(무표정 · 단계마다 사고 · 카메라를 멍하니)을
   하루와 새 친구 소담의 연말 홈파티 핸드드립으로. 계량컵 둘 → 필터 두 겹 → 물줄기 둘 → "…적어 뒀다" → 실제 앱의 `이 레시피로 다시 추출` → 핸드드립 타이머의
   붓기 가이드로 "넌 읽고 난 부을게" → 주간 요약. 조사는 `TREND-2026-12.md`, `reel-trend.html`, `STORYBOARD-trend.md`, `PROMPTS-trend.md`
+  v2(입체감 · 연결, Codex 고도화): 키프레임마다 깊이 지도를 깔고 WebGL로 시차 · 돌리 · 초점 이동을 거는 2.5D 카메라, 컷을 넘어 이어지는 카메라 움직임,
+  앱 화면은 소담이 든 폰의 초록 화면(Codex 새 원화 K13–K16)에 실제 캡처를 원근 그대로 얹음. `STORYBOARD-trend-v2-codex.md`, `REVIEW-codex-trend-3d-r*.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -41,9 +43,10 @@
 | `carousel-ps2.html`, `assets/ps2/`, `PROMPTS-ps2.md`, `scripts/render-slides.js` | 캐러셀 "2000년대 게임 속 하루"(7장, 4:5 · 9:16). 하루(4편 그림 캐스트 A)를 PS2 시절 3D 게임풍으로 Codex가 그린 서울 장면 6장 + 실제 앱 기록 화면. 프롬프트 · 자막 · 캡션은 `PROMPTS-ps2.md`, 완성본은 `out/ps2/` |
 | `reel-ps2.html`, `audio/cues-ps2.json`, `STORYBOARD-ps2-v3.md`, `REVIEW-codex-ps2-v*.md`, `PICK-codex-ps2-bgm.md`, `REVIEW-codex-ps2-audio*.md` | 6편 v3: Codex가 그린 여름 골목 · 뒷모습 걷기 스프라이트 · 초록 화면 폰 · 실내 키프레임 34장(`assets/ps2/v3/`), 폰 화면 아래 실제 앱 캡처(`assets/ps2/v3/scr-*.webp`, 예시 원두명), 대화 상자 · 미니맵 · 목표 · 미션 완료 카드, 실제 앱 엔드카드(`assets/ps2/app-*.webp`). v1 · v2 연출안은 `STORYBOARD-ps2-v2.md` |
 | `scripts/ps2-cutout.py`, `scripts/ps2-motion.py` | 6편 v3 소재 만들기: 걷기 스프라이트 · 폰 키잉과 앱 캡처 맞춤 / 실내 키프레임 사이 광학 흐름 모핑 프레임과 알파 크롭(`assets/ps2/v3/mo/`, `motion.js`; 캐릭터 둘레가 흔들리지 않게 하는 방법은 `STORYBOARD-ps2-v3.md` 움직임). OpenCV 필요 |
-| `TREND-2026-12.md`, `BRIEF-trend.md`, `STORYBOARD-trend*.md`, `PROMPTS-trend.md`, `REVIEW-codex-trend-v*.md` | 7편의 트렌드 조사(출처 · 고른 이유) · 브리프 · 최종 콘티(와 Codex 제안) · 키프레임 프롬프트와 게시글 캡션 · Codex 검수 |
-| `reel-trend.html`, `assets/trend/`, `scripts/capture-trend.js`, `scripts/prep-trend.py`, `assets/reel-trend/` | 7편 타임라인. Codex가 그린 키프레임 12장(WebP, 기준 장면 K01을 편집해 같은 부엌 · 인물 · 조명)과 블러 배경, 게스트 모드 캡처(예시 원두, 핸드드립 20.0g · 93°C · 2:45 · 320g, 12월 14–20일 예시 기록)를 3배 크기 그대로 잘라 크게 보여 준다 |
-| `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 직접 작곡 · 합성한 120 BPM 홀리데이 라운지(세 번의 '멍'에서 잔향까지 끊김)와 원두 · 필터 · 물 · 잔 효과음 → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
+| `TREND-2026-12.md`, `BRIEF-trend.md`, `STORYBOARD-trend*.md`, `PROMPTS-trend.md`, `REVIEW-codex-trend-*.md` | 7편의 트렌드 조사(출처 · 고른 이유) · 브리프 · 최종 콘티(v1 · v2와 Codex 제안, v2 연출안은 `STORYBOARD-trend-v2-codex.md`) · 키프레임 프롬프트(K01–K16)와 게시글 캡션 · Codex 검수(v1은 `-v*`, v2 입체감은 `-3d-r*`) |
+| `reel-trend.html`, `assets/trend/`, `scripts/capture-trend.js`, `scripts/prep-trend.py`, `assets/reel-trend/` | 7편 타임라인(v2: WebGL 2.5D 카메라). Codex가 그린 키프레임 `kNN.webp`(K01–K10 · K12 · K13–K16, 기준 장면 K01을 편집해 같은 부엌 · 인물 · 조명, K11은 v1에서만 써서 지움)와 깊이 지도 `dNN.webp`, 폰 초록 화면의 네 모서리 `screens.json`, 게스트 모드 캡처(예시 원두, 핸드드립 20.0g · 93°C · 2:45 · 320g, 12월 14–20일 예시 기록, 3배 크기 WebP)를 폰 화면에 원근 그대로 얹는다 |
+| `scripts/depth-trend.py`, `scripts/screens-trend.py` | 7편 v2: 키프레임 → 깊이 지도(Depth Anything V2 Small ONNX, 좌우 반전 평균 · 가이드 필터 · 폰 유리는 한 평면, 모델은 커밋하지 않음: fabio-sim/Depth-Anything-ONNX 릴리스 v2.0.0의 `depth_anything_v2_vits.onnx`, Apache-2.0), 초록 화면 → 네 모서리와 배율 |
+| `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 직접 작곡 · 합성한 120 BPM 홀리데이 라운지(세 번의 '멍'에서 잔향까지 끊김)와 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
@@ -90,6 +93,8 @@ node store/reels/scripts/render.js store/reels/out/reel-ps2-silent.mp4 --page=re
 # 7편 (Codex가 그린 키프레임 → assets/trend/, 핸드드립 게스트 모드 캡처)
 node store/reels/scripts/capture-trend.js                             # → assets/shots-trend (3x, 타이머는 1초마다)
 python3 store/reels/scripts/prep-trend.py                             # 영상에 쓰는 7장 → assets/reel-trend (3x 그대로 WebP)
+python3 store/reels/scripts/depth-trend.py MODEL.onnx KEYFRAME_DIR   # v2 깊이 지도 → assets/trend/dNN.webp (KEYFRAME_DIR은 Codex 원본 kNN.png, 커밋하지 않음)
+python3 store/reels/scripts/screens-trend.py SRC_DIR store/reels/assets/trend/screens.json k13 k14 k15 k16   # 폰 초록 화면의 네 모서리
 node store/reels/scripts/render.js store/reels/out/reel-trend-silent.mp4 --page=reel-trend.html
 
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀

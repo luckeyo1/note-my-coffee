@@ -1,7 +1,7 @@
 # 7편 키프레임 프롬프트 · 게시글 캡션
 
 그림은 Codex 이미지 생성(`codex exec -i 입력.png`, 세로 1024×1536)으로 만들었다. K01만 새로 그리고, 나머지는 모두 이미 만든 장을 편집해
-같은 부엌 · 인물 · 조명을 이어 간다(편집 원본은 각 항목). 결과 PNG는 WebP로 바꿔 `assets/trend/`에 두었다(`bg-blur.webp`는 K08을 흐리고 어둡게 한 앱 장면 배경).
+같은 부엌 · 인물 · 조명을 이어 간다(편집 원본은 각 항목). 결과 PNG는 WebP로 바꿔 `assets/trend/`에 두었다. v2에서 K11은 K15로 바뀌어 영상에 쓰지 않는다(K15를 그릴 때의 편집 원본으로만 썼다).
 인물은 우리 캐릭터 하루와 새로 만든 친구 소담(가상 인물)이다. 실존 인물 · 기존 작품 · 특정 스튜디오를 닮지 않게 하라는 조건을 모든 프롬프트에 넣었다.
 
 ## K01 · 기준 장면
@@ -112,7 +112,7 @@ Edit the attached image (the counter close-up) keeping its exact camera, framing
 Edit the attached image (the counter close-up) keeping its exact camera, framing, teal cone dripper, glass server, brass tray and background. Now there is exactly ONE ivory paper filter, seated neatly and flush inside the teal cone (a single rim, one folded seam, no second filter). Haru's cream cable-knit hand from the LEFT edge has just pressed it into place with two fingers. Sodam's pine-green knit hand from the RIGHT edge calmly holds the handle of the glass server, steadying it. Clean, dry tray. Calm and orderly.
 ```
 
-### K11 · B · 한 줄기 드립, 소담은 폰
+### K11 · B · 한 줄기 드립, 소담은 폰 (v1만, v2는 K15)
 
 편집: K10, 연속성 참조 K07
 
@@ -127,6 +127,45 @@ Edit the FIRST attached image (the counter close-up with one paper filter) keepi
 ```
 Edit the attached image keeping its exact camera, framing and both people. Replace the grinder and the two cups of beans: on the brass tray now stands a clear glass coffee server with a little brewed coffee left in the bottom. Haru and Sodam each hold a small ivory coffee cup half-filled with black coffee by its handle at the same height in the centre, rims almost touching in a quiet toast. They glance sideways at each other with the tiniest closed-mouth smiles (still restrained). No steam clouds, just a faint wisp.
 ```
+
+## K13–K16 · v2 폰 인서트 (실제 캡처를 얹을 초록 화면)
+
+v2(입체감 · 연결)에서 Codex 연출안(`STORYBOARD-trend-v2-codex.md` 6절)대로 새로 그렸다. 앱 화면은 AI가 그리지 않는다: 유리는 평평한 순수 초록(#00FF00)으로만
+그리게 하고, `scripts/screens-trend.py`가 초록 영역의 네 변을 직선으로 맞춰 네 모서리를 찾으면(`assets/trend/screens.json`) `reel-trend.html`이
+실제 캡처(390×807 CSS px)를 그 원근 그대로 얹는다. 얼굴이 나오지 않는 컷이라 공통 블록을 아래 것으로 바꿨다(`mk2.sh`: 본문 + 공통 + 출력 줄).
+
+```
+LOOK: the same warm cinematic 3D animated-film still as the attached image(s): same kitchen, warm pendant light from the upper left, cool blue window rim from the right, amber Christmas-tree bokeh on the left, oak counter, tactile knit textures, gentle film grain. Visible clothing must match: Sodam's pine-green chunky knit sleeve (brick-red quilted vest edge if visible), Haru's cream cable-knit sleeve. Original designs; no resemblance to any existing film, studio style, character or celebrity.
+PHONE: a plain matte navy smartphone with rounded corners and a narrow navy bezel, no logo. Its whole active display is ONE flat, uniform, pure green (#00FF00) area with crisp straight edges — no glare, no gradient, no notch, no icons, no UI. It will be replaced by a real screen later, so keep fingers off the green.
+NO TEXT: no letters, numerals, logos, symbols, labels, UI, watermark or speech bubbles anywhere.
+```
+
+### K13 · 소담 쪽에서 본 폰 앞면 — 입력 K08 + K11 · 13.0–15.0초 (S1 어제 기록)
+
+```
+Edit K08 (first image) into a tight reverse insert from Sodam's viewing side; use K11 (second image) for the lighting and the pine-green knit. One original portrait 1024x1536 cinematic 3D still. Show the FRONT of the same upright phone nearly parallel to the lens, with straight vertical edges and a narrow navy bezel. The active display spans about x=170 to 794, from top y=360 down past the bottom edge of the picture (the phone is cropped at the bottom). The entire active area is flat uniform pure green #00FF00. Sodam's anatomically natural hand supports the right outer edge of the phone around y=950, fingers entirely outside the display; her pine-green knit cuff is visible at the lower right. A soft out-of-focus cream knit cuff (Haru, leaning in) at the far left. Behind the phone: the softly blurred oak counter, amber tree lights on the left and the cool blue window on the right. No faces.
+```
+
+### K14 · 같은 폰의 아래쪽 — 입력 K13 · 15.0–17.5초 (S2 토스트 → S3 타이머 버튼)
+
+```
+Edit the attached image (K13) into a lower framing of the exact same phone at the identical lens distance. Keep the exact navy rim width, the parallel front view, the cinematic 3D shading, warm oak, amber bokeh on the left, cool blue rim on the right and the hand grip. Shift the device UP in the composition so that its top is outside the picture: the active area spans about x=170 to 794 horizontally, its top is above the top edge of the picture, and its bottom edge (with rounded corners) is at about y=1171. Below the phone, show the real bottom bezel of the phone, the softly blurred oak counter and Sodam's pine-green knit cuff and hand supporting it from behind; no finger over the glass. The whole visible active display, edge to edge, is flat uniform pure green #00FF00. No faces.
+```
+
+### K15 · 한 줄기와 읽는 손 — 입력 K11 + K13 · 20.5–23.5초 (S5 · S6 타이머)
+
+```
+Edit the first image (K11) into a layered counter insert from just behind Sodam's reading position, matching the front-facing matte navy phone and pine-green cuff of the second image (K13). One original 1024x1536 portrait cinematic 3D still. In the upper middle distance keep Haru's cream sleeve and the graphite gooseneck kettle entering from the left, with ONE clearly visible thin vertical water stream at about x=540 from y=324 down to y=444 into a single teal dripper with dark wet coffee grounds. The entire stream stays clear above the phone. In the dry foreground, well separated in depth from the hot water, Sodam holds the phone square to the camera: its active screen spans about x=170 to 794, from top y=496 down past the bottom edge of the picture. The phone hides the glass server. Remove the old phone in the background. Fingers stay outside the display; exactly one hand per person. The active screen is uniform pure green #00FF00. No faces.
+```
+
+### K16 · 두 잔 사이의 폰 — 입력 K13 + K12 · 19.5–20.5초 (S4 붓기 가이드) · 25.0–27.0초 (S7 주간 요약)
+
+```
+Edit the first image (K13) to show the same upright phone held between two pale ceramic cups on the oak counter; use the second image (K12) for the cups, Haru's cream sleeve, the warm pendant key light and the cool window rim. Show only partial cup handles and cup shoulders at the far left and far right sides near y=990, contents hidden. Sodam's pine-green sleeve and hand support the right edge of the phone from behind. No faces, no extra hands. Straight-on display with a narrow navy bezel; the active area spans about x=170 to 794 and y=160 to 1451, fully inside the picture with its rounded corners visible. Fill the active area edge to edge with flat uniform pure green #00FF00.
+```
+
+결과: 네 장 모두 손가락이 유리에 닿지 않았다. K15는 Codex가 한 번 고쳐 저장해 유리가 x 169–793(요청 170–794)이다. 유리 폭은 1024 원화에서 624–629px라
+무대에서 캡처가 CSS 1px당 2.0–2.12px(읽히는 기준 2.0 이상)로 보인다.
 
 ## 게시글
 
