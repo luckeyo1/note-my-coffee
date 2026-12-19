@@ -46,7 +46,8 @@
 | `TREND-2026-12.md`, `BRIEF-trend.md`, `STORYBOARD-trend*.md`, `PROMPTS-trend.md`, `REVIEW-codex-trend-*.md` | 7편의 트렌드 조사(출처 · 고른 이유) · 브리프 · 최종 콘티(v1 · v2와 Codex 제안, v2 연출안은 `STORYBOARD-trend-v2-codex.md`) · 키프레임 프롬프트(K01–K16)와 게시글 캡션 · Codex 검수(v1은 `-v*`, v2 입체감은 `-3d-r*`) |
 | `reel-trend.html`, `assets/trend/`, `scripts/capture-trend.js`, `scripts/prep-trend.py`, `assets/reel-trend/` | 7편 타임라인(v2: WebGL 2.5D 카메라). Codex가 그린 키프레임 `kNN.webp`(K01–K10 · K12 · K13–K16, 기준 장면 K01을 편집해 같은 부엌 · 인물 · 조명, K11은 v1에서만 써서 지움)와 깊이 지도 `dNN.webp`, 폰 초록 화면의 네 모서리 `screens.json`, 게스트 모드 캡처(예시 원두, 핸드드립 20.0g · 93°C · 2:45 · 320g, 12월 14–20일 예시 기록, 3배 크기 WebP)를 폰 화면에 원근 그대로 얹는다 |
 | `scripts/depth-trend.py`, `scripts/screens-trend.py` | 7편 v2: 키프레임 → 깊이 지도(Depth Anything V2 Small ONNX, 좌우 반전 평균 · 가이드 필터 · 폰 유리는 한 평면, 모델은 커밋하지 않음: fabio-sim/Depth-Anything-ONNX 릴리스 v2.0.0의 `depth_anything_v2_vits.onnx`, Apache-2.0), 초록 화면 → 네 모서리와 배율 |
-| `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 직접 작곡 · 합성한 120 BPM 홀리데이 라운지(세 번의 '멍'에서 잔향까지 끊김)와 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
+| `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
+| `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
 | `reel.html` | 영상 그 자체. 시간 `t`로 모든 장면을 계산하는 HTML 타임라인. 브라우저로 열면 미리보기가 재생됨(스페이스로 일시정지) |
 | `scripts/` | 자산 생성과 렌더링 스크립트 |
@@ -111,7 +112,8 @@ python3 store/reels/scripts/mix-audio.py audio/cues-character-art.json      # �
 python3 store/reels/scripts/mix-audio.py audio/cues-service.json            # 5편: 4편 일러스트와 같은 Pixabay 음원
 python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6편: Pixabay G-funk(86 BPM으로 늘림) + 합성 라디오 · 목표 · 골목 · 스팅어 효과음 + click
 python3 store/reels/scripts/synth-lounge.py                                # 7편 합성 배경음 · 효과음 → assets/audio/bgm-lounge.wav, sfx-*.wav
-python3 store/reels/scripts/mix-audio.py audio/cues-trend.json              # 7편: 합성 라운지 + 합성 효과음 + Pixabay click · ding · bell
+python3 store/reels/scripts/fit-jinglejoy.py                               # 7편 배경음: Jingle Joy → 1.5초 마디 · 끝맺음 편집 → assets/audio/bgm-jinglejoy-fit.wav
+python3 store/reels/scripts/mix-audio.py audio/cues-trend.json              # 7편: Jingle Joy(맞춘 파일) + 합성 효과음 + Pixabay click · ding · bell
 ```
 
 ## 랜딩 페이지

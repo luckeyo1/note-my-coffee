@@ -15,6 +15,7 @@
 | `pop.mp3` | 성공 · 저장 버튼 · 다시 추출 | "UI Pop sound" — 47313572 · https://pixabay.com/sound-effects/film-special-effects-ui-pop-sound-316482/ |
 | `bell.mp3` | 엔드카드 로고 | "Clear Bell Notification Sound" — KoiRoylers · https://pixabay.com/sound-effects/film-special-effects-clear-bell-notification-sound-351709/ |
 | `bgm-wc-blackknight.mp3` | 6편 배경음 | "G-Funk Vibes" — Black-Knight98 · https://pixabay.com/music/beats-g-funk-vibes-309447/ |
+| `bgm-jinglejoy.mp3` | 7편 배경음(v3) — `scripts/fit-jinglejoy.py`가 `bgm-jinglejoy-fit.wav`로 맞춤 | "Jingle Joy" — LP-Studio-music · https://pixabay.com/music/christmas-jingle-joy-264909/ |
 | `bgm-chimes.mp3` | 4편 일러스트 캐스트 배경음 | "Jazzy Soul x Boom Bap x Hip Hop Instrumental - \"Chimes\"" — 808xri · https://pixabay.com/music/beats-jazzy-soul-x-boom-bap-x-hip-hop-instrumental-quotchimesquot-220606/ |
 | `bgm-latin.mp3` | (후보, 쓰지 않음) | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
 | `bubble.mp3` | 4편 일러스트: 말풍선 6개(셋째 "찾았다"는 `ding`) | "Bubble Pop 04" — Universfield · https://pixabay.com/sound-effects/people-bubble-pop-04-323580/ |
@@ -52,11 +53,17 @@
 - 이전: 소리 2차까지는 `bgm-chimes`(곡 22.32초부터) · `whoosh` · `ding` · `bell`과 합성 `sfx-check` · `sfx-complete`, 소리 3차는 직접 작곡 · 합성한
   86 BPM G-funk풍 연주곡 `bgm-gfunk`(`scripts/synth-gfunk.py`, 지금도 같은 이름으로 만들 수 있음).
 
-7편(트렌드: 합이 0인 둘, `cues-trend.json`)은 유행하는 밈 음원 · 저작권 곡을 쓰지 않고 Codex 콘티의 소리 제안대로 직접 만들었습니다.
-- 배경음: `scripts/synth-lounge.py`가 작곡 · 합성하는 120 BPM 홀리데이 라운지 `bgm-lounge`(펠트 피아노 Dmaj9 – Bm9 – Em9 – A13, 두 박마다 한 음인 베이스,
+7편(트렌드: 합이 0인 둘, `cues-trend.json`)은 유행하는 밈 음원 · 저작권 곡을 쓰지 않습니다. v2까지는 Codex 콘티의 소리 제안대로 배경음까지 직접 만들었고,
+v3부터 배경음만 사용자가 고른 Pixabay 곡입니다(효과음은 그대로).
+- 배경음(v3, 2026-12-19): 사용자가 "좀 더 어울릴 배경음"을 요청해 Pixabay 후보 다섯 곡을 추천했고, 사용자가 고른 `bgm-jinglejoy`("Jingle Joy", LP-Studio-music)를 쓴다.
+  C장조 피치카토 · 종소리 · 스윙(173 BPM, 4박 한 마디 1.387초). `scripts/fit-jinglejoy.py`가 음높이를 유지한 채(rubberband) 0.9246배로 늘려 한 마디를 1.5초로 —
+  컷 격자(0.5초)에 마디선 · 박이 온다. 곡의 2마디부터 시작해(3.0초 주제, 15.0초 종소리 마디) 21.0초에 같은 화성의 40마디로 건너뛰고(브리지 생략, 30ms 크로스페이드)
+  곡 자체의 끝맺음으로 끝난다(24.0초 종지, 26.3초 마지막 화음이 엔드카드 밑으로, 28.5초 끝 음). 세 번의 '멍'은 큐 시트의 bgm spans로 완전 무음.
+  엔드카드 `bell`은 rate 0.9534로 주음 A♯5 → A5(C장조 마지막 화음 위 6도). 밸런스: 배경음 −22, 잔 +2dB, 원두 −1dB(진폭 피크) → −14.2 LUFS · −1.7 dBTP.
+- 이전(v1 · v2) 배경음: `scripts/synth-lounge.py`가 작곡 · 합성하는 120 BPM 홀리데이 라운지 `bgm-lounge`(펠트 피아노 Dmaj9 – Bm9 – Em9 – A13, 두 박마다 한 음인 베이스,
   2 · 4박 브러시, 네 마디마다 첼레스타 두 음, 17.5초부터 썰매 방울, 18–26초 비브라폰 선율, 엔드카드 D6/9). 영상의 컷 격자(0.5초)에 맞춰 처음부터 120 BPM으로 써서
   늘리지 않는다. 세 번의 '멍'(2.5–3.0 · 5.5–6.0 · 9.0–10.5초)에서는 잔향까지 끊고 10.0초에 첼레스타 한 음만.
-- 효과음(같은 스크립트, 직접 합성): 원두가 쏟아져 쟁반에 구르는 `sfx-beans`, 필터 `sfx-paper`, 찬물 두 줄기가 부딪치는 `sfx-splash`, 한 번에 깔끔히 담는 원두
+- 효과음(`scripts/synth-lounge.py`, 직접 합성): 원두가 쏟아져 쟁반에 구르는 `sfx-beans`, 필터 `sfx-paper`, 찬물 두 줄기가 부딪치는 `sfx-splash`, 한 번에 깔끔히 담는 원두
   `sfx-dose`, 가는 드립포트 물줄기 `sfx-pour`, 두 잔 `sfx-clink`. Pixabay는 `click`(앱 탭 두 번) · `ding`(목표가 165g으로) · `bell`(엔드카드)만.
 - v2(입체감 · 연결): 폰 화면으로 밀고 들어가는 12.7초의 짧은 공기음 `sfx-air`, 50초를 건너뛴 뒤 잔이 닿고도 이어지는 물줄기 `sfx-pour-long`(같은 스크립트, 직접 합성).
   사고음 셋은 컷보다 2프레임 먼저(J컷), '멍' 게이트는 컷 15ms 전에 닫힘. 배경음은 0.02초 페이드인으로 시작해 AAC가 첫 13ms에 만들던 과도 피크를 없앴다
