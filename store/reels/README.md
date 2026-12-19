@@ -22,6 +22,9 @@
   붓기 가이드로 "넌 읽고 난 부을게" → 주간 요약. 조사는 `TREND-2026-12.md`, `reel-trend.html`, `STORYBOARD-trend.md`, `PROMPTS-trend.md`
   v2(입체감 · 연결, Codex 고도화): 키프레임마다 깊이 지도를 깔고 WebGL로 시차 · 돌리 · 초점 이동을 거는 2.5D 카메라, 컷을 넘어 이어지는 카메라 움직임,
   앱 화면은 소담이 든 폰의 초록 화면(Codex 새 원화 K13–K16)에 실제 캡처를 원근 그대로 얹음. `STORYBOARD-trend-v2-codex.md`, `REVIEW-codex-trend-3d-r*.md`
+- **8편 · 1인칭 브이로그**(26.0초): 사용자가 직접 찍은 홈카페 에스프레소 원본을 1인칭(POV) 브이로그로. 원두 → 분쇄 → 도징 → 탬핑 → 장착 → 추출(빨리 감기)
+  → 저울 0:30 · 36.2g → 크레마 잔 → 실제 앱에 18g · 92°C · 30초 · 36.2g 기록 → 브루 카드. 컷은 배경음 박자 위, 소리는 현장음이 주인공.
+  **원본과 원본에서 나온 프레임 · 소리 · 완성본은 커밋하지 않는다**(공개 저장소, 집 · 거울에 비친 사용자). `reel-pov.html`, `STORYBOARD-pov.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -46,6 +49,7 @@
 | `TREND-2026-12.md`, `BRIEF-trend.md`, `STORYBOARD-trend*.md`, `PROMPTS-trend.md`, `REVIEW-codex-trend-*.md` | 7편의 트렌드 조사(출처 · 고른 이유) · 브리프 · 최종 콘티(v1 · v2와 Codex 제안, v2 연출안은 `STORYBOARD-trend-v2-codex.md`) · 키프레임 프롬프트(K01–K16)와 게시글 캡션 · Codex 검수(v1은 `-v*`, v2 입체감은 `-3d-r*`) |
 | `reel-trend.html`, `assets/trend/`, `scripts/capture-trend.js`, `scripts/prep-trend.py`, `assets/reel-trend/` | 7편 타임라인(v2: WebGL 2.5D 카메라). Codex가 그린 키프레임 `kNN.webp`(K01–K10 · K12 · K13–K16, 기준 장면 K01을 편집해 같은 부엌 · 인물 · 조명, K11은 v1에서만 써서 지움)와 깊이 지도 `dNN.webp`, 폰 초록 화면의 네 모서리 `screens.json`, 게스트 모드 캡처(예시 원두, 핸드드립 20.0g · 93°C · 2:45 · 320g, 12월 14–20일 예시 기록, 3배 크기 WebP)를 폰 화면에 원근 그대로 얹는다 |
 | `scripts/depth-trend.py`, `scripts/screens-trend.py` | 7편 v2: 키프레임 → 깊이 지도(Depth Anything V2 Small ONNX, 좌우 반전 평균 · 가이드 필터 · 폰 유리는 한 평면, 모델은 커밋하지 않음: fabio-sim/Depth-Anything-ONNX 릴리스 v2.0.0의 `depth_anything_v2_vits.onnx`, Apache-2.0), 초록 화면 → 네 모서리와 배율 |
+| `reel-pov.html`, `STORYBOARD-pov.md`, `scripts/pov-cut.py`, `scripts/capture-pov.js`, `scripts/prep-pov.py`, `assets/reel-pov/`, `audio/cues-pov.json` | 8편: 컷 목록(원본 시간 · 거울과 피규어를 피해 자르는 창 · 추출 빨리 감기 곡선)과 vidstab 흔들림 보정 → `out/pov/`(커밋하지 않음), 게스트 모드 앱 캡처(이 샷의 값, 원두 이름은 "오늘의 블렌드", 브루 카드는 윗부분만), 현장음 + 2편 로파이 큐 시트 |
 | `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
 | `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
@@ -98,6 +102,12 @@ python3 store/reels/scripts/depth-trend.py MODEL.onnx KEYFRAME_DIR   # v2 깊이
 python3 store/reels/scripts/screens-trend.py SRC_DIR store/reels/assets/trend/screens.json k13 k14 k15 k16   # 폰 초록 화면의 네 모서리
 node store/reels/scripts/render.js store/reels/out/reel-trend-silent.mp4 --page=reel-trend.html
 
+# 8편 (사용자의 원본 클립이 있어야 함 — 리포지토리에 없음. store/reels에서)
+python3 scripts/pov-cut.py 원본.mp4 --audio     # 컷 10개 → out/pov/ (1080×1920 JPEG, cuts.json), 현장음 → assets/audio/pov-src.wav — 둘 다 커밋하지 않음
+node scripts/capture-pov.js                      # → assets/shots-pov (3x)
+python3 scripts/prep-pov.py                      # → assets/reel-pov (WebP)
+node scripts/render.js out/reel-pov-silent.mp4 --page=reel-pov.html --crf=20
+
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
@@ -114,6 +124,7 @@ python3 store/reels/scripts/mix-audio.py audio/cues-ps2.json                # 6�
 python3 store/reels/scripts/synth-lounge.py                                # 7편 합성 배경음 · 효과음 → assets/audio/bgm-lounge.wav, sfx-*.wav
 python3 store/reels/scripts/fit-jinglejoy.py                               # 7편 배경음: Jingle Joy → 1.5초 마디 · 끝맺음 편집 → assets/audio/bgm-jinglejoy-fit.wav
 python3 store/reels/scripts/mix-audio.py audio/cues-trend.json              # 7편: Jingle Joy(맞춘 파일) + 합성 효과음 + Pixabay click · ding · bell
+python3 store/reels/scripts/mix-audio.py audio/cues-pov.json                # 8편: 원본 현장음(pov-src) + 2편 Coffee Lofi + click · pop → out/note-my-coffee-reel-pov.mp4(커밋하지 않음)
 ```
 
 ## 랜딩 페이지

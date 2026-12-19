@@ -98,3 +98,6 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 - 클릭: 원본은 누름 · 뗌 두 번이라 첫 클릭만 0.1초 쓴다. 그라인더는 모터가 도는 처음 0.85초.
 - 원본마다 녹음 음량이 크게 달라(추출음 −41dB, 그라인더 −15dB RMS) 큐 시트의 `level`로 각 소리의 가장 큰 100ms를 맞춘 뒤 전체를
   −14 LUFS로 올리고 트루피크를 제한한다.
+
+8편(1인칭 브이로그, `cues-pov.json`)의 현장음은 사용자가 직접 찍은 원본 클립의 소리입니다(`pov-src.wav`, `scripts/pov-cut.py --audio`가 만듦).
+원본과 마찬가지로 커밋하지 않습니다. 배경음은 2편의 `bgm-barista`("Coffee Lofi"), 앱 탭 · 타이핑은 `click`, 브루 카드는 `pop`.

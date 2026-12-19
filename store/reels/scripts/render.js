@@ -1,6 +1,6 @@
 // Render store/reels/reel.html frame by frame into an MP4 (1080x1920, 30fps, H.264).
 // The page exposes window.REEL = { duration, fps, ready: Promise, seek(t) }.
-// Usage: node store/reels/scripts/render.js [out.mp4] [--page=reel.html] [--query=k=v&...] [--from=sec] [--to=sec] [--still=sec,sec,...]
+// Usage: node store/reels/scripts/render.js [out.mp4] [--page=reel.html] [--query=k=v&...] [--from=sec] [--to=sec] [--still=sec,sec,...] [--crf=17]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -43,7 +43,7 @@ fs.mkdirSync(path.dirname(out), { recursive: true });
     '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
     '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000',
     '-shortest', '-map', '0:v', '-map', '1:a',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', opt('crf') || '17', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
     '-r', String(fps), '-g', String(fps), '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out,
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
 

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 8 1인칭 브이로그 (1080×1920)</title>
+<!-- 장면 순서와 문구는 STORYBOARD-pov.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov.html).
+     영상 프레임(out/pov/)은 사용자가 찍은 원본에서 scripts/pov-cut.py로 만든 것이라 리포지토리에 없다(.gitignore의 out/*).
+     앱 화면은 assets/reel-pov/(게스트 모드 실제 캡처, scripts/capture-pov.js → prep-pov.py). -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FCFAF6; --ink: #241C15; --clay: #B4532A; --clay-on-dark: #E08A5E;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0e0b09; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0;
+    font-family: var(--sans); color: #fff; background: #0e0b09; }
+  .abs { position: absolute; }
+  .will { will-change: transform, opacity, filter; }
+
+  /* footage: one frame per reel frame, hard cuts on the beat */
+  #ft { left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 55%; }
+  #shade { left: 0; top: 0; width: 1080px; height: 1920px; background: #0e0b09; opacity: 0; }
+  /* soft top / bottom falloff so white captions read on a bright counter */
+  #fall { left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(14, 11, 9, .34) 0%, rgba(14, 11, 9, 0) 18%, rgba(14, 11, 9, 0) 56%, rgba(14, 11, 9, .30) 78%, rgba(14, 11, 9, .40) 100%); }
+  #grain { left: 0; top: 0; width: 1080px; height: 1920px; opacity: .085; mix-blend-mode: overlay; pointer-events: none; }
+
+  /* honesty tag, top left (below the Reels header) */
+  #tag { left: 54px; top: 168px; padding: 9px 20px 10px; border-radius: 999px; background: rgba(14, 11, 9, .42);
+    font: 600 26px/1 var(--sans); letter-spacing: -0.01em; color: rgba(255, 255, 255, .92); white-space: nowrap; }
+  #tag i { font-style: normal; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #F2564B; margin-right: 10px; vertical-align: 2px; }
+
+  /* vlog captions: small, white, soft shadow; inside x 120–960 and above Instagram's caption area (y < 1440) */
+  .cap { left: 110px; right: 110px; text-align: center; font-weight: 640; letter-spacing: -0.02em;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, .45), 0 6px 26px rgba(0, 0, 0, .45); }
+  .cap.low { top: 1218px; font-size: 50px; line-height: 1.25; }
+  .cap.hook { top: 318px; font-size: 60px; line-height: 1.22; font-weight: 720; }
+  .cap.top { top: 238px; font-size: 48px; line-height: 1.25; }
+  .cap b { font-weight: 760; color: #FFE2C9; }
+  .cap .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+  /* the app: a screen recording laid over the blurred cup */
+  #app { left: 130px; top: 340px; width: 820px; height: 1100px; border-radius: 46px; overflow: hidden; background: var(--cream);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, .55), 0 10px 26px rgba(0, 0, 0, .35), 0 0 0 2px rgba(255, 255, 255, .08); }
+  #app .lay { position: absolute; left: 0; top: 0; width: 820px; height: 1100px; overflow: hidden; }
+  #app img { position: absolute; left: 0; top: 0; width: 820px; }
+  #ring { border: 5px solid var(--clay); border-radius: 18px; box-shadow: 0 0 0 7px rgba(180, 83, 42, .16); }
+  #tap { width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%; background: rgba(36, 28, 21, .22);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .7); }
+
+  /* the brew card the app makes on save (its upper part) */
+  #card { left: 70px; top: 650px; width: 940px; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 46px 90px rgba(0, 0, 0, .6), 0 12px 28px rgba(0, 0, 0, .4), 0 0 0 2px rgba(200, 169, 110, .22); }
+  #card img { display: block; width: 940px; }
+
+  /* end card */
+  #end-logo { left: 460px; top: 520px; width: 160px; height: 160px; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .4)); }
+  #end-name { left: 0; right: 0; top: 724px; text-align: center; font-size: 66px; font-weight: 740; letter-spacing: -0.03em; }
+  #end-slogan { left: 0; right: 0; top: 838px; text-align: center; font-size: 58px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; }
+  #end-slogan em { font-style: normal; color: var(--clay-on-dark); }
+  #end-slogan .ln { display: block; overflow: hidden; }
+  #end-slogan .ln > span { display: inline-block; }
+  #end-cta { left: 50%; top: 1074px; white-space: nowrap; background: var(--clay); color: var(--cream);
+    font-size: 40px; font-weight: 700; letter-spacing: -0.02em; padding: 26px 54px; border-radius: 999px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .35); }
+  #end-small { left: 0; right: 0; top: 1236px; text-align: center; font-size: 31px; font-weight: 560; color: rgba(255, 255, 255, .82); }
+  #end-url { left: 0; right: 0; top: 1296px; text-align: center; font-family: var(--mono); font-size: 32px; font-weight: 500; color: rgba(255, 255, 255, .9); }
+
+  #hud { position: fixed; right: 8px; bottom: 8px; font: 12px/1 monospace; color: #888; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="ft" class="abs will" alt="">
+  <div id="shade" class="abs"></div>
+  <div id="fall" class="abs"></div>
+  <div id="grain" class="abs"></div>
+
+  <div id="c-hook" class="cap hook abs will">POV: 오늘의 에스프레소,<br>딱 한 잔</div>
+  <div id="c-dose" class="cap low abs will">원두 <b class="num">18g</b></div>
+  <div id="c-tamp" class="cap low abs will">평평하게, 꾹</div>
+  <div id="c-temp" class="cap low abs will">물 온도 <b class="num">92°C</b></div>
+  <div id="c-shot" class="cap low abs will">추출 시작 — 이제 기다리기</div>
+  <div id="c-scale" class="cap low abs will"><b class="num">18g → 36.2g · 30초</b></div>
+  <div id="c-cup" class="cap low abs will">오늘 한 잔, 완성</div>
+
+  <div id="app" class="abs will">
+    <div id="l-con" class="lay"><img id="con" src="assets/reel-pov/console.webp" alt=""></div>
+    <div id="l-save" class="lay"><img id="save" src="assets/reel-pov/save-0.webp" alt=""></div>
+    <div id="ring" class="abs will"></div>
+    <div id="tap" class="abs will"></div>
+  </div>
+  <div id="c-rec" class="cap top abs will">잊기 전에, 바로 기록</div>
+  <div id="card" class="abs will"><img src="assets/reel-pov/card.webp" alt=""></div>
+  <div id="c-done" class="cap low abs will">내일은 이 값부터 ☕</div>
+
+  <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
+  <div id="end-name" class="abs will">Note My Coffee</div>
+  <div id="end-slogan" class="abs"><span class="ln"><span>오늘의 좋은 한 잔,</span></span><span class="ln"><span><em>내일의 기준으로.</em></span></span></div>
+  <div id="end-cta" class="abs will">첫 기록은 로그인 없이 →</div>
+  <div id="end-small" class="abs will">무료 · 설치 없이 · 프로필 링크에서</div>
+  <div id="end-url" class="abs will">note-my-coffee.web.app</div>
+
+  <div id="tag" class="abs will"><i></i><span>실제 촬영</span></div>
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const RENDER = new URLSearchParams(location.search).has('render');
+  const FPS = 30, DURATION = 26.0;
+  const A = 'assets/reel-pov/', F = 'out/pov/';
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const E = {
+    lin: (x) => x,
+    out: (x) => 1 - Math.pow(1 - x, 3),
+    out5: (x) => 1 - Math.pow(1 - x, 5),
+    in: (x) => x * x * x,
+    io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  };
+  const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+  // a caption fades up in 0.3 s, holds, fades out in 0.25 s (no bounce)
+  function cap(el, t, a, b) {
+    const k = P(t, a, a + 0.3) * (1 - P(t, b - 0.25, b, E.in));
+    show(el, k, `translateY(${(1 - P(t, a, a + 0.3)) * 18}px)`);
+  }
+
+  // ---------- timeline (s) ----------
+  // Every cut sits on a beat of the background track (0.4 s); downbeats at 0.8 + 1.6 k.
+  const FT_END = 18.4;                    // footage: cuts.json (pov-cut.py) adds up to 18.4 s
+  const APP_IN = 18.4, CARD_IN = 21.6, END_IN = 23.2;
+  // App screen: captures are 390 CSS px wide → 820 px here
+  const K = 820 / 390, WIN = 1100 / K;     // visible height in CSS px
+  let R = {}, CUTS = [];
+
+  const ft = $('#ft'), shade = $('#shade'), grain = $('#grain'), tag = $('#tag'), tagText = $('#tag span'), tagDot = $('#tag i');
+  const app = $('#app'), lCon = $('#l-con'), con = $('#con'), lSave = $('#l-save'), save = $('#save'), ring = $('#ring'), tap = $('#tap');
+  const card = $('#card');
+  const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
+  const endSmall = $('#end-small'), endUrl = $('#end-url');
+
+  const pad4 = (n) => String(n).padStart(4, '0');
+  function footSrc(t) {
+    let c = CUTS[CUTS.length - 1], k = c.frames - 1;          // after the footage: hold its last frame
+    if (t < FT_END) {
+      c = CUTS.find((x) => t < x.at + x.dur - 1e-6) || c;
+      k = clamp(Math.round((t - c.at) * FPS), 0, c.frames - 1);
+    }
+    return `${F}${c.id}/${pad4(k)}.jpg`;
+  }
+
+  // Ring around something in the console capture (rect in tall-capture CSS px, minus the crop top), scrolled by s (CSS px)
+  function ringAt(t, spans, scroll) {
+    for (const [a, b, rc] of spans) {
+      if (t >= a && t <= b && rc) {
+        const pad = 8, y = (rc.y - scroll) * K;
+        Object.assign(ring.style, { left: (rc.x * K - pad) + 'px', top: (y - pad) + 'px', width: (rc.w * K + pad * 2) + 'px', height: (rc.h * K + pad * 2) + 'px' });
+        const o = Math.min(P(t, a, a + 0.18), 1 - P(t, b - 0.18, b));
+        show(ring, o, `scale(${lerp(1.06, 1, P(t, a, a + 0.25))})`);
+        return;
+      }
+    }
+    show(ring, 0);
+  }
+
+  async function seek(t) {
+    // ---- footage ----
+    const src = footSrc(t);
+    if (!ft.src.endsWith(src)) ft.src = src;
+    // after the last cut the cup freezes and goes soft behind the app (no zoom jumps: a slow 2 % push only)
+    const kb = P(t, FT_END, FT_END + 0.5, E.io);
+    const kEnd = P(t, END_IN, END_IN + 0.6, E.io);
+    ft.style.filter = kb > 0 ? `blur(${(kb * 22 + kEnd * 8).toFixed(2)}px) saturate(${1 - 0.15 * kb})` : 'none';
+    ft.style.transform = `scale(${1 + 0.06 * kb + 0.02 * P(t, FT_END, DURATION, E.lin)})`;
+    shade.style.opacity = (0.30 * kb + 0.32 * kEnd).toFixed(3);
+    // grain: a fixed noise tile, moved to a new spot every frame
+    const f = Math.round(t * FPS), rx = (f * 7919) % 512, ry = (f * 104729) % 512;
+    grain.style.backgroundPosition = `${rx}px ${ry}px`;
+
+    // ---- honesty tag ----
+    tagText.textContent = t < APP_IN + 0.25 ? '실제 촬영' : '앱 화면은 실제 캡처';
+    tagDot.style.display = t < APP_IN + 0.25 ? '' : 'none';
+    show(tag, P(t, 0.0, 0.25) * (1 - P(t, END_IN, END_IN + 0.3, E.in)));
+
+    // ---- captions on the footage ----
+    cap($('#c-hook'), t, 0.1, 2.3);
+    cap($('#c-dose'), t, 2.45, 3.55);
+    cap($('#c-tamp'), t, 6.5, 7.95);
+    cap($('#c-temp'), t, 9.65, 11.15);
+    cap($('#c-shot'), t, 11.3, 14.3);
+    cap($('#c-scale'), t, 14.5, 15.95);
+    cap($('#c-cup'), t, 16.15, 18.3);
+
+    // ---- the app: rises over the soft cup at 18.4 ----
+    {
+      const kin = P(t, APP_IN + 0.05, APP_IN + 0.55, E.out);
+      const kout = P(t, CARD_IN - 0.05, CARD_IN + 0.35, E.in);
+      show(app, kin * (1 - kout), `translateY(${(1 - kin) * 140 + kout * 60}px) scale(${lerp(0.96, 1, kin) - 0.03 * kout})`);
+      // console: dose + temp first, glide to time + yield (ring on the yield), glide to the ratio and the save button, tap
+      const cc = R.consoleCrop || { top: 28 };
+      const yOf = (r) => r && { x: r.x, y: r.y + R.tall_shift - cc.top, w: r.w, h: r.h };
+      const maxS = (cc.bottom - cc.top) - WIN;
+      const s = lerp(0, 440, P(t, 18.9, 19.25, E.io)) + (maxS - 440) * P(t, 19.75, 20.1, E.io);
+      con.style.top = (-s * K) + 'px';
+      show(lCon, t < 20.45 ? 1 : 0);
+      ringAt(t, [[19.3, 19.75, yOf(R.v_yield)]], s);
+      const tr = yOf(R.save);
+      if (tr && t >= 20.15 && t < 20.45) {
+        Object.assign(tap.style, { left: ((tr.x + tr.w * 0.62) * K) + 'px', top: ((tr.y + tr.h / 2 - s) * K) + 'px' });
+        show(tap, Math.min(P(t, 20.15, 20.21), 1 - P(t, 20.33, 20.45)), `scale(${lerp(0.7, 1, P(t, 20.15, 20.27))})`);
+      } else show(tap, 0);
+      // save form: the bean name typed a syllable at a time, then the origin
+      const steps = [20.45, 20.56, 20.67, 20.78, 20.89, 21.0, 21.11, 21.3];
+      let i = 0; while (i < steps.length - 1 && t >= steps[i + 1]) i++;
+      const want = `${A}save-${i}.webp`;
+      if (!save.src.endsWith(want)) save.src = want;
+      save.style.top = (-R.saveTop * K) + 'px';
+      show(lSave, t >= 20.45 ? 1 : 0);
+      cap($('#c-rec'), t, APP_IN + 0.3, CARD_IN + 0.1);
+    }
+
+    // ---- the brew card the app made: 21.6 ----
+    {
+      const kin = P(t, CARD_IN, CARD_IN + 0.5, E.out);
+      const kout = P(t, END_IN - 0.05, END_IN + 0.35, E.in);
+      show(card, kin * (1 - kout), `translateY(${(1 - kin) * 70 - kout * 40}px) scale(${lerp(0.94, 1, kin)})`);
+      cap($('#c-done'), t, CARD_IN + 0.35, END_IN + 0.05);
+    }
+
+    // ---- end card ----
+    {
+      const t0 = END_IN + 0.15;
+      const kl = P(t, t0, t0 + 0.45);
+      show(endLogo, kl, `translateY(${lerp(24, 0, kl)}px)`);
+      const kn = P(t, t0 + 0.1, t0 + 0.5);
+      show(endName, kn, `translateY(${lerp(24, 0, kn)}px)`);
+      $$('.ln > span', endSlogan).forEach((sp, i) => {
+        const k = P(t, t0 + 0.2 + i * 0.08, t0 + 0.65 + i * 0.08, E.out5);
+        sp.style.transform = `translateY(${(1 - k) * 105}%)`; sp.style.opacity = k;
+      });
+      endSlogan.style.visibility = t < t0 + 0.15 ? 'hidden' : 'visible';
+      const kc = P(t, t0 + 0.4, t0 + 0.8);
+      show(endCta, kc, `translateX(-50%) translateY(${lerp(20, 0, kc)}px)`);
+      const ks = P(t, t0 + 0.5, t0 + 0.8);
+      show(endSmall, ks, `translateY(${lerp(14, 0, ks)}px)`);
+      const ku = P(t, t0 + 0.55, t0 + 0.85);
+      show(endUrl, ku, `translateY(${lerp(14, 0, ku)}px)`);
+    }
+
+    for (const im of [ft, save]) {
+      if (!im.complete) await new Promise((r) => { im.onload = im.onerror = r; });
+      try { await im.decode(); } catch (e) { /* already decoded */ }
+    }
+  }
+
+  function makeGrain() {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d'), d = g.createImageData(512, 512);
+    let s = 1234567;                                   // fixed seed: the same grain on every render
+    const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = 128 + (rnd() + rnd() + rnd() - 1.5) * 120;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0);
+    grain.style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
+  async function ready() {
+    R = await (await fetch(A + 'rects.json')).json();
+    const cuts = await (await fetch(F + 'cuts.json')).json();
+    CUTS = Object.values(cuts);
+    // positions in the tall console capture (rects were taken at the normal viewport, scroll consoleScroll)
+    R.tall_shift = R.tall_save.y - R.save.y;
+    R.saveTop = R.saveBox.y;              // the save form from its own top edge
+    makeGrain();
+    const text = $('#stage').textContent + '0123456789.→·—';
+    const loads = [];
+    for (const w of [560, 600, 640, 700, 720, 740, 760]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [500, 600]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
+    await Promise.all(loads);
+    await document.fonts.ready;
+    const pre = [];
+    for (let i = 0; i < 8; i++) pre.push(`${A}save-${i}.webp`);
+    await Promise.all(pre.map((u) => fetch(u)));
+    await Promise.all($$('#stage img').map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek, ready: ready() };
+
+  if (!RENDER) {
+    const fit = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>

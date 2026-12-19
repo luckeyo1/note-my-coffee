@@ -1,0 +1,190 @@
+{
+ "video": "out/reel-pov-silent.mp4",
+ "out": "out/note-my-coffee-reel-pov.mp4",
+ "duration": 26.0,
+ "master": {
+  "lufs": -14,
+  "tp": -1.5
+ },
+ "note": "8편 1인칭 브이로그. 소리의 주인공은 촬영 원본의 현장음(pov-src = 사용자 클립의 오디오, scripts/pov-cut.py --audio, 커밋하지 않음)이고 로파이는 아래에 깐다. 컷마다 현장음을 그 컷의 원본 구간 그대로(같은 from, 같은 길이) 붙여 화면과 소리가 맞는다. 현장음이 음악과 같거나 위에 오도록 컷마다 +10–20 dB(그라인더만 +4), 음악은 영상 구간에서 −7 dB. 실내 소음은 거의 500 Hz 아래(웅웅거림)라 컷마다 하이패스(90–180 Hz)로 덜어내 원두 · 딸깍 · 톡 소리만 또렷하게. 원본의 거의 0 dBFS 순간 피크(그라인더 · 펌프 시작 · 톡)는 pov-src를 만들 때 −12 dBFS 아래로 눌러 둔다(pov-cut.py --audio). 탬핑의 딸깍은 12 kHz 로우패스. 사람 목소리는 쓰는 구간에 없음(pyin 확인).",
+ "bgm": {
+  "src": "bgm-barista",
+  "from": 21.64,
+  "level": -22,
+  "fadeIn": 0.4,
+  "fadeOut": 1.4,
+  "duck": 3,
+  "duckThreshold": -34,
+  "spans": [
+   {
+    "from": 0.0,
+    "to": 18.4,
+    "gain": -7,
+    "ramp": 0.8,
+    "note": "현장음이 주인공인 동안 로파이를 한 발 뒤로"
+   }
+  ],
+  "note": "150 BPM(0.4초 한 박). 곡 44.84초(4마디 프레이즈 시작, 직전 마디는 킥 없는 브레이크)가 엔드카드 23.2초에 오도록 from 21.64: 모든 컷이 박에, 다운비트는 0.8 + 1.6k초(그라인더 2.4 · 포터필터 장착 8.8)"
+ },
+ "cues": [
+  {
+   "src": "pov-src",
+   "at": 0.0,
+   "from": 9.9,
+   "dur": 1.6,
+   "gain": 20,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
+   "note": "s1 원두 뜨기",
+   "highpass": 180
+  },
+  {
+   "src": "pov-src",
+   "at": 1.6,
+   "from": 34.7,
+   "dur": 2.0,
+   "gain": 4,
+   "fadeIn": 0.03,
+   "fadeOut": 0.04,
+   "lowpass": 9000,
+   "note": "s2 그라인더(모터 35.5 → 2.4초 다운비트)",
+   "highpass": 120
+  },
+  {
+   "src": "pov-src",
+   "at": 3.6,
+   "from": 56.1,
+   "dur": 1.6,
+   "gain": 14,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
+   "note": "s3 도징컵 → 포터필터(톡 57.3 → 4.8초)",
+   "highpass": 180
+  },
+  {
+   "src": "pov-src",
+   "at": 5.2,
+   "from": 59.0,
+   "dur": 1.2,
+   "gain": 14,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
+   "note": "s4 바스켓 속 원두",
+   "highpass": 180
+  },
+  {
+   "src": "pov-src",
+   "at": 6.4,
+   "from": 78.9,
+   "dur": 1.6,
+   "gain": 14,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
+   "note": "s5 탬핑",
+   "highpass": 180,
+   "lowpass": 12000
+  },
+  {
+   "src": "pov-src",
+   "at": 8.0,
+   "from": 109.6,
+   "dur": 1.6,
+   "gain": 13,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
+   "note": "s6 포터필터 장착(딸깍 110.4 → 8.8초 다운비트)",
+   "highpass": 160
+  },
+  {
+   "src": "pov-src",
+   "at": 9.6,
+   "from": 121.1,
+   "dur": 1.6,
+   "gain": 12,
+   "fadeIn": 0.03,
+   "fadeOut": 0.02,
+   "note": "s7 추출 스위치, 펌프 시작 122.3 → 10.8초",
+   "highpass": 100
+  },
+  {
+   "src": "pov-src",
+   "at": 11.2,
+   "from": 131.0,
+   "dur": 3.2,
+   "gain": 10,
+   "fadeIn": 0.02,
+   "fadeOut": 0.25,
+   "note": "s8 추출(화면은 빨리 감기, 소리는 실제 속도의 펌프음)",
+   "highpass": 90
+  },
+  {
+   "src": "pov-src",
+   "at": 14.4,
+   "from": 158.6,
+   "dur": 1.6,
+   "gain": 18,
+   "fadeIn": 0.08,
+   "fadeOut": 0.03,
+   "note": "s9 저울 0:30 · 36.2g",
+   "highpass": 180
+  },
+  {
+   "src": "pov-src",
+   "at": 16.0,
+   "from": 163.6,
+   "dur": 3.2,
+   "gain": 18,
+   "fadeIn": 0.03,
+   "fadeOut": 0.8,
+   "note": "s10 잔 들기, 앱이 올라오면서 실내 소리가 빠짐",
+   "highpass": 180
+  },
+  {
+   "src": "click",
+   "at": 20.15,
+   "from": 0.225,
+   "dur": 0.1,
+   "trim": true,
+   "level": -24,
+   "fadeOut": 0.02,
+   "note": "레시피 기록하기 탭"
+  },
+  {
+   "src": "click",
+   "at": 20.56,
+   "from": 0.225,
+   "dur": 0.1,
+   "trim": true,
+   "level": -32,
+   "fadeOut": 0.02,
+   "note": "타이핑(오)"
+  },
+  {
+   "src": "click",
+   "at": 20.78,
+   "from": 0.225,
+   "dur": 0.1,
+   "trim": true,
+   "level": -33,
+   "fadeOut": 0.02,
+   "note": "타이핑(오늘의)"
+  },
+  {
+   "src": "click",
+   "at": 21.0,
+   "from": 0.225,
+   "dur": 0.1,
+   "trim": true,
+   "level": -32,
+   "fadeOut": 0.02,
+   "note": "타이핑(오늘의 블렌)"
+  },
+  {
+   "src": "pop",
+   "at": 21.6,
+   "trim": true,
+   "level": -24,
+   "note": "브루 카드"
+  }
+ ]
+}
