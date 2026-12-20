@@ -2,19 +2,23 @@
 // The numbers are the shot in the video: 18.0 g in, 92 °C, 30 s, 36.2 g out (1 : 2.0) — dose and temperature from the user,
 // time and yield read off the scale in the clip. The bean name is a plain description ("오늘의 블렌드"), not the bag's brand.
 // Rating and success are never set here: the reel only shows the parts of the save form and the brew card above them.
+// Reel 9 (IMG_3138) is the same flow with its own shot: 18.0 g · 92 °C (the user: same as before), 31.0 s · 38.5 g off the scale (1 : 2.1).
 // Usage: node store/reels/scripts/capture-pov.js [outDir]   (default store/reels/assets/shots-pov, 3x PNG + rects.json)
+//        node store/reels/scripts/capture-pov.js store/reels/assets/shots-pov2 --time=31.0 --yield=38.5
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { serveRepo, stubFirebase, mockApis, ORIGIN } = require('./lib-serve');
 
 const ROOT = path.resolve(__dirname, '../../..');
-const OUT = process.argv[2] || path.join(ROOT, 'store/reels/assets/shots-pov');
+const argv = process.argv.slice(2);
+const arg = (k) => (argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1];
+const OUT = argv.find(a => !a.startsWith('--')) || path.join(ROOT, 'store/reels/assets/shots-pov');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 const VIEW = { width: 390, height: 844 };
-const SHOT = { time: '30.0', yield: '36.2' };   // dose 18.0 and 92.0 °C are the app's defaults already
+const SHOT = { time: arg('time') || '30.0', yield: arg('yield') || '36.2' };   // dose 18.0 and 92.0 °C are the app's defaults already
 const BEAN = '오늘의 블렌드';
 
 const CLEAN_CSS = `

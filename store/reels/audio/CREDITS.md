@@ -101,3 +101,6 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 
 8편(1인칭 브이로그, `cues-pov.json`)의 현장음은 사용자가 직접 찍은 원본 클립의 소리입니다(`pov-src.wav`, `scripts/pov-cut.py --audio`가 만듦).
 원본과 마찬가지로 커밋하지 않습니다. 배경음은 2편의 `bgm-barista`("Coffee Lofi"), 앱 탭 · 타이핑은 `click`, 브루 카드는 `pop`.
+
+9편(봉투 열고 3분 컷, `cues-pov2.json`)의 현장음도 사용자가 직접 찍은 두 번째 원본 클립의 소리입니다(`pov2-src.wav`, `scripts/pov-cut.py --set=pov2 --audio`가 만듦).
+커밋하지 않습니다. 배경음은 4 · 5편의 `bgm-chimes`(808xri "Chimes", 86 BPM, 드럼이 들어오는 곡 22.32초를 릴스 0초에), 저장 탭은 `click`, 브루 카드는 `pop`.

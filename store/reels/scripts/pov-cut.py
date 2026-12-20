@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reel 8 (POV vlog): cut the user's raw espresso clip into stabilized, cropped 1080x1920 frame folders.
+"""Reels 8 and 9 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped 1080x1920 frame folders.
 
 The footage itself is NOT in the repository (it shows the user's home, and a mirror on the wall
 catches the user's reflection). Only this edit list is. Every crop window below is chosen so that
@@ -7,10 +7,11 @@ the mirror (top of the frame), the figure on the pegboard shelf and the poster b
 of the picture.
 
 Usage (from store/reels):
-  python3 scripts/pov-cut.py SRC.mp4            # all segments -> out/pov/<id>/0000.jpg ..., out/pov/cuts.json
+  python3 scripts/pov-cut.py SRC.mp4            # reel 8 (IMG_3171): all segments -> out/pov/<id>/0000.jpg ..., out/pov/cuts.json
   python3 scripts/pov-cut.py SRC.mp4 s1 s9      # only these segments
   python3 scripts/pov-cut.py SRC.mp4 --audio    # also write the clip's sound to assets/audio/pov-src.wav (for audio/cues-pov.json),
                                                  # with its near-full-scale spikes held under -12 dBFS
+  python3 scripts/pov-cut.py SRC.mp4 --set=pov2 --audio   # reel 9 (IMG_3138): out/pov2/, assets/audio/pov2-src.wav
 
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
 Each segment: src in/out (seconds), crop window x, y, w (h = w * 16/9), optionally a second x, y to pan to (same w),
@@ -22,7 +23,6 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REELS = os.path.dirname(HERE)
-OUT = os.path.join(REELS, 'out', 'pov')
 FPS = 30
 W, H = 1080, 1920
 
@@ -49,6 +49,40 @@ SEGMENTS = [
 ]
 for _s in SEGMENTS:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
+
+# Reel 9 (IMG_3138, a chest-height camera, about 3 minutes in one take with no gaps): "봉투 열고 3분 컷". The cuts follow the
+# whole clip from the bag to the cup, and the reel shows the clip's own clock (seconds since the first cut's source time),
+# so the "3 minutes" is the footage's real elapsed time. The background is "Chimes" (86 BPM, a beat 0.6977 s): every cut is
+# a whole number of beats, and the grinder motor (src 36.9) and the portafilter locking in (121.8) fall on a beat.
+# Kept out: the penguin-shaped timer on the pegboard and the posters beside it (38-42 s, and the top left of the grinder
+# shots), the grinder's display in the extraction shot, and the legs and feet at the bottom.
+BEAT = 60 / 86
+SEGMENTS_POV2 = [
+    dict(id='b1', what='unzip the bag, open it: beans', a=8.0, len=3 * BEAT, crop=(100, 300, 480)),
+    dict(id='b2', what='a scoop of beans lifted out', a=14.3, len=2 * BEAT, crop=(130, 100, 460)),
+    dict(id='b3', what='grinder: the motor starts at 36.9 (on the beat)', a=36.9 - BEAT, len=2 * BEAT, crop=(190, 60, 420)),
+    dict(id='b4', what='the stirring tool comes out: grounds in the dosing cup', a=62.5, len=2 * BEAT, crop=(20, 150, 440)),
+    dict(id='b5', what='dosing cup onto the portafilter, tap, then the tamper pressed in', a=69.8, len=4 * BEAT, crop=(100, 100, 470)),
+    dict(id='b6', what='portafilter into the group head (locks at 121.8, on the beat)', a=121.8 - BEAT, len=2 * BEAT, crop=(0, 0, 470)),
+    # the camera rests on the table edge for 141-157: 1.4 s at 1x, then the time map speeds up to about 9x
+    dict(id='b7', what='extraction (speed ramp)', a=141.0, crop=(130, 0, 450), smooth=40,
+         tmap=[[0.0, 141.0, 1.0], [2 * BEAT, 141.0 + 2 * BEAT, 1.0], [5 * BEAT, 157.0, 6.0]]),
+    # The scale reads cleanly up to 0:30 · 37.0 (166.87); then for about 0.37 s the display flickers on camera (frames catch
+    # half-lit digits, e.g. "58.3" for 38.3, "92.2"), clean again from 167.27 (37.7 ... 38.3), 0:31 · 38.5 for two frames
+    # (167.50, 167.53) before the camera moves off at 167.6. So: real time, a 4x skim over the flicker (3 single frames, none
+    # readable), real time to 38.5, and that frame held to the end of the cut. A short smoothing window, so the coming camera
+    # move doesn't pull the held frame. (Check the held frame after cutting: a frame or two either side is 38.3 or blurred.)
+    dict(id='b8', what='the scale as the pump stops: 0:31 · 38.5 g (held)', a=165.66, len=3 * BEAT, crop=(0, 180, 420), smooth=8,
+         tmap=[[0.0, 165.66, 1.0], [1.25, 166.91, 1.0], [1.37, 167.33, 1.0], [1.57, 167.53, 1.0]]),
+    dict(id='b9', what='lift the cup: crema', a=175.0, len=3 * BEAT, crop=(170, 160, 470)),
+]
+for _s in SEGMENTS_POV2:
+    _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
+
+SETS = {
+    'pov': dict(segments=SEGMENTS, out=os.path.join(REELS, 'out', 'pov'), audio='pov-src.wav'),
+    'pov2': dict(segments=SEGMENTS_POV2, out=os.path.join(REELS, 'out', 'pov2'), audio='pov2-src.wav'),
+}
 
 GRADE = ','.join([
     'eq=contrast=1.05:saturation=1.07:gamma=0.98',
@@ -78,10 +112,10 @@ def src_time(seg, t):
 
 
 def out_len(seg):
-    return seg['tmap'][-1][0] if seg.get('tmap') else seg['len']
+    return seg.get('len') or seg['tmap'][-1][0]     # a time map shorter than 'len' holds its last frame
 
 
-def cut(src, seg):
+def cut(src, seg, OUT):
     pad = 1.0
     start = max(0.0, seg['a'] - pad)
     length = seg['b'] - seg['a'] + 2 * pad
@@ -107,7 +141,7 @@ def cut(src, seg):
         dst = os.path.join(OUT, seg['id'])
         shutil.rmtree(dst, ignore_errors=True)
         os.makedirs(dst)
-        n = round(out_len(seg) * FPS)
+        n = seg.get('frames') or round(out_len(seg) * FPS)
         picked = []
         for k in range(n):
             s = src_time(seg, k / FPS)
@@ -125,7 +159,10 @@ def cut(src, seg):
             im = Image.open(f).convert('RGB')
             soft = im.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * 0.82))
             Image.composite(soft, im, mask).save(f, quality=95)
-    return dict(id=seg['id'], what=seg['what'], frames=n, dur=round(n / FPS, 4), src=[picked[0], picked[-1]])
+    info = dict(id=seg['id'], what=seg['what'], frames=n, dur=round(n / FPS, 4), src=[picked[0], picked[-1]])
+    if seg.get('tmap'):
+        info['times_src'] = picked     # source second of every frame (reel 9's on-screen clock reads it through the speed ramp)
+    return info
 
 
 def main():
@@ -133,9 +170,12 @@ def main():
     if not args:
         sys.exit(__doc__)
     src, only = args[0], set(args[1:])
+    name = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--set=')), 'pov')
+    cfg = SETS[name]
+    OUT, segments = cfg['out'], cfg['segments']
     os.makedirs(OUT, exist_ok=True)
     if '--audio' in sys.argv:
-        dst = os.path.join(REELS, 'assets', 'audio', 'pov-src.wav')
+        dst = os.path.join(REELS, 'assets', 'audio', cfg['audio'])
         # the phone recorded single-sample spikes near full scale (grinder start, pump start, the dosing cup's tap);
         # hold them under -12 dBFS so the quiet sounds can be lifted without the spikes breaking the true-peak limit.
         # Below -30 dBFS nothing changes.
@@ -143,15 +183,20 @@ def main():
               'alimiter=limit=0.25:attack=0.5:release=30:level=false:asc=1')
         run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vn', '-ac', '2', '-ar', '48000', '-af', af, '-c:a', 'pcm_s16le', dst])
         print('wrote', dst)
+    # frame counts from the exact cut boundaries, so beat-length cuts (0.6977 s) don't drift off the grid one rounding at a time
+    t = 0.0
+    for seg in segments:
+        seg['frames'] = round((t + out_len(seg)) * FPS) - round(t * FPS)
+        t += out_len(seg)
     index_file = os.path.join(OUT, 'cuts.json')
     index = json.load(open(index_file)) if os.path.exists(index_file) else {}
-    for seg in SEGMENTS:
+    for seg in segments:
         if only and seg['id'] not in only:
             continue
-        info = cut(src, seg)
+        info = cut(src, seg, OUT)
         index[seg['id']] = info
         print(json.dumps(info, ensure_ascii=False))
-    index = {s['id']: index[s['id']] for s in SEGMENTS if s['id'] in index}
+    index = {s['id']: index[s['id']] for s in segments if s['id'] in index}
     at = 0.0
     for v in index.values():   # where each cut starts in the reel
         v['at'] = round(at, 4)
