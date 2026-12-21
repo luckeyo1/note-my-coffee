@@ -17,6 +17,7 @@ Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are 
 Each segment: src in/out (seconds), crop window x, y, w (h = w * 16/9), optionally a second x, y to pan to (same w),
 and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots joined by cubic Hermite pieces,
 so the speed changes smoothly (speed = source seconds per output second at that knot).
+A segment with lock=<source second> is not smoothed but locked: every frame is aligned to that one (a tripod shot, see lock_to).
 """
 import json, os, shutil, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFilter
@@ -24,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 REELS = os.path.dirname(HERE)
 FPS = 30
+SRC_FPS = 30000 / 1001
 W, H = 1080, 1920
 
 # Cut lengths sit on the beat grid of the background track (150 BPM, 0.4 s a beat): every cut lands on a beat, and the
@@ -71,16 +73,24 @@ SEGMENTS_POV2 = [
          smooth=40),
     dict(id='b5', what='dosing cup onto the portafilter, tap, then the tamper pressed in', a=69.8, len=4 * BEAT, crop=(70, 0, 520)),
     dict(id='b6', what='portafilter into the group head (locks at 121.8, on the beat)', a=121.8 - BEAT, len=2 * BEAT, crop=(0, 0, 480)),
-    # the camera rests on the table edge for 141-157: two beats at 1x, then the time map speeds up (6x at the cut)
+    # the camera rests on the table edge from 141 s: two beats at 1x, then the time map speeds up to about 5.4x and eases to 3x
+    # at the cut. It ends at 152.2: from 152.3 the camera turns about 10 degrees and pans (back by 155.5, away again from 156.5),
+    # and at speed that turn was a sudden swing (first version ran to 156.5, up to 7.7x)
     dict(id='b7', what='extraction (speed ramp)', a=141.0, crop=(150, 0, 540), smooth=40,
-         tmap=[[0.0, 141.0, 1.0], [2 * BEAT, 141.0 + 2 * BEAT, 1.0], [5 * BEAT, 156.5, 6.0]]),   # ends before the camera drifts (~156.6)
+         tmap=[[0.0, 141.0, 1.0], [2 * BEAT, 141.0 + 2 * BEAT, 1.0], [5 * BEAT, 152.2, 3.0]]),
     # The scale reads cleanly up to 0:30 · 37.0 (166.87); then for about 0.37 s the display flickers on camera (frames catch
     # half-lit digits, e.g. "58.3" for 38.3, "92.2"), clean again from 167.27 (37.7 ... 38.3), 0:31 · 38.5 for two frames
-    # (167.50, 167.53) before the camera moves off at 167.6. So: real time, a 4x skim over the flicker (3 single frames, none
-    # readable), real time to 38.5, and that frame held to the end of the cut. A short smoothing window, so the coming camera
-    # move doesn't pull the held frame. (Check the held frame after cutting: a frame or two either side is 38.3 or blurred.)
-    dict(id='b8', what='the scale as the pump stops: 0:31 · 38.5 g (held)', a=165.66, len=3 * BEAT, crop=(0, 150, 480), smooth=8,
-         tmap=[[0.0, 165.66, 1.0], [1.25, 166.91, 1.0], [1.37, 167.33, 1.0], [1.57, 167.53, 1.0]]),
+    # (167.50, 167.53) before the camera moves off at 167.6. Frame by frame (source seconds): 36.9 to 166.87, 37.0 at 166.90,
+    # then 98.8 · 58.3 (x6) · 198.3 · 92.2 (x2) to 167.27, clean from 167.30: 37.7 · 37.9 ... 38.3 · 0:31 38.5 (167.53).
+    # Over the cut the camera already drifts (about 54 px and 2 degrees by 167.53), so every frame is locked to the held one
+    # (lock_to: tracked features, a similarity transform per frame), and the shot runs in real time: 50 frames to 36.9, then
+    # straight on to 167.30 (37.7), skipping the flicker (with the camera locked only the digits and the hand change), real time
+    # to 38.5, and that frame held for the last 12 frames (0.4 s). A crossfade over the skip was tried: the overlapping LED
+    # digits read as "38.3". First version: smoothing 8 (the picture slid left, then stopped dead on the hold), a 4x skim that
+    # still showed three wrong readings (98.8, 58.3, 92.2) and a 0.73 s hold.
+    dict(id='b8', what='the scale as the pump stops: 0:31 · 38.5 g (held)', a=166.87 - 49 / FPS, len=3 * BEAT, crop=(0, 150, 480),
+         lock=167.53,
+         tmap=[[0.0, 166.87 - 49 / FPS, 1.0], [49 / FPS, 166.87, 1.0], [50 / FPS, 167.30, 1.0], [57 / FPS, 167.53, 1.0]]),
     dict(id='b9', what='lift the cup: crema', a=175.0, len=3 * BEAT, crop=(160, 10, 520)),
 ]
 for _s in SEGMENTS_POV2:
@@ -127,6 +137,36 @@ def out_len(seg):
     return seg.get('len') or seg['tmap'][-1][0]     # a time map shorter than 'len' holds its last frame
 
 
+def lock_to(src, start, length, ref_t, tmp):
+    """Write the source frames of [start, start + length) to tmp/l/%05d.png, each warped onto the frame at ref_t (a tripod
+    shot). Frame-to-frame motion: corners tracked with optical flow, a similarity transform (shift, turn, scale) per pair
+    with RANSAC, so the moving hands don't pull it; chained, then taken relative to the reference frame."""
+    import cv2
+    import numpy as np
+    raw, out = os.path.join(tmp, 'r'), os.path.join(tmp, 'l')
+    os.makedirs(raw)
+    os.makedirs(out)
+    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}', os.path.join(raw, '%05d.png')])
+    names = sorted(os.listdir(raw))
+    imgs = [cv2.imread(os.path.join(raw, n)) for n in names]
+    h, w = imgs[0].shape[:2]
+    gray = [cv2.cvtColor(cv2.resize(im, (w // 2, h // 2)), cv2.COLOR_BGR2GRAY) for im in imgs]
+    acc = [np.eye(3)]                      # frame 0 -> frame k
+    for a, b in zip(gray, gray[1:]):
+        p0 = cv2.goodFeaturesToTrack(a, 400, 0.01, 8)
+        p1, ok, _ = cv2.calcOpticalFlowPyrLK(a, b, p0, None)
+        m, _ = cv2.estimateAffinePartial2D(p0[ok == 1], p1[ok == 1], method=cv2.RANSAC, ransacReprojThreshold=1.5)
+        m = np.vstack([m, [0, 0, 1]])
+        m[:2, 2] *= 2                      # half-size coordinates -> full size
+        acc.append(m @ acc[-1])
+    r = min(len(imgs) - 1, max(0, round((ref_t - start) * SRC_FPS)))
+    for k, im in enumerate(imgs):
+        to_ref = acc[r] @ np.linalg.inv(acc[k])
+        cv2.imwrite(os.path.join(out, names[k]), cv2.warpAffine(im, to_ref[:2], (w, h), flags=cv2.INTER_CUBIC,
+                                                                 borderMode=cv2.BORDER_REPLICATE))
+    return os.path.join(out, '%05d.png')
+
+
 def cut(src, seg, OUT, cfg):
     pad = 1.0
     start = max(0.0, seg['a'] - pad)
@@ -136,19 +176,22 @@ def cut(src, seg, OUT, cfg):
     with tempfile.TemporaryDirectory() as tmp:
         trf = os.path.join(tmp, 't.trf')
         # 1) motion analysis, 2) smooth the camera path (keep: borders take the previous frame, never black)
-        run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}',
-             '-vf', f'vidstabdetect=shakiness=6:accuracy=15:stepsize=4:result={trf}', '-f', 'null', '-'])
+        if seg.get('lock'):
+            # a locked camera: every frame aligned to the one at this source second, then cut as an image sequence
+            seq = lock_to(src, start, length, seg['lock'], tmp)
+            inp, stab = ['-framerate', '30000/1001', '-i', seq], []
+        else:
+            run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}',
+                 '-vf', f'vidstabdetect=shakiness=6:accuracy=15:stepsize=4:result={trf}', '-f', 'null', '-'])
+            inp = ['-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}']
+            stab = [f"vidstabtransform=input={trf}:smoothing={seg.get('smooth', 24)}:crop=keep:optzoom=0:zoom=0:interpol=bicubic"]
         T = length
         h0 = round(w0 * 16 / 9)
         crop = f"crop=w={w0}:h={h0}:x='{x0}+({x1}-{x0})*t/{T}':y='{y0}+({y1}-{y0})*t/{T}'"
-        vf = ','.join([
-            f"vidstabtransform=input={trf}:smoothing={seg.get('smooth', 24)}:crop=keep:optzoom=0:zoom=0:interpol=bicubic",
-            'fps=30', *cfg['pre'], crop, f'scale={W}:{H}:flags=lanczos', cfg['sharpen'], GRADE,
-        ])
+        vf = ','.join([*stab, 'fps=30', *cfg['pre'], crop, f'scale={W}:{H}:flags=lanczos', cfg['sharpen'], GRADE])
         frames = os.path.join(tmp, 'f')
         os.makedirs(frames)
-        run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}',
-             '-vf', vf, '-q:v', '2', os.path.join(frames, '%05d.jpg')])
+        run(['ffmpeg', '-v', 'error', '-y', *inp, '-vf', vf, '-q:v', '2', os.path.join(frames, '%05d.jpg')])
         have = sorted(os.listdir(frames))
         dst = os.path.join(OUT, seg['id'])
         shutil.rmtree(dst, ignore_errors=True)
