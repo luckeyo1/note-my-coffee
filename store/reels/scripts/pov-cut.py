@@ -57,35 +57,43 @@ for _s in SEGMENTS:
 # and the grinder motor (src 36.9) and the portafilter locking in (121.8) fall on a beat.
 # Kept out: the penguin-shaped timer on the pegboard and the posters beside it (38-42 s, and the top left of the grinder
 # shots), the grinder's display in the extraction shot, and the legs and feet at the bottom.
+# Crop widths 480-550 of the 720 px frame (about 1.3-1.5x; first version 420-480, 1.5-1.7x, read as zoomed in). Each window
+# reaches as far down as the feet allow (checked on the stabilized frames: b6 and b9 show toes 40 px lower) and up to the
+# top of the frame where nothing above needs keeping out.
 BEAT = 60 / 78
 SEGMENTS_POV2 = [
-    dict(id='b1', what='unzip the bag, open it: beans', a=8.0, len=3 * BEAT, crop=(100, 300, 480)),
-    dict(id='b2', what='a scoop of beans lifted out', a=14.3, len=2 * BEAT, crop=(130, 100, 460)),
-    dict(id='b3', what='grinder: the motor starts at 36.9 (on the beat)', a=36.9 - BEAT, len=2 * BEAT, crop=(190, 60, 420)),
+    dict(id='b1', what='unzip the bag, open it: beans', a=8.0, len=3 * BEAT, crop=(70, 150, 540)),
+    dict(id='b2', what='a scoop of beans lifted out', a=14.3, len=2 * BEAT, crop=(80, 40, 550)),
+    dict(id='b3', what='grinder: the motor starts at 36.9 (on the beat)', a=36.9 - BEAT, len=2 * BEAT, crop=(190, 20, 520)),
     # opens as the stirring tool comes out of the cup, and ends (63.87 at 78 BPM) before the camera swings away at 63.9.
     # The camera follows the cup as it is carried, so a longer smoothing window evens out that drift.
-    dict(id='b4', what='the stirring tool comes out: grounds in the dosing cup', a=62.33, len=2 * BEAT, crop=(20, 150, 440),
+    dict(id='b4', what='the stirring tool comes out: grounds in the dosing cup', a=62.33, len=2 * BEAT, crop=(0, 0, 510),
          smooth=40),
-    dict(id='b5', what='dosing cup onto the portafilter, tap, then the tamper pressed in', a=69.8, len=4 * BEAT, crop=(100, 100, 470)),
-    dict(id='b6', what='portafilter into the group head (locks at 121.8, on the beat)', a=121.8 - BEAT, len=2 * BEAT, crop=(0, 0, 470)),
+    dict(id='b5', what='dosing cup onto the portafilter, tap, then the tamper pressed in', a=69.8, len=4 * BEAT, crop=(70, 0, 520)),
+    dict(id='b6', what='portafilter into the group head (locks at 121.8, on the beat)', a=121.8 - BEAT, len=2 * BEAT, crop=(0, 0, 480)),
     # the camera rests on the table edge for 141-157: two beats at 1x, then the time map speeds up (6x at the cut)
-    dict(id='b7', what='extraction (speed ramp)', a=141.0, crop=(130, 0, 450), smooth=40,
+    dict(id='b7', what='extraction (speed ramp)', a=141.0, crop=(150, 0, 540), smooth=40,
          tmap=[[0.0, 141.0, 1.0], [2 * BEAT, 141.0 + 2 * BEAT, 1.0], [5 * BEAT, 156.5, 6.0]]),   # ends before the camera drifts (~156.6)
     # The scale reads cleanly up to 0:30 · 37.0 (166.87); then for about 0.37 s the display flickers on camera (frames catch
     # half-lit digits, e.g. "58.3" for 38.3, "92.2"), clean again from 167.27 (37.7 ... 38.3), 0:31 · 38.5 for two frames
     # (167.50, 167.53) before the camera moves off at 167.6. So: real time, a 4x skim over the flicker (3 single frames, none
     # readable), real time to 38.5, and that frame held to the end of the cut. A short smoothing window, so the coming camera
     # move doesn't pull the held frame. (Check the held frame after cutting: a frame or two either side is 38.3 or blurred.)
-    dict(id='b8', what='the scale as the pump stops: 0:31 · 38.5 g (held)', a=165.66, len=3 * BEAT, crop=(0, 180, 420), smooth=8,
+    dict(id='b8', what='the scale as the pump stops: 0:31 · 38.5 g (held)', a=165.66, len=3 * BEAT, crop=(0, 150, 480), smooth=8,
          tmap=[[0.0, 165.66, 1.0], [1.25, 166.91, 1.0], [1.37, 167.33, 1.0], [1.57, 167.53, 1.0]]),
-    dict(id='b9', what='lift the cup: crema', a=175.0, len=3 * BEAT, crop=(170, 160, 470)),
+    dict(id='b9', what='lift the cup: crema', a=175.0, len=3 * BEAT, crop=(160, 10, 520)),
 ]
 for _s in SEGMENTS_POV2:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
 
+# pre: filters on the stabilized 720x1280 frame before the crop; sharpen: after the upscale.
+# Reel 9's clip is a heavily compressed 720p file (about 1.1 Mbit/s): a light denoise takes the block and mosquito noise
+# out before the upscale (so it isn't enlarged with the picture), and a gentler unsharp doesn't bring it back.
 SETS = {
-    'pov': dict(segments=SEGMENTS, out=os.path.join(REELS, 'out', 'pov'), audio='pov-src.wav'),
-    'pov2': dict(segments=SEGMENTS_POV2, out=os.path.join(REELS, 'out', 'pov2'), audio='pov2-src.wav'),
+    'pov': dict(segments=SEGMENTS, out=os.path.join(REELS, 'out', 'pov'), audio='pov-src.wav',
+                pre=[], sharpen='unsharp=5:5:0.55:5:5:0'),
+    'pov2': dict(segments=SEGMENTS_POV2, out=os.path.join(REELS, 'out', 'pov2'), audio='pov2-src.wav',
+                 pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
 }
 
 GRADE = ','.join([
@@ -119,7 +127,7 @@ def out_len(seg):
     return seg.get('len') or seg['tmap'][-1][0]     # a time map shorter than 'len' holds its last frame
 
 
-def cut(src, seg, OUT):
+def cut(src, seg, OUT, cfg):
     pad = 1.0
     start = max(0.0, seg['a'] - pad)
     length = seg['b'] - seg['a'] + 2 * pad
@@ -135,7 +143,7 @@ def cut(src, seg, OUT):
         crop = f"crop=w={w0}:h={h0}:x='{x0}+({x1}-{x0})*t/{T}':y='{y0}+({y1}-{y0})*t/{T}'"
         vf = ','.join([
             f"vidstabtransform=input={trf}:smoothing={seg.get('smooth', 24)}:crop=keep:optzoom=0:zoom=0:interpol=bicubic",
-            'fps=30', crop, f'scale={W}:{H}:flags=lanczos', 'unsharp=5:5:0.55:5:5:0', GRADE,
+            'fps=30', *cfg['pre'], crop, f'scale={W}:{H}:flags=lanczos', cfg['sharpen'], GRADE,
         ])
         frames = os.path.join(tmp, 'f')
         os.makedirs(frames)
@@ -197,7 +205,7 @@ def main():
     for seg in segments:
         if only and seg['id'] not in only:
             continue
-        info = cut(src, seg, OUT)
+        info = cut(src, seg, OUT, cfg)
         index[seg['id']] = info
         print(json.dumps(info, ensure_ascii=False))
     index = {s['id']: index[s['id']] for s in segments if s['id'] in index}

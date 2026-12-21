@@ -54,7 +54,7 @@
 | `reel-trend.html`, `assets/trend/`, `scripts/capture-trend.js`, `scripts/prep-trend.py`, `assets/reel-trend/` | 7편 타임라인(v2: WebGL 2.5D 카메라). Codex가 그린 키프레임 `kNN.webp`(K01–K10 · K12 · K13–K16, 기준 장면 K01을 편집해 같은 부엌 · 인물 · 조명, K11은 v1에서만 써서 지움)와 깊이 지도 `dNN.webp`, 폰 초록 화면의 네 모서리 `screens.json`, 게스트 모드 캡처(예시 원두, 핸드드립 20.0g · 93°C · 2:45 · 320g, 12월 14–20일 예시 기록, 3배 크기 WebP)를 폰 화면에 원근 그대로 얹는다 |
 | `scripts/depth-trend.py`, `scripts/screens-trend.py` | 7편 v2: 키프레임 → 깊이 지도(Depth Anything V2 Small ONNX, 좌우 반전 평균 · 가이드 필터 · 폰 유리는 한 평면, 모델은 커밋하지 않음: fabio-sim/Depth-Anything-ONNX 릴리스 v2.0.0의 `depth_anything_v2_vits.onnx`, Apache-2.0), 초록 화면 → 네 모서리와 배율 |
 | `reel-pov.html`, `STORYBOARD-pov.md`, `scripts/pov-cut.py`, `scripts/capture-pov.js`, `scripts/prep-pov.py`, `assets/reel-pov/`, `audio/cues-pov.json` | 8편: 컷 목록(원본 시간 · 거울과 피규어를 피해 자르는 창 · 추출 빨리 감기 곡선)과 vidstab 흔들림 보정 → `out/pov/`(커밋하지 않음), 게스트 모드 앱 캡처(이 샷의 값, 원두 이름은 "오늘의 블렌드", 브루 카드는 윗부분만), 현장음 + 2편 로파이 큐 시트 |
-| `reel-pov2.html`, `STORYBOARD-pov2.md`, `assets/reel-pov2/`, `audio/cues-pov2.json` | 9편: `pov-cut.py --set=pov2`의 컷 목록(78 BPM 박 길이, 거울 · 캐릭터 타이머 · 발을 피해 자르는 창, 추출 빨리 감기와 저울 숫자 깜빡임을 건너뛰는 시간 곡선, 프레임마다 원본 시각 `times_src` → 시계) → `out/pov2/`(커밋하지 않음), 같은 캡처 스크립트에 이 샷의 값(31.0초 · 38.5g, 콘솔과 브루 카드만), 현장음 + Pixabay 보사노바 큐 시트 |
+| `reel-pov2.html`, `STORYBOARD-pov2.md`, `assets/reel-pov2/`, `audio/cues-pov2.json` | 9편: `pov-cut.py --set=pov2`의 컷 목록(78 BPM 박 길이, 거울 · 캐릭터 타이머 · 발을 피해 자르는 창(폭 480–550 px, 약 1.3–1.5배), 압축이 심한 720p 원본이라 자르기 전에 약한 노이즈 제거, 추출 빨리 감기와 저울 숫자 깜빡임을 건너뛰는 시간 곡선, 프레임마다 원본 시각 `times_src` → 시계) → `out/pov2/`(커밋하지 않음), 같은 캡처 스크립트에 이 샷의 값(31.0초 · 38.5g, 콘솔과 브루 카드만), 현장음 + Pixabay 보사노바 큐 시트 |
 | `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
 | `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
@@ -117,7 +117,7 @@ node scripts/render.js out/reel-pov-silent.mp4 --page=reel-pov.html --crf=20
 python3 scripts/pov-cut.py 원본.mp4 --set=pov2 --audio                  # 컷 9개 → out/pov2/, 현장음 → assets/audio/pov2-src.wav — 둘 다 커밋하지 않음
 node scripts/capture-pov.js assets/shots-pov2 --time=31.0 --yield=38.5  # → assets/shots-pov2 (3x)
 python3 scripts/prep-pov.py pov2 --no-form                              # → assets/reel-pov2 (WebP, 콘솔과 브루 카드만)
-node scripts/render.js out/reel-pov2-silent.mp4 --page=reel-pov2.html --crf=20
+node scripts/render.js out/reel-pov2-silent.mp4 --page=reel-pov2.html --crf=16
 
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
