@@ -62,6 +62,8 @@ for _s in SEGMENTS:
 # Crop widths 480-550 of the 720 px frame (about 1.3-1.5x; first version 420-480, 1.5-1.7x, read as zoomed in). Each window
 # reaches as far down as the feet allow (checked on the stabilized frames: b6 and b9 show toes 40 px lower) and up to the
 # top of the frame where nothing above needs keeping out.
+# The footage is 34 beats: the full tamping (6 beats) and a longer extraction (9 beats) added 8 to the first 26, and the
+# music plays its opening two bars twice to match (scripts/fit-bossa.py), so the end card still meets the song's bar 9.
 BEAT = 60 / 78
 SEGMENTS_POV2 = [
     dict(id='b1', what='unzip the bag, open it: beans', a=8.0, len=3 * BEAT, crop=(70, 150, 540)),
@@ -71,19 +73,24 @@ SEGMENTS_POV2 = [
     # The camera follows the cup as it is carried, so a longer smoothing window evens out that drift.
     dict(id='b4', what='the stirring tool comes out: grounds in the dosing cup', a=62.33, len=2 * BEAT, crop=(0, 0, 510),
          smooth=40),
-    # The dosing and the tamping are two cuts of two beats (first version: one cut of four beats, 69.8-72.87, that showed only
-    # the dosing cup going on). The dosing cut opens once the camera has settled (70.4) and holds the cup's taps (71.5, 71.8);
-    # the tamper goes in at 105.5 and is pressed while the camera is still, and the cut ends (106.88) before the camera dips
-    # and comes back (107.0-109.2) as the tamper is lifted out. Its window starts 95 px down so the tamper sits above the
-    # caption line (from the top, the caption covered the tamper); below it only the hand on the handle and the floor.
+    # Dosing and tamping are separate cuts (first version: one cut of four beats, 69.8-72.87, that showed only the dosing cup
+    # going on). The dosing cut opens once the camera has settled (70.4) and holds the cup's taps (71.5, 71.8).
+    # The tamping runs whole, in real time, 105.35-109.97 (six beats): the tamper goes in (105.5) and is pressed with the
+    # camera still, the hand turns it (107.0-108.3) while the camera dips and comes back, it is lifted out (108.4-108.9), and
+    # the flat puck stays in view while the tamper goes back on its stand. A long smoothing window (60) turns the dip into a
+    # slow drift (tested: 24 follows it, a lock to one frame smears the right edge). The window starts 95 px down so the
+    # tamper sits above the caption line while it is pressed, then eases up to the top (108.0-109.2, as the camera comes back,
+    # so the two moves cancel rather than add): from 109.2 the body is closer and toes come in below 95 + 760 px.
     dict(id='b5', what='the dosing cup flipped onto the portafilter, tapped', a=70.4, len=2 * BEAT, crop=(70, 0, 520)),
-    dict(id='b5t', what='the tamper pressed in', a=105.35, len=2 * BEAT, crop=(240, 95, 480)),
+    dict(id='b5t', what='tamping, start to finish: pressed, turned, lifted out, the flat puck', a=105.35, len=6 * BEAT,
+         crop=(240, 95, 480), smooth=60, tilt=[[108.0, 95], [109.2, 0]]),
     dict(id='b6', what='portafilter into the group head (locks at 121.8, on the beat)', a=121.8 - BEAT, len=2 * BEAT, crop=(0, 0, 480)),
-    # the camera rests on the table edge from 141 s: two beats at 1x, then the time map speeds up to about 5.4x and eases to 3x
-    # at the cut. It ends at 152.2: from 152.3 the camera turns about 10 degrees and pans (back by 155.5, away again from 156.5),
-    # and at speed that turn was a sudden swing (first version ran to 156.5, up to 7.7x)
-    dict(id='b7', what='extraction (speed ramp)', a=141.0, crop=(150, 0, 540), smooth=40,
-         tmap=[[0.0, 141.0, 1.0], [2 * BEAT, 141.0 + 2 * BEAT, 1.0], [5 * BEAT, 152.2, 3.0]]),
+    # the camera rests on the table edge from 141 s: three beats at 1x, then the time map speeds up gently (at most about 2.3x)
+    # and ends at 2x. It ends at 152.2: from 152.3 the camera turns about 10 degrees and pans (back by 155.5, away again from
+    # 156.5), and at speed that turn was a sudden swing (first version ran to 156.5, up to 7.7x). Nine beats on screen (first
+    # versions: five, two at 1x and then up to 5.4x, which read as too short a look at the shot)
+    dict(id='b7', what='extraction (gentle speed ramp)', a=141.0, crop=(150, 0, 540), smooth=40,
+         tmap=[[0.0, 141.0, 1.0], [3 * BEAT, 141.0 + 3 * BEAT, 1.0], [9 * BEAT, 152.2, 2.0]]),
     # The scale reads cleanly up to 0:30 · 37.0 (166.87); then for about 0.37 s the display flickers on camera (frames catch
     # half-lit digits, e.g. "58.3" for 38.3, "92.2"), clean again from 167.27 (37.7 ... 38.3), 0:31 · 38.5 for two frames
     # (167.50, 167.53) before the camera moves off at 167.6. Frame by frame (source seconds): 36.9 to 166.87, 37.0 at 166.90,
@@ -193,8 +200,21 @@ def cut(src, seg, OUT, cfg):
             stab = [f"vidstabtransform=input={trf}:smoothing={seg.get('smooth', 24)}:crop=keep:optzoom=0:zoom=0:interpol=bicubic"]
         T = length
         h0 = round(w0 * 16 / 9)
-        crop = f"crop=w={w0}:h={h0}:x='{x0}+({x1}-{x0})*t/{T}':y='{y0}+({y1}-{y0})*t/{T}'"
-        vf = ','.join([*stab, 'fps=30', *cfg['pre'], crop, f'scale={W}:{H}:flags=lanczos', cfg['sharpen'], GRADE])
+        if seg.get('tilt'):
+            # tilt: [[source second, y], ...], the window's top eased (half cosine) from one key to the next. Scaled up first and
+            # cut at output pixels, so a slow move steps by 1 px of the reel rather than 1 px of the source (2.25 px here).
+            k = W / w0
+            ts = f't+{start:.3f}'
+            keys = seg['tilt']
+            e = f'{keys[-1][1] * k:.1f}'
+            for (sa, ya), (sb, yb) in reversed(list(zip(keys, keys[1:]))):
+                ya, yb = ya * k, yb * k
+                e = f'if(lt({ts},{sb}),{ya:.1f}+({yb - ya:.1f})*(1-cos(PI*({ts}-{sa})/{sb - sa:.3f}))/2,{e})'
+            e = f'if(lt({ts},{keys[0][0]}),{keys[0][1] * k:.1f},{e})'
+            geo = [f'scale={round(720 * k)}:{round(1280 * k)}:flags=lanczos', f"crop=w={W}:h={H}:x={round(x0 * k)}:y='{e}'"]
+        else:
+            geo = [f"crop=w={w0}:h={h0}:x='{x0}+({x1}-{x0})*t/{T}':y='{y0}+({y1}-{y0})*t/{T}'", f'scale={W}:{H}:flags=lanczos']
+        vf = ','.join([*stab, 'fps=30', *cfg['pre'], *geo, cfg['sharpen'], GRADE])
         frames = os.path.join(tmp, 'f')
         os.makedirs(frames)
         run(['ffmpeg', '-v', 'error', '-y', *inp, '-vf', vf, '-q:v', '2', os.path.join(frames, '%05d.jpg')])

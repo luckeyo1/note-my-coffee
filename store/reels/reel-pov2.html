@@ -125,7 +125,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const RENDER = new URLSearchParams(location.search).has('render');
-  const FPS = 30, DURATION = 28.1;
+  const FPS = 30, DURATION = 34.3;
   const A = 'assets/reel-pov2/', F = 'out/pov2/';
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const E = {
@@ -146,11 +146,12 @@
 
   // ---------- timeline (s) ----------
   // Every cut sits on a beat of the background track (Denis-Pavlov-Music "Morning Jazz Bossa Nova Podcast Coffee",
-  // 78 BPM: a beat B = 0.769 s, a bar 3.08 s). Reel 0 is the song's bar 1 (0.865 s). Footage 26 beats, app 3 + 3 beats,
-  // and the end card on beat 32 = bar 9, where the song's second section starts (song 25.48 s).
+  // 78 BPM: a beat B = 0.769 s, a bar 3.08 s). Reel 0 is the song's bar 1 (0.865 s). Footage 34 beats, app 3 + 3 beats,
+  // and the end card on beat 40 = bar 9, where the song's second section starts: the opening two bars play twice
+  // (scripts/fit-bossa.py → bgm-bossa-fit, song bar 9 at 31.63 s there).
   const B = 60 / 78;
-  const FT_END = 26 * B;                  // 20.0 s: cuts.json (pov-cut.py --set=pov2) adds up to 600 frames
-  const APP_IN = FT_END, CARD_IN = 29 * B, END_IN = 32 * B;
+  const FT_END = 34 * B;                  // 26.15 s: cuts.json (pov-cut.py --set=pov2) adds up to 785 frames
+  const APP_IN = FT_END, CARD_IN = 37 * B, END_IN = 40 * B;
   // App screen: captures are 390 CSS px wide → 820 px here
   const K = 820 / 390, WIN = 1100 / K;     // visible height in CSS px
   let R = {}, CUTS = [], T0 = 0;
@@ -214,20 +215,21 @@
     show(clock, P(t, 0.0, 0.25) * (1 - P(t, CARD_IN - 0.1, CARD_IN + 0.25, E.in)));
 
     // ---- captions on the footage ----
-    // each caption sits on its cut (beats: b1 0–3 · b2 3–5 · b3 5–7 · b4 7–9 · b5 9–11 · b5t 11–13 · b6 13–15 · b7 15–20 · b8 20–23 · b9 23–26)
+    // each caption sits on its cut (beats: b1 0–3 · b2 3–5 · b3 5–7 · b4 7–9 · b5 9–11 · b5t 11–17 · b6 17–19 · b7 19–28 · b8 28–31 · b9 31–34);
+    // the tamping caption leaves after the press (beat 14), before the window eases up and the puck comes under its line
     const on = (id, b0, b1) => cap($(id), t, b0 * B + 0.08, b1 * B - 0.04);
     cap($('#c-hook'), t, 0.1, 3 * B - 0.04);
     on('#c-dose', 3, 5);
     on('#c-grind', 5, 7);
     on('#c-wdt', 7, 9);
     on('#c-fill', 9, 11);
-    on('#c-tamp', 11, 13);
-    on('#c-lock', 13, 15);
-    on('#c-shot', 15, 20);
-    on('#c-scale', 20, 23);
-    on('#c-cup', 23, 26);
+    on('#c-tamp', 11, 14);
+    on('#c-lock', 17, 19);
+    on('#c-shot', 19, 28);
+    on('#c-scale', 28, 31);
+    on('#c-cup', 31, 34);
 
-    // ---- the app: rises over the soft cup at 20.0 (3 beats): dose + temp, glide to time + yield (rings), the save button ----
+    // ---- the app: rises over the soft cup at 26.15 (3 beats): dose + temp, glide to time + yield (rings), the save button ----
     {
       const kin = P(t, APP_IN + 0.05, APP_IN + 0.5, E.out);
       const kout = P(t, CARD_IN - 0.08, CARD_IN + 0.3, E.in);
@@ -246,7 +248,7 @@
       cap($('#c-rec'), t, APP_IN + 0.3, CARD_IN + 0.1);
     }
 
-    // ---- the brew card the app made (the save form in between is cut): beat 29 ----
+    // ---- the brew card the app made (the save form in between is cut): beat 37 ----
     {
       const kin = P(t, CARD_IN, CARD_IN + 0.45, E.out);
       const kout = P(t, END_IN - 0.05, END_IN + 0.35, E.in);
