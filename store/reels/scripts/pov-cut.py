@@ -71,7 +71,13 @@ SEGMENTS_POV2 = [
     # The camera follows the cup as it is carried, so a longer smoothing window evens out that drift.
     dict(id='b4', what='the stirring tool comes out: grounds in the dosing cup', a=62.33, len=2 * BEAT, crop=(0, 0, 510),
          smooth=40),
-    dict(id='b5', what='dosing cup onto the portafilter, tap, then the tamper pressed in', a=69.8, len=4 * BEAT, crop=(70, 0, 520)),
+    # The dosing and the tamping are two cuts of two beats (first version: one cut of four beats, 69.8-72.87, that showed only
+    # the dosing cup going on). The dosing cut opens once the camera has settled (70.4) and holds the cup's taps (71.5, 71.8);
+    # the tamper goes in at 105.5 and is pressed while the camera is still, and the cut ends (106.88) before the camera dips
+    # and comes back (107.0-109.2) as the tamper is lifted out. Its window starts 95 px down so the tamper sits above the
+    # caption line (from the top, the caption covered the tamper); below it only the hand on the handle and the floor.
+    dict(id='b5', what='the dosing cup flipped onto the portafilter, tapped', a=70.4, len=2 * BEAT, crop=(70, 0, 520)),
+    dict(id='b5t', what='the tamper pressed in', a=105.35, len=2 * BEAT, crop=(240, 95, 480)),
     dict(id='b6', what='portafilter into the group head (locks at 121.8, on the beat)', a=121.8 - BEAT, len=2 * BEAT, crop=(0, 0, 480)),
     # the camera rests on the table edge from 141 s: two beats at 1x, then the time map speeds up to about 5.4x and eases to 3x
     # at the cut. It ends at 152.2: from 152.3 the camera turns about 10 degrees and pans (back by 155.5, away again from 156.5),

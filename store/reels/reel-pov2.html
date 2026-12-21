@@ -94,7 +94,8 @@
   <div id="c-dose" class="cap low abs will">원두 <b class="num">18g</b> 덜고</div>
   <div id="c-grind" class="cap low abs will">갈고</div>
   <div id="c-wdt" class="cap low abs will">골고루 섞고</div>
-  <div id="c-tamp" class="cap low abs will">담아서, 꾹</div>
+  <div id="c-fill" class="cap low abs will">담아서</div>
+  <div id="c-tamp" class="cap low abs will">꾹, 탬핑</div>
   <div id="c-lock" class="cap low abs will">장착</div>
   <div id="c-shot" class="cap low abs will"><b class="num">92°C</b>, 추출</div>
   <div id="c-scale" class="cap low abs will"><b class="num">18g → 38.5g · 31초</b></div>
@@ -213,13 +214,14 @@
     show(clock, P(t, 0.0, 0.25) * (1 - P(t, CARD_IN - 0.1, CARD_IN + 0.25, E.in)));
 
     // ---- captions on the footage ----
-    // each caption sits on its cut (beats: b1 0–3 · b2 3–5 · b3 5–7 · b4 7–9 · b5 9–13 · b6 13–15 · b7 15–20 · b8 20–23 · b9 23–26)
+    // each caption sits on its cut (beats: b1 0–3 · b2 3–5 · b3 5–7 · b4 7–9 · b5 9–11 · b5t 11–13 · b6 13–15 · b7 15–20 · b8 20–23 · b9 23–26)
     const on = (id, b0, b1) => cap($(id), t, b0 * B + 0.08, b1 * B - 0.04);
     cap($('#c-hook'), t, 0.1, 3 * B - 0.04);
     on('#c-dose', 3, 5);
     on('#c-grind', 5, 7);
     on('#c-wdt', 7, 9);
-    on('#c-tamp', 9, 13);
+    on('#c-fill', 9, 11);
+    on('#c-tamp', 11, 13);
     on('#c-lock', 13, 15);
     on('#c-shot', 15, 20);
     on('#c-scale', 20, 23);

@@ -27,7 +27,7 @@
   **원본과 원본에서 나온 프레임 · 소리 · 완성본은 커밋하지 않는다**(공개 저장소, 집 · 거울에 비친 사용자). `reel-pov.html`, `STORYBOARD-pov.md`
 - **9편 · 봉투 열고 3분 컷**(28.1초): 사용자의 두 번째 원본(한 테이크 약 3분 2초)을 같은 1인칭 브이로그로. 이번엔 봉투를 여는 순간부터 잔을 드는 순간까지,
   오른쪽 위 시계가 원본의 실제 경과 시간(빨리 감기 구간도 프레임마다 원본 시각, 잔에서 2:49)을 보여 주고 자막은 동사만 이어 붙임: 덜고 · 갈고 · 섞고 ·
-  담아서 꾹 · 장착 · 92°C 추출 → 저울 0:31 · 38.5g → 완성 → 실제 앱에 18g · 92°C · 31초 · 38.5g(1 : 2.1) 기록 → 브루 카드. 배경음은 Pixabay 보사노바
+  담아서 · 꾹, 탬핑 · 장착 · 92°C 추출 → 저울 0:31 · 38.5g → 완성 → 실제 앱에 18g · 92°C · 31초 · 38.5g(1 : 2.1) 기록 → 브루 카드. 배경음은 Pixabay 보사노바
   "Morning Jazz Bossa Nova Podcast Coffee"(78 BPM, 처음 버전의 Chimes에서 바꿈), 컷은 모두 박 위. 8편처럼 원본에서 나온 것은 커밋하지 않는다. `reel-pov2.html`, `STORYBOARD-pov2.md`
 
 | 파일 | 내용 |
@@ -114,7 +114,7 @@ python3 scripts/prep-pov.py                      # → assets/reel-pov (WebP)
 node scripts/render.js out/reel-pov-silent.mp4 --page=reel-pov.html --crf=20
 
 # 9편 (사용자의 두 번째 원본 클립이 있어야 함 — 리포지토리에 없음. store/reels에서)
-python3 scripts/pov-cut.py 원본.mp4 --set=pov2 --audio                  # 컷 9개 → out/pov2/, 현장음 → assets/audio/pov2-src.wav — 둘 다 커밋하지 않음
+python3 scripts/pov-cut.py 원본.mp4 --set=pov2 --audio                  # 컷 10개 → out/pov2/, 현장음 → assets/audio/pov2-src.wav — 둘 다 커밋하지 않음
 node scripts/capture-pov.js assets/shots-pov2 --time=31.0 --yield=38.5  # → assets/shots-pov2 (3x)
 python3 scripts/prep-pov.py pov2 --no-form                              # → assets/reel-pov2 (WebP, 콘솔과 브루 카드만)
 node scripts/render.js out/reel-pov2-silent.mp4 --page=reel-pov2.html --crf=16
