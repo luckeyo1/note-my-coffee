@@ -52,21 +52,25 @@ for _s in SEGMENTS:
 
 # Reel 9 (IMG_3138, a chest-height camera, about 3 minutes in one take with no gaps): "봉투 열고 3분 컷". The cuts follow the
 # whole clip from the bag to the cup, and the reel shows the clip's own clock (seconds since the first cut's source time),
-# so the "3 minutes" is the footage's real elapsed time. The background is "Chimes" (86 BPM, a beat 0.6977 s): every cut is
-# a whole number of beats, and the grinder motor (src 36.9) and the portafilter locking in (121.8) fall on a beat.
+# so the "3 minutes" is the footage's real elapsed time. The background is "Morning Jazz Bossa Nova Podcast Coffee"
+# (Denis-Pavlov-Music, 78 BPM, a beat 0.769 s; first version: "Chimes", 86 BPM): every cut is a whole number of beats,
+# and the grinder motor (src 36.9) and the portafilter locking in (121.8) fall on a beat.
 # Kept out: the penguin-shaped timer on the pegboard and the posters beside it (38-42 s, and the top left of the grinder
 # shots), the grinder's display in the extraction shot, and the legs and feet at the bottom.
-BEAT = 60 / 86
+BEAT = 60 / 78
 SEGMENTS_POV2 = [
     dict(id='b1', what='unzip the bag, open it: beans', a=8.0, len=3 * BEAT, crop=(100, 300, 480)),
     dict(id='b2', what='a scoop of beans lifted out', a=14.3, len=2 * BEAT, crop=(130, 100, 460)),
     dict(id='b3', what='grinder: the motor starts at 36.9 (on the beat)', a=36.9 - BEAT, len=2 * BEAT, crop=(190, 60, 420)),
-    dict(id='b4', what='the stirring tool comes out: grounds in the dosing cup', a=62.5, len=2 * BEAT, crop=(20, 150, 440)),
+    # opens as the stirring tool comes out of the cup, and ends (63.87 at 78 BPM) before the camera swings away at 63.9.
+    # The camera follows the cup as it is carried, so a longer smoothing window evens out that drift.
+    dict(id='b4', what='the stirring tool comes out: grounds in the dosing cup', a=62.33, len=2 * BEAT, crop=(20, 150, 440),
+         smooth=40),
     dict(id='b5', what='dosing cup onto the portafilter, tap, then the tamper pressed in', a=69.8, len=4 * BEAT, crop=(100, 100, 470)),
     dict(id='b6', what='portafilter into the group head (locks at 121.8, on the beat)', a=121.8 - BEAT, len=2 * BEAT, crop=(0, 0, 470)),
-    # the camera rests on the table edge for 141-157: 1.4 s at 1x, then the time map speeds up to about 9x
+    # the camera rests on the table edge for 141-157: two beats at 1x, then the time map speeds up (6x at the cut)
     dict(id='b7', what='extraction (speed ramp)', a=141.0, crop=(130, 0, 450), smooth=40,
-         tmap=[[0.0, 141.0, 1.0], [2 * BEAT, 141.0 + 2 * BEAT, 1.0], [5 * BEAT, 157.0, 6.0]]),
+         tmap=[[0.0, 141.0, 1.0], [2 * BEAT, 141.0 + 2 * BEAT, 1.0], [5 * BEAT, 156.5, 6.0]]),   # ends before the camera drifts (~156.6)
     # The scale reads cleanly up to 0:30 · 37.0 (166.87); then for about 0.37 s the display flickers on camera (frames catch
     # half-lit digits, e.g. "58.3" for 38.3, "92.2"), clean again from 167.27 (37.7 ... 38.3), 0:31 · 38.5 for two frames
     # (167.50, 167.53) before the camera moves off at 167.6. So: real time, a 4x skim over the flicker (3 single frames, none

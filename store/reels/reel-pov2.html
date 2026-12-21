@@ -124,7 +124,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const RENDER = new URLSearchParams(location.search).has('render');
-  const FPS = 30, DURATION = 25.8;
+  const FPS = 30, DURATION = 28.1;
   const A = 'assets/reel-pov2/', F = 'out/pov2/';
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const E = {
@@ -144,10 +144,11 @@
   }
 
   // ---------- timeline (s) ----------
-  // Every cut sits on a beat of the background track ("Chimes", 86 BPM: a beat B = 0.6977 s, a bar 2.79 s from 0).
-  // Footage 26 beats, app 3 + 3 beats, and the end card on beat 32 = the track's new phrase (song 44.65 s).
-  const B = 60 / 86;
-  const FT_END = 26 * B;                  // 18.14 s: cuts.json (pov-cut.py --set=pov2) adds up to 544 frames
+  // Every cut sits on a beat of the background track (Denis-Pavlov-Music "Morning Jazz Bossa Nova Podcast Coffee",
+  // 78 BPM: a beat B = 0.769 s, a bar 3.08 s). Reel 0 is the song's bar 1 (0.865 s). Footage 26 beats, app 3 + 3 beats,
+  // and the end card on beat 32 = bar 9, where the song's second section starts (song 25.48 s).
+  const B = 60 / 78;
+  const FT_END = 26 * B;                  // 20.0 s: cuts.json (pov-cut.py --set=pov2) adds up to 600 frames
   const APP_IN = FT_END, CARD_IN = 29 * B, END_IN = 32 * B;
   // App screen: captures are 390 CSS px wide → 820 px here
   const K = 820 / 390, WIN = 1100 / K;     // visible height in CSS px
@@ -164,8 +165,10 @@
   function footAt(t) {
     let c = CUTS[CUTS.length - 1], k = c.frames - 1;          // after the footage: hold its last frame
     if (t < FT_END) {
-      c = CUTS.find((x) => t < x.at + x.dur - 1e-6) || c;
-      k = clamp(Math.round((t - c.at) * FPS), 0, c.frames - 1);
+      // by frame number: cuts.json rounds 'at' to 4 decimals, which can land a hair after the cut's first frame
+      const fi = Math.round(t * FPS);
+      for (const x of CUTS) if (Math.round(x.at * FPS) <= fi) c = x;
+      k = clamp(fi - Math.round(c.at * FPS), 0, c.frames - 1);
     }
     return { src: `${F}${c.id}/${pad4(k)}.jpg`, srcT: c.times[k] };
   }
@@ -222,7 +225,7 @@
     on('#c-scale', 20, 23);
     on('#c-cup', 23, 26);
 
-    // ---- the app: rises over the soft cup at 18.14 (3 beats): dose + temp, glide to time + yield (rings), the save button ----
+    // ---- the app: rises over the soft cup at 20.0 (3 beats): dose + temp, glide to time + yield (rings), the save button ----
     {
       const kin = P(t, APP_IN + 0.05, APP_IN + 0.5, E.out);
       const kout = P(t, CARD_IN - 0.08, CARD_IN + 0.3, E.in);

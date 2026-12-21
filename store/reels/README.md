@@ -25,10 +25,10 @@
 - **8편 · 1인칭 브이로그**(26.0초): 사용자가 직접 찍은 홈카페 에스프레소 원본을 1인칭(POV) 브이로그로. 원두 → 분쇄 → 도징 → 탬핑 → 장착 → 추출(빨리 감기)
   → 저울 0:30 · 36.2g → 크레마 잔 → 실제 앱에 18g · 92°C · 30초 · 36.2g 기록 → 브루 카드. 컷은 배경음 박자 위, 소리는 현장음이 주인공.
   **원본과 원본에서 나온 프레임 · 소리 · 완성본은 커밋하지 않는다**(공개 저장소, 집 · 거울에 비친 사용자). `reel-pov.html`, `STORYBOARD-pov.md`
-- **9편 · 봉투 열고 3분 컷**(25.8초): 사용자의 두 번째 원본(한 테이크 약 3분 2초)을 같은 1인칭 브이로그로. 이번엔 봉투를 여는 순간부터 잔을 드는 순간까지,
+- **9편 · 봉투 열고 3분 컷**(28.1초): 사용자의 두 번째 원본(한 테이크 약 3분 2초)을 같은 1인칭 브이로그로. 이번엔 봉투를 여는 순간부터 잔을 드는 순간까지,
   오른쪽 위 시계가 원본의 실제 경과 시간(빨리 감기 구간도 프레임마다 원본 시각, 잔에서 2:49)을 보여 주고 자막은 동사만 이어 붙임: 덜고 · 갈고 · 섞고 ·
-  담아서 꾹 · 장착 · 92°C 추출 → 저울 0:31 · 38.5g → 완성 → 실제 앱에 18g · 92°C · 31초 · 38.5g(1 : 2.1) 기록 → 브루 카드. 배경음은 Pixabay Chimes(86 BPM),
-  컷은 모두 박 위. 8편처럼 원본에서 나온 것은 커밋하지 않는다. `reel-pov2.html`, `STORYBOARD-pov2.md`
+  담아서 꾹 · 장착 · 92°C 추출 → 저울 0:31 · 38.5g → 완성 → 실제 앱에 18g · 92°C · 31초 · 38.5g(1 : 2.1) 기록 → 브루 카드. 배경음은 Pixabay 보사노바
+  "Morning Jazz Bossa Nova Podcast Coffee"(78 BPM, 처음 버전의 Chimes에서 바꿈), 컷은 모두 박 위. 8편처럼 원본에서 나온 것은 커밋하지 않는다. `reel-pov2.html`, `STORYBOARD-pov2.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -54,7 +54,7 @@
 | `reel-trend.html`, `assets/trend/`, `scripts/capture-trend.js`, `scripts/prep-trend.py`, `assets/reel-trend/` | 7편 타임라인(v2: WebGL 2.5D 카메라). Codex가 그린 키프레임 `kNN.webp`(K01–K10 · K12 · K13–K16, 기준 장면 K01을 편집해 같은 부엌 · 인물 · 조명, K11은 v1에서만 써서 지움)와 깊이 지도 `dNN.webp`, 폰 초록 화면의 네 모서리 `screens.json`, 게스트 모드 캡처(예시 원두, 핸드드립 20.0g · 93°C · 2:45 · 320g, 12월 14–20일 예시 기록, 3배 크기 WebP)를 폰 화면에 원근 그대로 얹는다 |
 | `scripts/depth-trend.py`, `scripts/screens-trend.py` | 7편 v2: 키프레임 → 깊이 지도(Depth Anything V2 Small ONNX, 좌우 반전 평균 · 가이드 필터 · 폰 유리는 한 평면, 모델은 커밋하지 않음: fabio-sim/Depth-Anything-ONNX 릴리스 v2.0.0의 `depth_anything_v2_vits.onnx`, Apache-2.0), 초록 화면 → 네 모서리와 배율 |
 | `reel-pov.html`, `STORYBOARD-pov.md`, `scripts/pov-cut.py`, `scripts/capture-pov.js`, `scripts/prep-pov.py`, `assets/reel-pov/`, `audio/cues-pov.json` | 8편: 컷 목록(원본 시간 · 거울과 피규어를 피해 자르는 창 · 추출 빨리 감기 곡선)과 vidstab 흔들림 보정 → `out/pov/`(커밋하지 않음), 게스트 모드 앱 캡처(이 샷의 값, 원두 이름은 "오늘의 블렌드", 브루 카드는 윗부분만), 현장음 + 2편 로파이 큐 시트 |
-| `reel-pov2.html`, `STORYBOARD-pov2.md`, `assets/reel-pov2/`, `audio/cues-pov2.json` | 9편: `pov-cut.py --set=pov2`의 컷 목록(86 BPM 박 길이, 거울 · 캐릭터 타이머 · 발을 피해 자르는 창, 추출 빨리 감기와 저울 숫자 깜빡임을 건너뛰는 시간 곡선, 프레임마다 원본 시각 `times_src` → 시계) → `out/pov2/`(커밋하지 않음), 같은 캡처 스크립트에 이 샷의 값(31.0초 · 38.5g, 콘솔과 브루 카드만), 현장음 + Pixabay Chimes 큐 시트 |
+| `reel-pov2.html`, `STORYBOARD-pov2.md`, `assets/reel-pov2/`, `audio/cues-pov2.json` | 9편: `pov-cut.py --set=pov2`의 컷 목록(78 BPM 박 길이, 거울 · 캐릭터 타이머 · 발을 피해 자르는 창, 추출 빨리 감기와 저울 숫자 깜빡임을 건너뛰는 시간 곡선, 프레임마다 원본 시각 `times_src` → 시계) → `out/pov2/`(커밋하지 않음), 같은 캡처 스크립트에 이 샷의 값(31.0초 · 38.5g, 콘솔과 브루 카드만), 현장음 + Pixabay 보사노바 큐 시트 |
 | `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
 | `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
 | `assets/reel-mission/` | 3편 전용 조각: 둘째 저장 창의 탭 전 결과 줄(첫 저장 창 실제 캡처에서 같은 줄만 잘라냄) |
@@ -136,7 +136,7 @@ python3 store/reels/scripts/synth-lounge.py                                # 7�
 python3 store/reels/scripts/fit-jinglejoy.py                               # 7편 배경음: Jingle Joy → 1.5초 마디 · 끝맺음 편집 → assets/audio/bgm-jinglejoy-fit.wav
 python3 store/reels/scripts/mix-audio.py audio/cues-trend.json              # 7편: Jingle Joy(맞춘 파일) + 합성 효과음 + Pixabay click · ding · bell
 python3 store/reels/scripts/mix-audio.py audio/cues-pov.json                # 8편: 원본 현장음(pov-src) + 2편 Coffee Lofi + click · pop → out/note-my-coffee-reel-pov.mp4(커밋하지 않음)
-python3 store/reels/scripts/mix-audio.py audio/cues-pov2.json               # 9편: 원본 현장음(pov2-src) + Pixabay Chimes + click · pop → out/note-my-coffee-reel-pov2.mp4(커밋하지 않음)
+python3 store/reels/scripts/mix-audio.py audio/cues-pov2.json               # 9편: 원본 현장음(pov2-src) + Pixabay 보사노바(bgm-bossa) + click · pop → out/note-my-coffee-reel-pov2.mp4(커밋하지 않음)
 ```
 
 ## 랜딩 페이지

@@ -17,6 +17,7 @@
 | `bgm-wc-blackknight.mp3` | 6편 배경음 | "G-Funk Vibes" — Black-Knight98 · https://pixabay.com/music/beats-g-funk-vibes-309447/ |
 | `bgm-jinglejoy.mp3` | 7편 배경음(v3) — `scripts/fit-jinglejoy.py`가 `bgm-jinglejoy-fit.wav`로 맞춤 | "Jingle Joy" — LP-Studio-music · https://pixabay.com/music/christmas-jingle-joy-264909/ |
 | `bgm-chimes.mp3` | 4편 일러스트 캐스트 배경음 | "Jazzy Soul x Boom Bap x Hip Hop Instrumental - \"Chimes\"" — 808xri · https://pixabay.com/music/beats-jazzy-soul-x-boom-bap-x-hip-hop-instrumental-quotchimesquot-220606/ |
+| `bgm-bossa.mp3` | 9편 배경음 | "Morning Jazz Bossa Nova Podcast Coffee" — Denis-Pavlov-Music · https://pixabay.com/music/bossa-nova-morning-jazz-bossa-nova-podcast-coffee-211551/ |
 | `bgm-latin.mp3` | (후보, 쓰지 않음) | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
 | `bubble.mp3` | 4편 일러스트: 말풍선 6개(셋째 "찾았다"는 `ding`) | "Bubble Pop 04" — Universfield · https://pixabay.com/sound-effects/people-bubble-pop-04-323580/ |
 | `ding.mp3` | 4편 일러스트: "번뜩!" | "Ding! idea" — freesound_community · https://pixabay.com/sound-effects/ding-idea-40142/ |
@@ -93,6 +94,9 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 - 6편 배경음(`bgm-wc-blackknight`): 90.00 BPM. 곡 74.684초(브레이크다운 뒤 킥 · 베이스가 돌아오는 마디 첫 박, 어택 약 5ms 앞)를 영상 0초에 두고
   0.955556배로 늘리면 86 BPM이 되어 컷 4.19 · 6.98 · 9.77 · 12.56 · 16.74 · 19.53초가 박 위에 온다. 32박 뒤 곡 96.02초 — 3박 동안 저역이 빠졌다가
   킥 · 베이스가 돌아오는 드롭 — 이 CTA 22.33초에 온다. 폰 컷(6.98–9.77, 16.74–18.36)은 음악만 700Hz 저역 통과, 미션 완료 카드(18.31–19.53)는 −24dB.
+- 9편 배경음(`bgm-bossa`): 78.00 BPM(한 박 0.769초, 마디 3.08초), 길이 9분 54초. 베이스가 근음을 짚는 마디 첫 박이 곡 0.865 + 3.077k초
+  (0.74초에 16분음표 못갖춘마디). 1–4마디 D–E 도입, 5–8마디 반음씩 내려오는 전환부, 9마디(곡 25.48초)부터 D–G–C–F–B♭ 새 구간, 25마디(74.71초)에 도입이 다시.
+  곡 0.865초(1마디)를 영상 0초에 두고 컷을 이 곡의 박에 맞춰 다시 잘라, 9마디가 엔드카드 24.62초(32박)에 온다. 영상 구간(−1–20.0초)은 −10 dB.
 - 1편 배경음: 105 BPM(마디 2.29초), 4마디(9.14초)마다 코드 진행이 바뀐다. 곡 19.70초부터 써서 프레이즈 시작(곡 36.60초)이 로고 16.9초에 온다.
 - 추출음: 원본 앞 8초는 기계 조작음, 15.0 · 16.5초에는 컵 부딪는 소리가 있어 9.0–10.5초와 17.6–20.5초만 쓴다. 5편은 빨리 감기 2.62초 동안 9.00–11.62초.
 - 클릭: 원본은 누름 · 뗌 두 번이라 첫 클릭만 0.1초 쓴다. 그라인더는 모터가 도는 처음 0.85초.
@@ -103,4 +107,5 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 원본과 마찬가지로 커밋하지 않습니다. 배경음은 2편의 `bgm-barista`("Coffee Lofi"), 앱 탭 · 타이핑은 `click`, 브루 카드는 `pop`.
 
 9편(봉투 열고 3분 컷, `cues-pov2.json`)의 현장음도 사용자가 직접 찍은 두 번째 원본 클립의 소리입니다(`pov2-src.wav`, `scripts/pov-cut.py --set=pov2 --audio`가 만듦).
-커밋하지 않습니다. 배경음은 4 · 5편의 `bgm-chimes`(808xri "Chimes", 86 BPM, 드럼이 들어오는 곡 22.32초를 릴스 0초에), 저장 탭은 `click`, 브루 카드는 `pop`.
+커밋하지 않습니다. 배경음은 사용자가 받아 준 보사노바 `bgm-bossa`(Denis-Pavlov-Music, 78 BPM, 곡의 1마디 0.865초를 릴스 0초에),
+저장 탭은 `click`, 브루 카드는 `pop`. 처음 버전은 4 · 5편의 `bgm-chimes`였는데 같은 곡이 반복돼 바꿨습니다.
