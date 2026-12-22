@@ -90,7 +90,7 @@
   <div id="c-tap" class="cap abs will">톡톡<small>옆면을 두드려 가루 안착</small></div>
   <div id="c-wdt" class="cap abs will">WDT<small>바늘로 뭉친 가루 풀기</small></div>
   <div id="c-lev" class="cap abs will">레벨링<small>디스트리뷰터로 수평 맞추기</small></div>
-  <div id="c-tamp" class="cap abs will">탬핑<small>수평으로, 꾹</small></div>
+  <div id="c-tamp" class="cap abs will">탬핑<small>딸깍, 일정한 압력으로</small></div>
   <div id="c-lock" class="cap abs will">장착</div>
   <div id="c-shot" class="cap abs will">추출 <b class="num">92°C</b><small>첫 방울 4초</small></div>
   <div id="c-scale" class="cap abs will"><b class="num">18g → 39.5g · 27s</b><small>1 : 2.2</small></div>
@@ -138,8 +138,8 @@
   }
 
   // ---------- timeline (s) ----------
-  // The cuts come from cuts.json (pov-cut.py --set=pov3): d1 dosing · d2 tapping · d3 distribution · d4 levelling, then tamping (from
-  // source 45.7) · d5 carried ·
+  // The cuts come from cuts.json (pov-cut.py --set=pov3): d1 dosing · d2 tapping · d3 WDT · d4 levelling, then tamping (from
+  // source 45.7: pressed, the tamper's click at 47.48, lifted, the tamped puck) · d5 carried ·
   // d6 locked · d7a the first drops · d7 the shot in real time · d8 the scale (0:27 · 39.5 g) · d9 the cup. After the footage: the app (APP),
   // the brew card (CARD), the end card (END).
   // Lengths are whole beats of the background track ("Warm And Soft Guitar", 95.0 BPM): 84 beats of footage, the app and the
@@ -205,8 +205,9 @@
     cap($('#c-dose'), t, 4 * B + 0.05, end('d1') - 0.04);
     cap($('#c-tap'), t, at('d2') + 0.08, end('d2') - 0.04);
     cap($('#c-wdt'), t, at('d3') + 0.08, end('d3') - 0.04);
-    cap($('#c-lev'), t, at('d4') + 0.08, at('d4') + (45.4 - 37.9));         // the distributor turned, lifted, the flat bed (src 38.0-45.4)
-    cap($('#c-tamp'), t, at('d4') + (TAMP_SRC - 37.9), end('d4') - 0.04);   // the tamper pressed in (src 45.7-46.74)
+    const d4src = (s) => at('d4') + (s - CUT.d4.src[0]);                   // a source second inside d4 (real time) -> reel time
+    cap($('#c-lev'), t, at('d4') + 0.08, d4src(45.4));                      // the distributor turned, lifted, the flat bed (to src 45.4)
+    cap($('#c-tamp'), t, d4src(TAMP_SRC), end('d4') - 0.04);                // pressed, the click (47.48), lifted, the puck (src 45.7-49.23)
     cap($('#c-lock'), t, at('d5') + 0.08, end('d6') - 0.04);
     cap($('#c-shot'), t, at('d7a') + 0.08, at('d7a') + 5.0);                // then the pour plays without text
     cap($('#c-scale'), t, at('d8') + 0.08, end('d8') - 0.04);

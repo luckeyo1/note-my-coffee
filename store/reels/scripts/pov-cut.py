@@ -129,20 +129,28 @@ SEGMENTS_POV3 = [
     # opens once the camera has stopped swinging (14.0: the dosing ring on the basket, sharp)
     dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=14.15, len=7 * BEAT3,
          crop=(10, 150, 700)),
-    # the cut opens once the portafilter has been set down on the mat (20.0)
-    dict(id='d2', what='the portafilter set on the tamping mat, tapped from the side to settle the bed', a=20.0, len=12 * BEAT3,
+    # the portafilter on the tamping mat, the hand coming in and tapping its side (22.5-27.5). Ten beats ending where the
+    # twelve-beat first version did (27.58): the two beats went to the tamping (d4)
+    dict(id='d2', what='the portafilter on the tamping mat, tapped from the side to settle the bed', a=20.0 + 2 * BEAT3, len=10 * BEAT3,
          crop=(10, 10, 700)),
     # a distribution tool (a black funnel with prongs under it) set on the basket, turned, lifted at 32.4: an even, fluffy bed
     dict(id='d3', what='the distribution tool set on the basket, turned, lifted: an even bed', a=28.3, len=9 * BEAT3, crop=(10, 10, 700)),
-    # levelling, then tamping (the user: they are not the same thing; the first version called the levelling "tamping"):
-    # 37.9 the black leveller taken off the mat, set on the basket (39.0), turned, lifted (43.5): a smooth, flat bed;
-    # 45.9 the spring tamper pressed in, still down at 46.74; it comes up from 47.0, where the camera turns away.
-    # 14 beats from 37.9 end at 46.74. (Tried 15 beats from 37.5: the camera sweeps after the portafilter as it is set down,
-    # up to 42 px a frame, so the extra beat went to d3.)
+    # levelling, then tamping, whole (the user: they are not the same thing; and, on the third version, "my tamper is a
+    # 3Bomber [a constant-pressure spring tamper], put its sound and the tamping in"):
+    # 39.16 the black distributor (leveller) on the basket, turned, lifted (43.5): a smooth, flat bed; 45.9 the tamper goes in
+    # and is pressed; the body leans and the camera tilts about 25 degrees (46.9-47.9) while the hand keeps pressing, and the
+    # tamper clicks at 47.48 (the loudest sound in this part of the clip); it is lifted out at 48.9 and the tamped puck shows
+    # (49.0-49.27). 16 beats from 39.163 end at 49.268.
+    # Stabilization: smoothing 60 turns the tilt into a slow lean (median 2.1 px a frame, at most 6.2; smoothing 24 follows
+    # it, up to 15.6). Started at 37.9 or 38.53, the long smoothing shows a seam at the window's right edge for a third of a
+    # second (the camera's move as the portafilter is set down, 38.0-38.9); from 39.163 there is none.
     # The basket sits low at the right (source x 480-720, y 380-600, the tamper down to 680), so the full-width window would cut
-    # the tamper off at its bottom corner. Toes come up to 620 only at x 0-80 (43.3-45.7) and stay below 740 further right, so
-    # this cut's window is x 100-720, y 183-700 (620 px, 1.63x): the basket and the tamper whole, the feet outside.
-    dict(id='d4', what='the leveller turned, lifted: a flat bed; the tamper pressed in', a=37.9, len=14 * BEAT3, crop=(100, 183, 620)),
+    # the tamper off at its bottom corner. Toes stay below 700 in this window (they come up to 620 only at x 0-80, 43.3-45.7),
+    # so this cut's window is x 100-720, y 183-700 (620 px, 1.63x): the basket and the tamper, the feet outside. While the
+    # camera leans (46.9-47.9) the basket is at the right edge of the source itself, so only the pressing hand and the top of
+    # the tamper are in view there.
+    dict(id='d4', what='the distributor turned, lifted: a flat bed; the tamper pressed, its click, lifted: the tamped puck', a=39.163,
+         len=16 * BEAT3, crop=(100, 183, 620), smooth=60),
     # carried to the machine, the basket in the middle of the window to 53.4; from there it slides out at the top left and the
     # camera tilts up to the group head in 0.4 s (54.3-54.75) and stops dead: smoothing could not round that off (tested 24
     # and 60, both about 60 px a frame to 5), so the tilt is cut out and d6 opens on the portafilter in the group head

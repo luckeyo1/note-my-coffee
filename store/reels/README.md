@@ -128,6 +128,7 @@ node scripts/render.js out/reel-pov2-silent.mp4 --page=reel-pov2.html --crf=16
 
 # 10편 (사용자의 세 번째 원본 클립이 있어야 함 — 리포지토리에 없음. store/reels에서)
 python3 scripts/pov-cut.py 원본.mp4 --set=pov3 --audio                  # 컷 10개 → out/pov3/ (1008×840), 현장음 → assets/audio/pov3-src.wav — 둘 다 커밋하지 않음
+ffmpeg -ss 47.30 -t 0.5 -i 원본.mp4 -vn -ac 2 -ar 48000 -af "alimiter=limit=0.35:attack=1:release=20:level=false" -c:a pcm_s16le assets/audio/pov3-click.wav  # 탬퍼의 딸깍(압축 전), 커밋하지 않음
 node scripts/capture-pov.js assets/shots-pov3 --time=27.0 --yield=39.5  # → assets/shots-pov3 (3x)
 python3 scripts/prep-pov.py pov3 --no-form                              # → assets/reel-pov3 (WebP, 콘솔과 브루 카드만)
 node scripts/render.js out/reel-pov3-silent.mp4 --page=reel-pov3.html --crf=16
