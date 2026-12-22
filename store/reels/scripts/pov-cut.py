@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reels 8 and 9 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped 1080x1920 frame folders.
+"""Reels 8, 9 and 10 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped frame folders (1080x1920; reel 10 1008x1008).
 
 The footage itself is NOT in the repository (it shows the user's home, and a mirror on the wall
 catches the user's reflection). Only this edit list is. Every crop window below is chosen so that
@@ -12,9 +12,10 @@ Usage (from store/reels):
   python3 scripts/pov-cut.py SRC.mp4 --audio    # also write the clip's sound to assets/audio/pov-src.wav (for audio/cues-pov.json),
                                                  # with its near-full-scale spikes held under -12 dBFS
   python3 scripts/pov-cut.py SRC.mp4 --set=pov2 --audio   # reel 9 (IMG_3138): out/pov2/, assets/audio/pov2-src.wav
+  python3 scripts/pov-cut.py SRC.mp4 --set=pov3 --audio   # reel 10 (IMG_2870): square windows -> out/pov3/, assets/audio/pov3-src.wav
 
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
-Each segment: src in/out (seconds), crop window x, y, w (h = w * 16/9), optionally a second x, y to pan to (same w),
+Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size: 16/9, or 1 for reel 10), optionally a second x, y to pan to (same w),
 and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots joined by cubic Hermite pieces,
 so the speed changes smoothly (speed = source seconds per output second at that knot).
 A segment with lock=<source second> is not smoothed but locked: every frame is aligned to that one (a tripod shot, see lock_to).
@@ -109,6 +110,50 @@ SEGMENTS_POV2 = [
 for _s in SEGMENTS_POV2:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
 
+# Reel 10 (IMG_2870, a chest-height camera, 105 s in one take): "처음부터 끝까지" - every step from the dosing cup to the cup in
+# hand, in real time (the user: keep as much of the process as possible, about 70 s). The camera here sits lower and wider than in
+# reel 9, so slippers, toes, legs and shirt fill the bottom half of almost every frame. The reel therefore shows the footage in a
+# square window (1008 x 1008 on a 1080 x 1920 page, the user's pick among three layouts) and each window stops above the feet:
+# checked on a 100 px grid over every half second of each cut. Kept out: the penguin-shaped timer and the posters on the pegboard
+# (0.5-6 s, not used), the walk to fetch the glass and the towel (57-66 s) and the turn away after the shot (90-97 s), where only
+# the legs are in view. Crop widths 600-680 of the 720 px frame (1.5-1.7x up to 1008).
+# The scale: the shot's timer stops at 0:27 and, with the glass set back on it (97.1-97.4), reads 39.5 g (the reel's record:
+# 18 g, 92 C from the user, 27 s and 39.5 g off the scale, 1 : 2.2).
+SEGMENTS_POV3 = [
+    # opens once the camera has stopped swinging (14.0: the dosing ring on the basket, sharp)
+    dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=14.0, len=4.6,
+         crop=(30, 150, 660)),
+    # the bed drifts right as the camera turns (source x 300 at 19.75, 560-600 from 21.3): the window sits as far right as the
+    # frame allows, and the cut opens once the portafilter has been set down (20.0)
+    dict(id='d2', what='the portafilter set on the tamping mat, tapped from the side to settle the bed', a=20.0, len=7.0,
+         crop=(80, 0, 640)),
+    dict(id='d3', what='the distribution tool turned in the basket, lifted: a level bed', a=28.3, len=5.3, crop=(80, 0, 640)),
+    # the tamper sits at the right edge, 330-570 px down: the window starts 120 px down to centre it. Toes at x 200-330 below
+    # 767 (39-40 s) and at x 0-100 from 550 (43.5-46.5) stay outside (window x 120-720, y 120-720)
+    dict(id='d4', what='tamping, the flat bed, a second short press', a=37.9, len=9.1, crop=(120, 120, 600)),
+    # carried to the machine, the basket in the middle of the window to 53.4; from there it slides out at the top left and the
+    # camera tilts up to the group head in 0.4 s (54.3-54.75) and stops dead: smoothing could not round that off (tested 24
+    # and 60, both about 60 px a frame to 5), so the tilt is cut out and d6 opens on the portafilter in the group head
+    dict(id='d5', what='carried to the machine', a=51.5, len=1.9, crop=(40, 150, 640)),
+    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=2.15, crop=(40, 0, 640)),
+    # the first drops: the camera is already on the machine (the scale at 0:04 -> 0:05) until it swings right and down
+    # (68.75-69.3, about 330 px in half a second); that swing is cut and d7 picks up after it
+    dict(id='d7a', what='the shot starting: the first drops, 0:04 -> 0:05', a=67.0, len=1.7, crop=(100, 0, 560)),
+    # opens once the camera has tilted down onto the machine (69.3, the scale at 0:06 · 3.4 g) and runs in real time to 88.2
+    # (0:25 · 34.4 g): from 88.3 the camera pans right off the machine onto the counter. Window on the group head, the glass and
+    # the scale's display. 72.6-74.3 the camera tilts a little further down: the smoothing (40) makes it a slow drift
+    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:25, real time', a=69.3, len=18.9, crop=(160, 0, 560), smooth=40),
+    dict(id='d8', what='the glass set back on the scale: 0:27 · 39.5 g (held)', a=97.07, len=1.5, crop=(200, 100, 520),
+         lock=97.3, tmap=[[0.0, 97.07, 1.0], [0.33, 97.40, 1.0]]),
+    # the glass lifted to the camera (101.0-102.9). The window stops above the scale's display, which by then reads the
+    # glass's own weight as a minus (0:27 · -68.2) and would only confuse; the glass being set down (103-104.8) is left out
+    # for the same reason
+    # opens on the glass already in the hand (101.2): the first 0.2 s are the glass whipped up off the scale, a blur
+    dict(id='d9', what='the cup lifted: crema', a=101.2, len=1.7, crop=(200, 0, 480)),
+]
+for _s in SEGMENTS_POV3:
+    _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
+
 # pre: filters on the stabilized 720x1280 frame before the crop; sharpen: after the upscale.
 # Reel 9's clip is a heavily compressed 720p file (about 1.1 Mbit/s): a light denoise takes the block and mosquito noise
 # out before the upscale (so it isn't enlarged with the picture), and a gentler unsharp doesn't bring it back.
@@ -116,6 +161,8 @@ SETS = {
     'pov': dict(segments=SEGMENTS, out=os.path.join(REELS, 'out', 'pov'), audio='pov-src.wav',
                 pre=[], sharpen='unsharp=5:5:0.55:5:5:0'),
     'pov2': dict(segments=SEGMENTS_POV2, out=os.path.join(REELS, 'out', 'pov2'), audio='pov2-src.wav',
+                 pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
+    'pov3': dict(segments=SEGMENTS_POV3, out=os.path.join(REELS, 'out', 'pov3'), audio='pov3-src.wav', size=(1008, 1008),
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
 }
 
@@ -199,7 +246,8 @@ def cut(src, seg, OUT, cfg):
             inp = ['-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}']
             stab = [f"vidstabtransform=input={trf}:smoothing={seg.get('smooth', 24)}:crop=keep:optzoom=0:zoom=0:interpol=bicubic"]
         T = length
-        h0 = round(w0 * 16 / 9)
+        W, H = cfg.get('size', (1080, 1920))
+        h0 = round(w0 * H / W)
         if seg.get('tilt'):
             # tilt: [[source second, y], ...], the window's top eased (half cosine) from one key to the next. Scaled up first and
             # cut at output pixels, so a slow move steps by 1 px of the reel rather than 1 px of the source (2.25 px here).
@@ -230,6 +278,7 @@ def cut(src, seg, OUT, cfg):
             shutil.copyfile(os.path.join(frames, have[i]), os.path.join(dst, f'{k:04d}.jpg'))
             picked.append(round(s, 3))
     if seg.get('soften'):
+        W, H = cfg.get('size', (1080, 1920))
         mask = Image.new('L', (W, H), 0)
         d = ImageDraw.Draw(mask)
         for cx, cy, rx, ry in seg['soften']:

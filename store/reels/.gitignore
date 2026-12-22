@@ -6,6 +6,7 @@ assets/shots-ps2/
 assets/shots-trend/
 assets/shots-pov/
 assets/shots-pov2/
+assets/shots-pov3/
 # Pixabay audio downloads — usable inside the finished videos, but the license forbids redistributing the files (see audio/CREDITS.md).
 # Also holds sfx-*.wav, our own tones — regenerate with scripts/synth-sfx.py
 assets/audio/

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 10 1인칭 브이로그: 처음부터 끝까지 (1080×1920)</title>
+<!-- 장면 순서와 문구는 STORYBOARD-pov3.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov3.html).
+     영상 프레임(out/pov3/)은 사용자가 찍은 원본(IMG_2870)에서 scripts/pov-cut.py --set=pov3로 만든 것이라 리포지토리에 없다.
+     이 원본은 아래쪽 절반에 발 · 다리가 들어 있어서, 영상을 정사각 창(1008×1008)에 넣고 창마다 발 위에서 자른다(사용자가 고른 구성).
+     앱 화면은 assets/reel-pov3/(게스트 모드 실제 캡처, capture-pov.js --time=27.0 --yield=39.5 → prep-pov.py pov3 --no-form).
+     오른쪽 위 시계는 원본 영상의 실제 경과 시간(첫 컷의 원본 시각부터, cuts.json의 src로 계산): 컷 사이에서 건너뛴 시간만큼 뛴다. -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FCFAF6; --paper: #F4EEE6; --ink: #241C15; --muted: #9A8B7C; --clay: #B4532A;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0e0b09; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0;
+    font-family: var(--sans); color: var(--ink); background: var(--paper); }
+  .abs { position: absolute; }
+  .will { will-change: transform, opacity, filter; }
+
+  /* the footage window: square, above the feet in every cut */
+  #win { left: 36px; top: 300px; width: 1008px; height: 1008px; border-radius: 34px; overflow: hidden; background: #1a1410;
+    box-shadow: 0 26px 60px rgba(36, 28, 21, .22), 0 6px 16px rgba(36, 28, 21, .12); }
+  #ft { left: 0; top: 0; width: 1008px; height: 1008px; transform-origin: 50% 50%; }
+  #grain { left: 0; top: 0; width: 1008px; height: 1008px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
+  /* how far through the process: a thin bar along the window's bottom edge */
+  #bar { left: 0; bottom: 0; height: 8px; width: 0; background: var(--clay); }
+
+  /* honesty tag (left) and the clip's clock (right), below the Reels header */
+  #tag { left: 40px; top: 176px; padding: 11px 22px 12px 20px; border-radius: 999px; background: rgba(36, 28, 21, .07);
+    font: 650 28px/1 var(--sans); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  #tag i { font-style: normal; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #E2483D; margin-right: 11px; vertical-align: 3px; }
+  #clock { right: 40px; top: 166px; padding: 11px 26px 12px 20px; border-radius: 999px; background: var(--ink);
+    font: 700 40px/1 var(--sans); font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap;
+    display: flex; align-items: center; gap: 12px; }
+  #clock svg { width: 31px; height: 31px; flex: none; }
+  #clock.done { background: var(--clay); }
+
+  /* the steps, one row above the window: the current one in ink, done ones with a dot */
+  #steps { left: 40px; right: 40px; top: 246px; display: flex; justify-content: space-between; font: 600 27px/1 var(--sans);
+    letter-spacing: -0.02em; color: var(--muted); }
+  #steps span { position: relative; padding-left: 0; transition: none; }
+  #steps span.now { color: var(--ink); font-weight: 760; }
+  #steps span.now::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 4px; border-radius: 2px; background: var(--clay); }
+  #steps span.done { color: #6F6153; }
+
+  /* captions under the window: inside x 60–1020 and above Instagram's caption area (y < 1440) */
+  .cap { left: 60px; right: 60px; top: 1340px; text-align: center; font-size: 56px; line-height: 1.2; font-weight: 720;
+    letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
+  .cap b { color: var(--clay); font-weight: 780; }
+  .cap .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .cap.hook { top: 1326px; font-size: 50px; line-height: 1.22; }
+  .cap.hook small { display: block; font-size: 32px; font-weight: 620; color: var(--muted); margin-top: 10px; letter-spacing: -0.01em; }
+
+  /* the app: a screen capture over the softened window */
+  #app { left: 130px; top: 236px; width: 820px; height: 1060px; border-radius: 46px; overflow: hidden; background: var(--cream);
+    box-shadow: 0 40px 90px rgba(36, 28, 21, .32), 0 10px 26px rgba(36, 28, 21, .18), 0 0 0 2px rgba(36, 28, 21, .06); }
+  #app .lay { position: absolute; left: 0; top: 0; width: 820px; height: 1060px; overflow: hidden; }
+  #app img { position: absolute; left: 0; top: 0; width: 820px; }
+  #ring { border: 5px solid var(--clay); border-radius: 18px; box-shadow: 0 0 0 7px rgba(180, 83, 42, .16); }
+  #tap { width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%; background: rgba(36, 28, 21, .22);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .7); }
+
+  /* the brew card the app makes on save (its upper part) */
+  #card { left: 70px; top: 560px; width: 940px; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 46px 90px rgba(36, 28, 21, .38), 0 12px 28px rgba(36, 28, 21, .22); }
+  #card img { display: block; width: 940px; }
+
+  /* end card, on the paper background */
+  #end-logo { left: 460px; top: 520px; width: 160px; height: 160px; filter: drop-shadow(0 14px 24px rgba(36, 28, 21, .25)); }
+  #end-name { left: 0; right: 0; top: 724px; text-align: center; font-size: 66px; font-weight: 740; letter-spacing: -0.03em; }
+  #end-slogan { left: 0; right: 0; top: 838px; text-align: center; font-size: 58px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; }
+  #end-slogan em { font-style: normal; color: var(--clay); }
+  #end-slogan .ln { display: block; overflow: hidden; }
+  #end-slogan .ln > span { display: inline-block; }
+  #end-cta { left: 50%; top: 1074px; white-space: nowrap; background: var(--clay); color: var(--cream);
+    font-size: 40px; font-weight: 700; letter-spacing: -0.02em; padding: 26px 54px; border-radius: 999px;
+    box-shadow: 0 18px 40px rgba(36, 28, 21, .25); }
+  #end-small { left: 0; right: 0; top: 1236px; text-align: center; font-size: 31px; font-weight: 560; color: #6F6153; }
+  #end-url { left: 0; right: 0; top: 1296px; text-align: center; font-family: var(--mono); font-size: 32px; font-weight: 500; color: var(--ink); }
+
+  #hud { position: fixed; right: 8px; bottom: 8px; font: 12px/1 monospace; color: #888; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="win" class="abs will">
+    <img id="ft" class="abs" alt="">
+    <div id="grain" class="abs"></div>
+    <div id="bar" class="abs"></div>
+  </div>
+
+  <div id="steps" class="abs will"><span>담기</span><span>고르기</span><span>펴기</span><span>탬핑</span><span>장착</span><span>추출</span><span>완성</span></div>
+
+  <div id="c-hook" class="cap hook abs will">POV: 에스프레소 한 잔, 처음부터 끝까지<small>모든 단계 · 실제 속도</small></div>
+  <div id="c-dose" class="cap abs will">원두 <b class="num">18g</b>, 바스켓에</div>
+  <div id="c-tap" class="cap abs will">톡톡, 고르게</div>
+  <div id="c-level" class="cap abs will">평평하게 펴고</div>
+  <div id="c-tamp" class="cap abs will">꾹, 탬핑</div>
+  <div id="c-tamp2" class="cap abs will">한 번 더, 가볍게</div>
+  <div id="c-lock" class="cap abs will">머신에 장착</div>
+  <div id="c-shot" class="cap abs will"><b class="num">92°C</b>, 추출 시작</div>
+  <div id="c-real" class="cap abs will">끝날 때까지, 실제 속도로</div>
+  <div id="c-scale" class="cap abs will"><b class="num">18g → 39.5g · 27초</b></div>
+  <div id="c-cup" class="cap abs will">완성 ☕</div>
+
+  <div id="app" class="abs will">
+    <div id="l-con" class="lay"><img id="con" src="assets/reel-pov3/console.webp" alt=""></div>
+    <div id="ring" class="abs will"></div>
+    <div id="tap" class="abs will"></div>
+  </div>
+  <div id="c-rec" class="cap abs will">마시기 전에, 숫자부터 기록</div>
+  <div id="card" class="abs will"><img src="assets/reel-pov3/card.webp" alt=""></div>
+  <div id="c-done" class="cap abs will">기록까지 해야, 진짜 완성</div>
+
+  <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
+  <div id="end-name" class="abs will">Note My Coffee</div>
+  <div id="end-slogan" class="abs"><span class="ln"><span>오늘의 좋은 한 잔,</span></span><span class="ln"><span><em>내일의 기준으로.</em></span></span></div>
+  <div id="end-cta" class="abs will">첫 기록은 로그인 없이 →</div>
+  <div id="end-small" class="abs will">무료 · 설치 없이 · 프로필 링크에서</div>
+  <div id="end-url" class="abs will">note-my-coffee.web.app</div>
+
+  <div id="tag" class="abs will"><i></i><span>실제 촬영</span></div>
+  <div id="clock" class="abs will"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9.2M9.5 2.8h5M18.6 6.4l1.4-1.4"/></svg><span>0:00</span></div>
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const RENDER = new URLSearchParams(location.search).has('render');
+  const FPS = 30;
+  const A = 'assets/reel-pov3/', F = 'out/pov3/';
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const E = {
+    lin: (x) => x,
+    out: (x) => 1 - Math.pow(1 - x, 3),
+    out5: (x) => 1 - Math.pow(1 - x, 5),
+    in: (x) => x * x * x,
+    io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  };
+  const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+  // a caption fades up in 0.3 s, holds, fades out in 0.25 s (no bounce)
+  function cap(el, t, a, b) {
+    const k = P(t, a, a + 0.3) * (1 - P(t, b - 0.25, b, E.in));
+    show(el, k, `translateY(${(1 - P(t, a, a + 0.3)) * 14}px)`);
+  }
+
+  // ---------- timeline (s) ----------
+  // The cuts come from cuts.json (pov-cut.py --set=pov3): d1 dosing · d2 tapping · d3 levelling · d4 tamping · d5 carried ·
+  // d6 locked · d7a the first drops · d7 the shot in real time · d8 the scale (0:27 · 39.5 g) · d9 the cup. After the footage: the app (APP),
+  // the brew card (CARD), the end card (END).
+  let FT_END = 0, APP_IN = 0, CARD_IN = 0, END_IN = 0, DURATION = 72;
+  const APP_LEN = 3.4, CARD_LEN = 3.0, END_LEN = 3.6;
+  // App screen: captures are 390 CSS px wide → 820 px here
+  const K = 820 / 390, WIN = 1060 / K;     // visible height in CSS px
+  let R = {}, CUTS = [], CUT = {}, T0 = 0;
+
+  const ft = $('#ft'), win = $('#win'), grain = $('#grain'), bar = $('#bar'), tag = $('#tag'), tagText = $('#tag span'), tagDot = $('#tag i');
+  const steps = $$('#steps span'), stepsEl = $('#steps');
+  const app = $('#app'), con = $('#con'), ring = $('#ring'), tap = $('#tap');
+  const clock = $('#clock'), clockText = $('#clock span');
+  const card = $('#card');
+  const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
+  const endSmall = $('#end-small'), endUrl = $('#end-url');
+
+  const pad4 = (n) => String(n).padStart(4, '0');
+  function footAt(t) {
+    let c = CUTS[CUTS.length - 1], k = c.frames - 1;          // after the footage: hold its last frame
+    if (t < FT_END) {
+      const fi = Math.round(t * FPS);
+      for (const x of CUTS) if (Math.round(x.at * FPS) <= fi) c = x;
+      k = clamp(fi - Math.round(c.at * FPS), 0, c.frames - 1);
+    }
+    return { c, src: `${F}${c.id}/${pad4(k)}.jpg`, srcT: c.times[k] };
+  }
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  // which step each cut belongs to (the row above the window)
+  const STEP = { d1: 0, d2: 1, d3: 2, d4: 3, d5: 4, d6: 4, d7a: 5, d7: 5, d8: 5, d9: 6 };
+
+  function ringAt(t, spans, scroll) {
+    for (const [a, b, rc] of spans) {
+      if (t >= a && t <= b && rc) {
+        const pad = 8, y = (rc.y - scroll) * K;
+        Object.assign(ring.style, { left: (rc.x * K - pad) + 'px', top: (y - pad) + 'px', width: (rc.w * K + pad * 2) + 'px', height: (rc.h * K + pad * 2) + 'px' });
+        const o = Math.min(P(t, a, a + 0.18), 1 - P(t, b - 0.18, b));
+        show(ring, o, `scale(${lerp(1.06, 1, P(t, a, a + 0.25))})`);
+        return;
+      }
+    }
+    show(ring, 0);
+  }
+
+  async function seek(t) {
+    // ---- footage ----
+    const { c, src, srcT } = footAt(t);
+    if (!ft.src.endsWith(src)) ft.src = src;
+    // after the last cut the cup freezes and goes soft behind the app (no zoom jumps: a slow 2 % push only)
+    const kb = P(t, FT_END, FT_END + 0.5, E.io);
+    const kEnd = P(t, END_IN - 0.1, END_IN + 0.5, E.io);
+    ft.style.filter = kb > 0 ? `blur(${(kb * 18).toFixed(2)}px) saturate(${1 - 0.2 * kb}) brightness(${1 - 0.08 * kb})` : 'none';
+    ft.style.transform = `scale(${1 + 0.05 * kb + 0.02 * P(t, FT_END, DURATION, E.lin)})`;
+    show(win, 1 - kEnd, `translateY(${kEnd * 30}px)`);
+    const f = Math.round(t * FPS), rx = (f * 7919) % 512, ry = (f * 104729) % 512;
+    grain.style.backgroundPosition = `${rx}px ${ry}px`;
+    // the bar: how far through the footage (by the reel's own clock), gone once the app is up
+    bar.style.width = (1008 * clamp(t / FT_END)).toFixed(1) + 'px';
+    bar.style.opacity = 1 - kb;
+
+    // ---- steps row ----
+    const si = t < FT_END ? STEP[c.id] : 7;
+    steps.forEach((s, i) => { s.classList.toggle('now', i === si); s.classList.toggle('done', i < si); });
+    show(stepsEl, P(t, 0.0, 0.3) * (1 - P(t, FT_END, FT_END + 0.3, E.in)));
+
+    // ---- honesty tag ----
+    tagText.textContent = t < APP_IN + 0.25 ? '실제 촬영' : '앱 화면은 실제 캡처';
+    tagDot.style.display = t < APP_IN + 0.25 ? '' : 'none';
+    show(tag, P(t, 0.0, 0.25) * (1 - P(t, END_IN, END_IN + 0.3, E.in)));
+
+    // ---- the clip's clock: source seconds since the first cut ----
+    clockText.textContent = mmss(Math.max(0, srcT - T0));
+    clock.classList.toggle('done', t >= CUT.d9.at);
+    show(clock, P(t, 0.0, 0.25) * (1 - P(t, CARD_IN - 0.1, CARD_IN + 0.25, E.in)));
+
+    // ---- captions under the window, each on its cut ----
+    const at = (id) => CUT[id].at, end = (id) => CUT[id].at + CUT[id].dur;
+    cap($('#c-hook'), t, 0.1, 2.7);
+    cap($('#c-dose'), t, 2.75, end('d1') - 0.04);
+    cap($('#c-tap'), t, at('d2') + 0.08, end('d2') - 0.04);
+    cap($('#c-level'), t, at('d3') + 0.08, end('d3') - 0.04);
+    cap($('#c-tamp'), t, at('d4') + 0.08, at('d4') + 5.0);                 // the press and the flat bed
+    cap($('#c-tamp2'), t, at('d4') + 7.4, end('d4') - 0.04);              // the second short press (src 45.75-46.75)
+    cap($('#c-lock'), t, at('d5') + 0.08, end('d6') - 0.04);
+    cap($('#c-shot'), t, at('d7a') + 0.08, at('d7a') + 8.0);
+    cap($('#c-real'), t, at('d7a') + 8.2, end('d7') - 0.04);
+    cap($('#c-scale'), t, at('d8') + 0.08, end('d8') - 0.04);
+    cap($('#c-cup'), t, at('d9') + 0.08, end('d9') - 0.04);
+
+    // ---- the app: rises over the soft cup, dose + temp, glide to time + yield (rings), the save button ----
+    {
+      const kin = P(t, APP_IN + 0.05, APP_IN + 0.5, E.out);
+      const kout = P(t, CARD_IN - 0.08, CARD_IN + 0.3, E.in);
+      show(app, kin * (1 - kout), `translateY(${(1 - kin) * 140 + kout * 60}px) scale(${lerp(0.96, 1, kin) - 0.03 * kout})`);
+      const cc = R.consoleCrop || { top: 28 };
+      const yOf = (r) => r && { x: r.x, y: r.y + R.tall_shift - cc.top, w: r.w, h: r.h };
+      const maxS = (cc.bottom - cc.top) - WIN, mid = 520;
+      const s = lerp(0, mid, P(t, APP_IN + 0.6, APP_IN + 1.0, E.io)) + (maxS - mid) * P(t, CARD_IN - 0.5, CARD_IN - 0.28, E.io);
+      con.style.top = (-s * K) + 'px';
+      ringAt(t, [[APP_IN + 1.05, APP_IN + 1.6, yOf(R.v_time)], [APP_IN + 1.6, APP_IN + 2.2, yOf(R.v_yield)]], s);
+      const tr = yOf(R.save), ta = CARD_IN - 0.26;
+      if (tr && t >= ta && t < CARD_IN + 0.05) {
+        Object.assign(tap.style, { left: ((tr.x + tr.w * 0.62) * K) + 'px', top: ((tr.y + tr.h / 2 - s) * K) + 'px' });
+        show(tap, Math.min(P(t, ta, ta + 0.06), 1 - P(t, ta + 0.18, CARD_IN + 0.05)), `scale(${lerp(0.7, 1, P(t, ta, ta + 0.12))})`);
+      } else show(tap, 0);
+      cap($('#c-rec'), t, APP_IN + 0.3, CARD_IN + 0.1);
+    }
+
+    // ---- the brew card the app made (the save form in between is cut) ----
+    {
+      const kin = P(t, CARD_IN, CARD_IN + 0.45, E.out);
+      const kout = P(t, END_IN - 0.05, END_IN + 0.35, E.in);
+      show(card, kin * (1 - kout), `translateY(${(1 - kin) * 70 - kout * 40}px) scale(${lerp(0.94, 1, kin)})`);
+      cap($('#c-done'), t, CARD_IN + 0.35, END_IN + 0.05);
+    }
+
+    // ---- end card ----
+    {
+      const t0 = END_IN + 0.15;
+      const kl = P(t, t0, t0 + 0.45);
+      show(endLogo, kl, `translateY(${lerp(24, 0, kl)}px)`);
+      const kn = P(t, t0 + 0.1, t0 + 0.5);
+      show(endName, kn, `translateY(${lerp(24, 0, kn)}px)`);
+      $$('.ln > span', endSlogan).forEach((sp, i) => {
+        const k = P(t, t0 + 0.2 + i * 0.08, t0 + 0.65 + i * 0.08, E.out5);
+        sp.style.transform = `translateY(${(1 - k) * 105}%)`; sp.style.opacity = k;
+      });
+      endSlogan.style.visibility = t < t0 + 0.15 ? 'hidden' : 'visible';
+      const kc = P(t, t0 + 0.4, t0 + 0.8);
+      show(endCta, kc, `translateX(-50%) translateY(${lerp(20, 0, kc)}px)`);
+      const ks = P(t, t0 + 0.5, t0 + 0.8);
+      show(endSmall, ks, `translateY(${lerp(14, 0, ks)}px)`);
+      const ku = P(t, t0 + 0.55, t0 + 0.85);
+      show(endUrl, ku, `translateY(${lerp(14, 0, ku)}px)`);
+    }
+
+    if (!ft.complete) await new Promise((r) => { ft.onload = ft.onerror = r; });
+    try { await ft.decode(); } catch (e) { /* already decoded */ }
+  }
+
+  function makeGrain() {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d'), d = g.createImageData(512, 512);
+    let s = 1234567;                                   // fixed seed: the same grain on every render
+    const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = 128 + (rnd() + rnd() + rnd() - 1.5) * 120;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0);
+    grain.style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
+  async function ready() {
+    R = await (await fetch(A + 'rects.json')).json();
+    CUT = await (await fetch(F + 'cuts.json')).json();
+    CUTS = Object.values(CUT);
+    for (const c of CUTS) c.times = c.times_src || Array.from({ length: c.frames }, (_, k) => c.src[0] + (c.src[1] - c.src[0]) * (c.frames > 1 ? k / (c.frames - 1) : 0));
+    T0 = CUTS[0].src[0];
+    const last = CUTS[CUTS.length - 1];
+    FT_END = (Math.round(last.at * FPS) + last.frames) / FPS;
+    APP_IN = FT_END; CARD_IN = APP_IN + APP_LEN; END_IN = CARD_IN + CARD_LEN; DURATION = END_IN + END_LEN;
+    window.REEL.duration = DURATION;
+    R.tall_shift = R.tall_save.y - R.save.y;
+    makeGrain();
+    const text = $('#stage').textContent + '0123456789.→·—';
+    const loads = [];
+    for (const w of [560, 600, 620, 650, 700, 720, 740, 760, 780]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [500, 600]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
+    await Promise.all(loads);
+    await document.fonts.ready;
+    await Promise.all($$('#stage img').map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek };
+  window.REEL.ready = ready();
+
+  if (!RENDER) {
+    const fit = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>

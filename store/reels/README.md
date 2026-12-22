@@ -29,6 +29,10 @@
   오른쪽 위 시계가 원본의 실제 경과 시간(빨리 감기 구간도 프레임마다 원본 시각, 잔에서 2:49)을 보여 주고 자막은 동사만 이어 붙임: 덜고 · 갈고 · 섞고 ·
   담아서 · 꾹, 탬핑 · 장착 · 92°C 추출 → 저울 0:31 · 38.5g → 완성 → 실제 앱에 18g · 92°C · 31초 · 38.5g(1 : 2.1) 기록 → 브루 카드. 배경음은 Pixabay 보사노바
   "Morning Jazz Bossa Nova Podcast Coffee"(78 BPM, 처음 버전의 Chimes에서 바꿈), 컷은 모두 박 위. 8편처럼 원본에서 나온 것은 커밋하지 않는다. `reel-pov2.html`, `STORYBOARD-pov2.md`
+- **10편 · 에스프레소 한 잔, 처음부터 끝까지**(63.8초, 배경음 전): 사용자의 세 번째 원본(104.9초)을 "커피내리는 과정을 가급적 생략하지 말고". 모든 컷이 실제 속도로
+  담기 · 톡톡 고르기 · 펴기 · 탬핑(두 번째 가벼운 누름까지) · 장착 · 첫 방울 · 추출 끝 · 저울 0:27 · 39.5g · 잔, 빠진 건 카메라가 바닥(발)을 비추거나 휙 도는 구간뿐.
+  발이 화면 아래 절반에 늘 있는 원본이라 사용자가 고른 **프레임형**: 종이 바탕에 정사각 창 · 단계 줄 · 창 아래 자막 · 실제 경과 시계. 실제 앱에 18g · 92°C · 27초 ·
+  39.5g(1 : 2.2) 기록 → 브루 카드. 배경음은 사용자가 Pixabay에서 고른 곡을 받아 넣는다. 원본에서 나온 것은 커밋하지 않는다. `reel-pov3.html`, `STORYBOARD-pov3.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -55,6 +59,7 @@
 | `scripts/depth-trend.py`, `scripts/screens-trend.py` | 7편 v2: 키프레임 → 깊이 지도(Depth Anything V2 Small ONNX, 좌우 반전 평균 · 가이드 필터 · 폰 유리는 한 평면, 모델은 커밋하지 않음: fabio-sim/Depth-Anything-ONNX 릴리스 v2.0.0의 `depth_anything_v2_vits.onnx`, Apache-2.0), 초록 화면 → 네 모서리와 배율 |
 | `reel-pov.html`, `STORYBOARD-pov.md`, `scripts/pov-cut.py`, `scripts/capture-pov.js`, `scripts/prep-pov.py`, `assets/reel-pov/`, `audio/cues-pov.json` | 8편: 컷 목록(원본 시간 · 거울과 피규어를 피해 자르는 창 · 추출 빨리 감기 곡선)과 vidstab 흔들림 보정 → `out/pov/`(커밋하지 않음), 게스트 모드 앱 캡처(이 샷의 값, 원두 이름은 "오늘의 블렌드", 브루 카드는 윗부분만), 현장음 + 2편 로파이 큐 시트 |
 | `reel-pov2.html`, `STORYBOARD-pov2.md`, `assets/reel-pov2/`, `audio/cues-pov2.json` | 9편: `pov-cut.py --set=pov2`의 컷 목록(78 BPM 박 길이, 거울 · 캐릭터 타이머 · 발을 피해 자르는 창(폭 480–550 px, 약 1.3–1.5배), 압축이 심한 720p 원본이라 자르기 전에 약한 노이즈 제거, 추출 빨리 감기와 저울 숫자 깜빡임을 건너뛰는 시간 곡선, 프레임마다 원본 시각 `times_src` → 시계) → `out/pov2/`(커밋하지 않음), 같은 캡처 스크립트에 이 샷의 값(31.0초 · 38.5g, 콘솔과 브루 카드만), 현장음 + Pixabay 보사노바 큐 시트 |
+| `reel-pov3.html`, `STORYBOARD-pov3.md`, `assets/reel-pov3/`, `audio/cues-pov3.json` | 10편: `pov-cut.py --set=pov3`의 컷 목록(모두 실제 속도, 1008×1008 정사각 창 600–680 px, 발 · 캐릭터 타이머 · 포스터를 피한 원본 구간, 저울 컷은 카메라 고정) → `out/pov3/`(커밋하지 않음), 같은 캡처 스크립트에 이 샷의 값(27.0초 · 39.5g, 콘솔과 브루 카드만), 현장음 큐 시트(배경음은 곡을 받은 뒤) |
 | `scripts/fit-bossa.py` | 9편 배경음: 보사노바의 도입부 3–4마디(D–E)를 한 번 더 연주하게 이어 2마디 길게(탬핑 · 추출을 늘린 만큼), 원곡 9마디가 그대로 엔드카드에 → `assets/audio/bgm-bossa-fit.wav`(커밋하지 않음) |
 | `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
 | `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
@@ -120,6 +125,12 @@ node scripts/capture-pov.js assets/shots-pov2 --time=31.0 --yield=38.5  # → as
 python3 scripts/prep-pov.py pov2 --no-form                              # → assets/reel-pov2 (WebP, 콘솔과 브루 카드만)
 node scripts/render.js out/reel-pov2-silent.mp4 --page=reel-pov2.html --crf=16
 
+# 10편 (사용자의 세 번째 원본 클립이 있어야 함 — 리포지토리에 없음. store/reels에서)
+python3 scripts/pov-cut.py 원본.mp4 --set=pov3 --audio                  # 컷 10개 → out/pov3/ (1008×1008), 현장음 → assets/audio/pov3-src.wav — 둘 다 커밋하지 않음
+node scripts/capture-pov.js assets/shots-pov3 --time=27.0 --yield=39.5  # → assets/shots-pov3 (3x)
+python3 scripts/prep-pov.py pov3 --no-form                              # → assets/reel-pov3 (WebP, 콘솔과 브루 카드만)
+node scripts/render.js out/reel-pov3-silent.mp4 --page=reel-pov3.html --crf=16
+
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
@@ -139,6 +150,7 @@ python3 store/reels/scripts/mix-audio.py audio/cues-trend.json              # 7�
 python3 store/reels/scripts/mix-audio.py audio/cues-pov.json                # 8편: 원본 현장음(pov-src) + 2편 Coffee Lofi + click · pop → out/note-my-coffee-reel-pov.mp4(커밋하지 않음)
 python3 store/reels/scripts/fit-bossa.py                                   # 9편 배경음: 보사노바 도입부 2마디 반복 → assets/audio/bgm-bossa-fit.wav
 python3 store/reels/scripts/mix-audio.py audio/cues-pov2.json               # 9편: 원본 현장음(pov2-src) + Pixabay 보사노바(bgm-bossa-fit) + click · pop → out/note-my-coffee-reel-pov2.mp4(커밋하지 않음)
+python3 store/reels/scripts/mix-audio.py audio/cues-pov3.json               # 10편: 원본 현장음(pov3-src) + click · pop(배경음은 곡을 받은 뒤) → out/note-my-coffee-reel-pov3.mp4(커밋하지 않음)
 ```
 
 ## 랜딩 페이지
