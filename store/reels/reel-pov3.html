@@ -10,7 +10,8 @@
      자막은 영상 위의 크림색 말풍선(발 · 다리가 있는 아래쪽, 인스타그램 캡션 영역 위).
      앱 화면은 assets/reel-pov3/(게스트 모드 실제 캡처, capture-pov.js --time=27.0 --yield=39.5 → prep-pov.py pov3 --no-form).
      자막은 바리스타 용어로 단계 이름만(도징 · 톡톡 · WDT · 레벨링 · 탬핑 · 장착 · 추출), 필요한 곳에 한 줄 설명. 편집 설명(실제 촬영 · 실제 속도 ·
-     경과 시계 · 단계 줄)은 게시용 영상에 필요 없다는 사용자 의견으로 뺐다. -->
+     경과 시계 · 단계 줄)은 게시용 영상에 필요 없다는 사용자 의견으로 뺐다. 일곱째 판: 훅 · 추출 중 질문 · 앱 · 카드 · 엔드카드 문구를
+     "이 맛을 내일도"라는 한 줄기로 바꿨다(사용자 승인). -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +42,7 @@
     letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
   .cap .pill { display: inline-block; padding: 20px 40px 22px; border-radius: 32px; background: rgba(252, 250, 246, .92);
     box-shadow: 0 14px 34px rgba(20, 14, 10, .26), 0 3px 8px rgba(20, 14, 10, .14); }
-  .cap small { display: block; font-size: 33px; font-weight: 600; color: var(--muted); margin-top: 10px; letter-spacing: -0.015em; }
+  .cap small { display: block; font-size: 33px; font-weight: 600; color: #6F6153; margin-top: 10px; letter-spacing: -0.015em; }
   .cap b { color: var(--clay); font-weight: 780; }
   .cap .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   #c-rec, #c-done { top: 1340px; }
@@ -63,6 +64,7 @@
   #card img { display: block; width: 940px; }
 
   /* end card, on the paper background */
+  #end-by { left: 0; right: 0; top: 446px; text-align: center; font-size: 38px; font-weight: 650; letter-spacing: -0.02em; color: #6F6153; }
   #end-logo { left: 460px; top: 520px; width: 160px; height: 160px; filter: drop-shadow(0 14px 24px rgba(36, 28, 21, .25)); }
   #end-name { left: 0; right: 0; top: 724px; text-align: center; font-size: 66px; font-weight: 740; letter-spacing: -0.03em; }
   #end-slogan { left: 0; right: 0; top: 838px; text-align: center; font-size: 58px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; }
@@ -85,7 +87,7 @@
     <div id="grain" class="abs"></div>
   </div>
 
-  <div id="c-hook" class="cap hook abs will">에스프레소 한 잔, 퍽 준비부터<small>도징 · WDT · 레벨링 · 탬핑 · 추출</small></div>
+  <div id="c-hook" class="cap hook abs will">이 맛, 내일도 낼 수 있을까요?<small>18g · 92°C · 27초 · 39.5g</small></div>
   <div id="c-dose" class="cap abs will">도징 <b class="num">18g</b></div>
   <div id="c-tap" class="cap abs will">톡톡<small>옆면을 두드려 가루 안착</small></div>
   <div id="c-wdt" class="cap abs will">WDT<small>바늘로 뭉친 가루 풀기</small></div>
@@ -93,6 +95,7 @@
   <div id="c-tamp" class="cap abs will">탬핑<small>딸깍, 일정한 압력으로</small></div>
   <div id="c-lock" class="cap abs will">장착</div>
   <div id="c-shot" class="cap abs will">추출 <b class="num">92°C</b><small>첫 방울 4초</small></div>
+  <div id="c-mid" class="cap abs will">이 숫자, 사흘 뒤에도 기억날까요?</div>
   <div id="c-scale" class="cap abs will"><b class="num">18g → 39.5g · 27s</b><small>1 : 2.2</small></div>
   <div id="c-cup" class="cap abs will">완성 ☕</div>
 
@@ -101,10 +104,11 @@
     <div id="ring" class="abs will"></div>
     <div id="tap" class="abs will"></div>
   </div>
-  <div id="c-rec" class="cap abs will">마시기 전에, 숫자부터 기록</div>
+  <div id="c-rec" class="cap abs will">숫자 네 개, 30초면 기록 끝</div>
   <div id="card" class="abs will"><img src="assets/reel-pov3/card.webp" alt=""></div>
-  <div id="c-done" class="cap abs will">기록까지 해야, 진짜 완성</div>
+  <div id="c-done" class="cap abs will">내일은 여기서부터 시작</div>
 
+  <div id="end-by" class="abs will">바리스타가 만든 커피 기록</div>
   <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
   <div id="end-name" class="abs will">Note My Coffee</div>
   <div id="end-slogan" class="abs"><span class="ln"><span>오늘의 좋은 한 잔,</span></span><span class="ln"><span><em>내일의 기준으로.</em></span></span></div>
@@ -156,7 +160,7 @@
   const app = $('#app'), con = $('#con'), ring = $('#ring'), tap = $('#tap');
   const card = $('#card');
   const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
-  const endSmall = $('#end-small'), endUrl = $('#end-url');
+  const endSmall = $('#end-small'), endUrl = $('#end-url'), endBy = $('#end-by');
 
   const pad4 = (n) => String(n).padStart(4, '0');
   function footAt(t) {
@@ -199,7 +203,7 @@
 
     // ---- captions over the footage, each on its cut ----
     const at = (id) => CUT[id].at, end = (id) => CUT[id].at + CUT[id].dur;
-    cap($('#c-hook'), t, 0.1, 4 * B);
+    cap($('#c-hook'), t, -1, 4 * B);                                      // up from the very first frame (it is also the cover)
     cap($('#c-dose'), t, 4 * B + 0.05, end('d1') - 0.04);
     cap($('#c-tap'), t, at('d2') + 0.08, end('d2') - 0.04);
     cap($('#c-wdt'), t, at('d3') + 0.08, end('d3') - 0.04);
@@ -208,6 +212,7 @@
     cap($('#c-tamp'), t, d4src(TAMP_SRC), end('d4') - 0.04);                // pressed, the click (47.48), lifted, the puck (src 45.7-49.23)
     cap($('#c-lock'), t, at('d5') + 0.08, end('d6') - 0.04);
     cap($('#c-shot'), t, at('d7a') + 0.08, at('d7a') + 5.0);                // then the pour plays without text
+    cap($('#c-mid'), t, 64 * B, 71 * B);                                    // but for this one question (4.4 s, the scale at 0:15-0:19)
     cap($('#c-scale'), t, at('d9') + 0.08, at('d9') + 1.75);                // the recipe while the glass is held up (crema)
     cap($('#c-cup'), t, at('d9') + 1.9, end('d9') - 0.04);                   // set down beside the scale
 
@@ -243,6 +248,7 @@
       const t0 = END_IN + 0.15;
       const kl = P(t, t0, t0 + 0.45);
       show(endLogo, kl, `translateY(${lerp(24, 0, kl)}px)`);
+      show(endBy, kl, `translateY(${lerp(24, 0, kl)}px)`);
       const kn = P(t, t0 + 0.1, t0 + 0.5);
       show(endName, kn, `translateY(${lerp(24, 0, kn)}px)`);
       $$('.ln > span', endSlogan).forEach((sp, i) => {
