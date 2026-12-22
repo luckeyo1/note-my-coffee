@@ -119,37 +119,48 @@ for _s in SEGMENTS_POV2:
 # the legs are in view. Crop widths 600-680 of the 720 px frame (1.5-1.7x up to 1008).
 # The scale: the shot's timer stops at 0:27 and, with the glass set back on it (97.1-97.4), reads 39.5 g (the reel's record:
 # 18 g, 92 C from the user, 27 s and 39.5 g off the scale, 1 : 2.2).
+# Cut lengths are whole beats of the background track the user picked (Pixabay "Warm And Soft Guitar", 95.0 BPM, beat 0.6316 s;
+# chords change every two bars, C-F-C-F-Am-G, 12 bars a round). 84 beats of footage: the first drops (d7a) open on beat 48, where
+# the track's second, fuller round starts, and with the app and the card (6 beats each) the end card lands on beat 96, the third.
+BEAT3 = 60 / 95.004
 SEGMENTS_POV3 = [
     # opens once the camera has stopped swinging (14.0: the dosing ring on the basket, sharp)
-    dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=14.0, len=4.6,
+    dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=14.15, len=7 * BEAT3,
          crop=(30, 150, 660)),
     # the bed drifts right as the camera turns (source x 300 at 19.75, 560-600 from 21.3): the window sits as far right as the
     # frame allows, and the cut opens once the portafilter has been set down (20.0)
-    dict(id='d2', what='the portafilter set on the tamping mat, tapped from the side to settle the bed', a=20.0, len=7.0,
+    dict(id='d2', what='the portafilter set on the tamping mat, tapped from the side to settle the bed', a=20.0, len=12 * BEAT3,
          crop=(80, 0, 640)),
-    dict(id='d3', what='the distribution tool turned in the basket, lifted: a level bed', a=28.3, len=5.3, crop=(80, 0, 640)),
+    dict(id='d3', what='the distribution tool turned in the basket, lifted: a level bed', a=28.3, len=9 * BEAT3, crop=(80, 0, 640)),
     # the tamper sits at the right edge, 330-570 px down: the window starts 120 px down to centre it. Toes at x 200-330 below
     # 767 (39-40 s) and at x 0-100 from 550 (43.5-46.5) stay outside (window x 120-720, y 120-720)
-    dict(id='d4', what='tamping, the flat bed, a second short press', a=37.9, len=9.1, crop=(120, 120, 600)),
+    # 14 beats from 37.9 end as the second press lifts (46.74); from 47.0 the camera turns. (Tried 15 beats from 37.5: the camera
+    # sweeps after the portafilter as it is set down, up to 42 px a frame, so the extra beat went to d3.)
+    dict(id='d4', what='tamping, the flat bed, a second short press', a=37.9, len=14 * BEAT3, crop=(120, 120, 600)),
     # carried to the machine, the basket in the middle of the window to 53.4; from there it slides out at the top left and the
     # camera tilts up to the group head in 0.4 s (54.3-54.75) and stops dead: smoothing could not round that off (tested 24
     # and 60, both about 60 px a frame to 5), so the tilt is cut out and d6 opens on the portafilter in the group head
-    dict(id='d5', what='carried to the machine', a=51.5, len=1.9, crop=(40, 150, 640)),
-    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=2.15, crop=(40, 0, 640)),
+    dict(id='d5', what='carried to the machine', a=51.5, len=3 * BEAT3, crop=(40, 150, 640)),
+    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=3 * BEAT3, crop=(40, 0, 640)),
     # the first drops: the camera is already on the machine (the scale at 0:04 -> 0:05) until it swings right and down
     # (68.75-69.3, about 330 px in half a second); that swing is cut and d7 picks up after it
-    dict(id='d7a', what='the shot starting: the first drops, 0:04 -> 0:05', a=67.0, len=1.7, crop=(100, 0, 560)),
-    # opens once the camera has tilted down onto the machine (69.3, the scale at 0:06 · 3.4 g) and runs in real time to 88.2
-    # (0:25 · 34.4 g): from 88.3 the camera pans right off the machine onto the counter. Window on the group head, the glass and
+    dict(id='d7a', what='the shot starting: the first drops, 0:04 · 0.0 g -> 0:05', a=67.3, len=2 * BEAT3, crop=(100, 0, 560)),
+    # opens once the camera has tilted down onto the machine (69.3, the scale at 0:06 · 3.4 g) and runs in real time for 29 beats
+    # to 87.6 (0:24 · about 33 g); from 88.3 the camera pans right off the machine onto the counter. Window on the group head, the glass and
     # the scale's display. 72.6-74.3 the camera tilts a little further down: the smoothing (40) makes it a slow drift
-    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:25, real time', a=69.3, len=18.9, crop=(160, 0, 560), smooth=40),
-    dict(id='d8', what='the glass set back on the scale: 0:27 · 39.5 g (held)', a=97.07, len=1.5, crop=(200, 100, 520),
+    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:24, real time', a=69.3, len=29 * BEAT3, crop=(160, 0, 560), smooth=40),
+    dict(id='d8', what='the glass set back on the scale: 0:27 · 39.5 g (held)', a=97.07, len=3 * BEAT3, crop=(200, 100, 520),
          lock=97.3, tmap=[[0.0, 97.07, 1.0], [0.33, 97.40, 1.0]]),
     # the glass lifted to the camera (101.0-102.9). The window stops above the scale's display, which by then reads the
     # glass's own weight as a minus (0:27 · -68.2) and would only confuse; the glass being set down (103-104.8) is left out
     # for the same reason
-    # opens on the glass already in the hand (101.2): the first 0.2 s are the glass whipped up off the scale, a blur
-    dict(id='d9', what='the cup lifted: crema', a=101.2, len=1.7, crop=(200, 0, 480)),
+    # The glass comes up close and sharp from about 101.35 (before that it is whipped up off the scale, a blur); from 101.7 it
+    # drifts down towards the bottom of the window and a bottle's label comes in at the top. So 0.3 s in real time and the
+    # frame at 101.65 (the glass in the middle, the crema in view) held for the rest of the two beats, then it goes soft behind
+    # the app. The glass sits at the left (source x 0-500, y 30-370) with the scale's display just under it (x 0-330,
+    # y 467-540): the window is the top-left 460 px.
+    dict(id='d9', what='the cup lifted: crema (held)', a=101.35, len=2 * BEAT3, crop=(0, 0, 460),
+         tmap=[[0.0, 101.35, 1.0], [0.3, 101.65, 1.0]]),
 ]
 for _s in SEGMENTS_POV3:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']

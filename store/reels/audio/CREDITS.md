@@ -18,6 +18,7 @@
 | `bgm-jinglejoy.mp3` | 7편 배경음(v3) — `scripts/fit-jinglejoy.py`가 `bgm-jinglejoy-fit.wav`로 맞춤 | "Jingle Joy" — LP-Studio-music · https://pixabay.com/music/christmas-jingle-joy-264909/ |
 | `bgm-chimes.mp3` | 4편 일러스트 캐스트 배경음 | "Jazzy Soul x Boom Bap x Hip Hop Instrumental - \"Chimes\"" — 808xri · https://pixabay.com/music/beats-jazzy-soul-x-boom-bap-x-hip-hop-instrumental-quotchimesquot-220606/ |
 | `bgm-bossa.mp3` | 9편 배경음 — `scripts/fit-bossa.py`가 `bgm-bossa-fit.wav`로 맞춤(도입부 2마디 반복) | "Morning Jazz Bossa Nova Podcast Coffee" — Denis-Pavlov-Music · https://pixabay.com/music/bossa-nova-morning-jazz-bossa-nova-podcast-coffee-211551/ |
+| `bgm-warmguitar.mp3` | 10편 배경음(95 BPM, 컷은 모두 박 위) | "Warm And Soft Guitar" — Alex_Kizenkov · https://pixabay.com/music/acoustic-group-warm-and-soft-guitar-144450/ |
 | `bgm-latin.mp3` | (후보, 쓰지 않음) | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
 | `bubble.mp3` | 4편 일러스트: 말풍선 6개(셋째 "찾았다"는 `ding`) | "Bubble Pop 04" — Universfield · https://pixabay.com/sound-effects/people-bubble-pop-04-323580/ |
 | `ding.mp3` | 4편 일러스트: "번뜩!" | "Ding! idea" — freesound_community · https://pixabay.com/sound-effects/ding-idea-40142/ |

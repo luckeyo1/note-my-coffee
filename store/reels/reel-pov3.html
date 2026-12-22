@@ -158,8 +158,11 @@
   // The cuts come from cuts.json (pov-cut.py --set=pov3): d1 dosing · d2 tapping · d3 levelling · d4 tamping · d5 carried ·
   // d6 locked · d7a the first drops · d7 the shot in real time · d8 the scale (0:27 · 39.5 g) · d9 the cup. After the footage: the app (APP),
   // the brew card (CARD), the end card (END).
-  let FT_END = 0, APP_IN = 0, CARD_IN = 0, END_IN = 0, DURATION = 72;
-  const APP_LEN = 3.4, CARD_LEN = 3.0, END_LEN = 3.6;
+  // Lengths are whole beats of the background track ("Warm And Soft Guitar", 95.0 BPM): 84 beats of footage, the app and the
+  // card 6 beats each, so the end card opens on beat 96, where the track starts its third round (C).
+  let FT_END = 0, APP_IN = 0, CARD_IN = 0, END_IN = 0, DURATION = 65;
+  const B = 60 / 95.004;
+  const APP_LEN = 6 * B, CARD_LEN = 6 * B, END_LEN = 6 * B;
   // App screen: captures are 390 CSS px wide → 820 px here
   const K = 820 / 390, WIN = 1060 / K;     // visible height in CSS px
   let R = {}, CUTS = [], CUT = {}, T0 = 0;
@@ -232,12 +235,12 @@
 
     // ---- captions under the window, each on its cut ----
     const at = (id) => CUT[id].at, end = (id) => CUT[id].at + CUT[id].dur;
-    cap($('#c-hook'), t, 0.1, 2.7);
-    cap($('#c-dose'), t, 2.75, end('d1') - 0.04);
+    cap($('#c-hook'), t, 0.1, 4 * B);
+    cap($('#c-dose'), t, 4 * B + 0.05, end('d1') - 0.04);
     cap($('#c-tap'), t, at('d2') + 0.08, end('d2') - 0.04);
     cap($('#c-level'), t, at('d3') + 0.08, end('d3') - 0.04);
-    cap($('#c-tamp'), t, at('d4') + 0.08, at('d4') + 5.0);                 // the press and the flat bed
-    cap($('#c-tamp2'), t, at('d4') + 7.4, end('d4') - 0.04);              // the second short press (src 45.75-46.75)
+    cap($('#c-tamp'), t, at('d4') + 0.08, at('d4') + 5.0);                 // the press and the flat bed (src 38.0-42.9)
+    cap($('#c-tamp2'), t, at('d4') + 7.4, end('d4') - 0.04);              // the second short press (src 45.75-46.74)
     cap($('#c-lock'), t, at('d5') + 0.08, end('d6') - 0.04);
     cap($('#c-shot'), t, at('d7a') + 0.08, at('d7a') + 8.0);
     cap($('#c-real'), t, at('d7a') + 8.2, end('d7') - 0.04);
@@ -254,7 +257,7 @@
       const maxS = (cc.bottom - cc.top) - WIN, mid = 520;
       const s = lerp(0, mid, P(t, APP_IN + 0.6, APP_IN + 1.0, E.io)) + (maxS - mid) * P(t, CARD_IN - 0.5, CARD_IN - 0.28, E.io);
       con.style.top = (-s * K) + 'px';
-      ringAt(t, [[APP_IN + 1.05, APP_IN + 1.6, yOf(R.v_time)], [APP_IN + 1.6, APP_IN + 2.2, yOf(R.v_yield)]], s);
+      ringAt(t, [[APP_IN + 2 * B - 0.05, APP_IN + 3.5 * B, yOf(R.v_time)], [APP_IN + 3.5 * B, APP_IN + 5 * B, yOf(R.v_yield)]], s);
       const tr = yOf(R.save), ta = CARD_IN - 0.26;
       if (tr && t >= ta && t < CARD_IN + 0.05) {
         Object.assign(tap.style, { left: ((tr.x + tr.w * 0.62) * K) + 'px', top: ((tr.y + tr.h / 2 - s) * K) + 'px' });
