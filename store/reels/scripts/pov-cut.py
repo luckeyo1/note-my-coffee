@@ -20,6 +20,7 @@ and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots j
 so the speed changes smoothly (speed = source seconds per output second at that knot).
 A segment with lock=<source second> is not smoothed but locked: every frame is aligned to that one (a tripod shot, see lock_to).
 """
+from concurrent.futures import ThreadPoolExecutor
 import json, os, shutil, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -120,60 +121,62 @@ for _s in SEGMENTS_POV2:
 # fetch the glass and the towel (57-66 s) and the turn away after the shot (90-97 s), where only the legs are in view.
 # The scale: the shot's timer stops at 0:27 and, with the glass set back on it (97.1-97.4), reads 39.5 g (the reel's record:
 # 18 g, 92 C from the user, 27 s and 39.5 g off the scale, 1 : 2.2). That moment is not in the reel (see d9).
-# Cut lengths are whole beats of the background track the user picked (Pixabay "Warm And Soft Guitar", 95.0 BPM, beat 0.6316 s;
-# chords change every two bars, C-F-C-F-Am-G, 12 bars a round). 84 beats of footage: the first drops (d7a) open on beat 48, where
-# the track's second, fuller round starts, and with the app and the card (6 beats each) the end card lands on beat 96, the third.
-BEAT3 = 60 / 95.004
+# Cut lengths are whole bars of the background track the user picked (Pixabay "Upbeat Funk Groove", 140 BPM, a bar 1.7143 s), so
+# every cut lands on a downbeat, on the kick. 32 bars of footage: the track thins out for eight bars at bar 24 (inside the
+# shot, d7, where the question is) and the full groove comes back at bar 32, as the app rises. The tamper's click (source 47.48)
+# is on a downbeat too, bar 15. (Versions 1-7 were cut in beats of "Warm And Soft Guitar", 95 BPM: those cuts sat 85 ms off
+# this track's beats on average, up to 168 ms.)
+BAR3 = 4 * 60 / 140
 # Full frame (sixth version): every cut is the whole camera frame on the whole 1080 x 1920 reel, 1.54x, the 720 x 1280 source less
 # 10 px a side and 18 px top and bottom where the stabiliser fills its edges from earlier frames (2.9 % tighter than the raw frame).
 # Nothing else hides those edges now, so each cut's smoothing is set so that the fill never reaches past them (measured with
-# crop=black on every frame): 24 keeps inside 10 px in d2, d3, d6 and d7a; d1, d4, d5, d7 and d9 needed 12 (with 24-60 their
+# crop=black on every frame): 24 keeps inside 10 px in d2, d3 and d6; d1, d4, d5, d7a, d7 and d9 needed 12 (with 24-60 their
 # fill reached 14-127 px in, a visible seam: the left edge of the tamping lean at 60). 12 still takes out the jitter; the slower
 # sway of the body stays, as it does in any POV clip.
 FULL3 = (10, 18, 700)
 SEGMENTS_POV3 = [
-    # opens once the camera has stopped swinging (14.0: the dosing ring on the basket, sharp)
-    dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=14.15, len=7 * BEAT3,
+    # opens once the camera has stopped swinging (13.8: the dosing ring on the basket, sharp) and ends as the next swing starts (18.9)
+    dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=13.8, len=3 * BAR3,
          crop=FULL3, smooth=12),
-    # the portafilter on the tamping mat, the hand coming in and tapping its side (22.5-27.5). Ten beats ending where the
-    # twelve-beat first version did (27.58): the two beats went to the tamping (d4)
-    dict(id='d2', what='the portafilter on the tamping mat, tapped from the side to settle the bed', a=20.0 + 2 * BEAT3, len=10 * BEAT3,
+    # the portafilter on the tamping mat, the hand coming in and tapping its side (22.5-27.5)
+    dict(id='d2', what='the portafilter on the tamping mat, tapped from the side to settle the bed', a=27.58 - 4 * BAR3, len=4 * BAR3,
          crop=FULL3),
     # a distribution tool (a black funnel with prongs under it) set on the basket, turned, lifted at 32.4: an even, fluffy bed
-    dict(id='d3', what='the distribution tool set on the basket, turned, lifted: an even bed', a=28.3, len=9 * BEAT3, crop=FULL3),
+    dict(id='d3', what='the distribution tool set on the basket, turned, lifted: an even bed', a=28.3, len=3 * BAR3, crop=FULL3),
     # levelling, then tamping, whole (the user: they are not the same thing; and, on the third version, "my tamper is a
     # 3Bomber [a constant-pressure spring tamper], put its sound and the tamping in"):
     # 39.16 the black distributor (leveller) on the basket, turned, lifted (43.5): a smooth, flat bed; 45.9 the tamper goes in
     # and is pressed; the body leans and the camera tilts about 25 degrees (46.9-47.9) while the hand keeps pressing, and the
     # tamper clicks at 47.48 (the loudest sound in this part of the clip); it is lifted out at 48.9 and the tamped puck shows
-    # (49.0-49.27). 16 beats from 39.163 end at 49.268.
+    # (49.0-49.2). It starts five bars before the click, so the click falls on a downbeat; 38.9: the distributor going in.
     # Stabilization: in the windowed versions smoothing 60 turned the tilt into a slow lean; on the whole frame its edge fill
     # reaches 127 px in (a seam down the left edge during the lean), so 12 here: the lean shows as the body's own movement.
     # The basket sits low at the right (source x 480-720, y 380-600, the tamper down to 680); while the camera leans (46.9-47.9)
     # it is at the right edge of the source itself.
-    dict(id='d4', what='the distributor turned, lifted: a flat bed; the tamper pressed, its click, lifted: the tamped puck', a=39.163,
-         len=16 * BEAT3, crop=FULL3, smooth=12),
+    dict(id='d4', what='the distributor turned, lifted: a flat bed; the tamper pressed, its click, lifted: the tamped puck', a=47.48 - 5 * BAR3,
+         len=6 * BAR3, crop=FULL3, smooth=12),
     # carried to the machine, the basket in the middle of the window to 53.4; from there it slides out at the top left and the
     # camera tilts up to the group head in 0.4 s (54.3-54.75) and stops dead: smoothing could not round that off (tested 24
     # and 60, both about 60 px a frame to 5), so the tilt is cut out and d6 opens on the portafilter in the group head
-    dict(id='d5', what='carried to the machine', a=51.5, len=3 * BEAT3, crop=FULL3, smooth=12),
-    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=3 * BEAT3, crop=FULL3),
+    dict(id='d5', what='carried to the machine', a=53.37 - BAR3, len=BAR3, crop=FULL3, smooth=12),
+    dict(id='d6', what='in the group head, turned and locked', a=54.9, len=BAR3, crop=FULL3),
     # the first drops: the camera is already on the machine (the scale at 0:04 -> 0:05) until it swings right and down
     # (68.75-69.3, about 330 px in half a second); that swing is cut and d7 picks up after it
-    dict(id='d7a', what='the shot starting: the first drops, 0:04 · 0.0 g -> 0:05', a=67.3, len=2 * BEAT3, crop=FULL3),
-    # opens once the camera has tilted down onto the machine (69.3, the scale at 0:06 · 3.4 g) and runs in real time for 29 beats
-    # to 87.6 (0:24 · about 33 g); from 88.3 the camera pans right off the machine onto the counter. 72.6-74.3 the camera tilts a
+    dict(id='d7a', what='the shot starting: the first drops, 0:04 · 0.0 g -> 0:05', a=67.05, len=BAR3, crop=FULL3,
+         smooth=12),
+    # opens once the camera has tilted down onto the machine (69.3, the scale at 0:06 · 3.4 g) and runs in real time for 11 bars
+    # to 88.1 (0:25 · about 34 g); from 88.15 the camera swings right off the machine onto the counter. 72.6-74.3 the camera tilts a
     # little further down (smoothing 40 made that a slow drift in the window; on the whole frame 40 leaves a seam, so 12)
-    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:24, real time', a=69.3, len=29 * BEAT3, crop=FULL3, smooth=12),
+    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:25, real time', a=69.28, len=11 * BAR3, crop=FULL3, smooth=12),
     # The ending, real time, no held frames. Earlier versions held a frame of the scale (0:27 · 39.5 g, set back at 97.1-97.4,
     # locked to 97.3, 1.6 s) and of the cup lifted to the camera (a 1.83x window above the scale's display, 1 s): the user
     # read the frozen picture under running sound as an error ("50-53초 에러"), the lock smeared the window's left edge, and
     # the cup was too close ("좀 덜 확대된 구도로"). The scale can't be shown moving: the camera sweeps across it at 13-27 px a
     # frame the whole time the 39.5 is up (96.7-97.8), so the shot's numbers are left to the caption and the app record.
-    # d9 runs 5 beats to 104.75 (near the clip's end, 104.9): the glass held up close, the crema (101.6-102.5), lowered and set
+    # d9 runs 2 bars to 104.75 (near the clip's end, 104.9): the glass held up close, the crema (101.3-102.5), lowered and set
     # down beside the scale (102.5-103.6), resting there with the machine's drip tray above (103.7-104.75). The scale's
     # display reads 0:27 · -68.3 (the glass is off it, so it shows the glass's tare as a minus).
-    dict(id='d9', what='the glass held up (crema), set down beside the scale, real time', a=104.75 - 5 * BEAT3, len=5 * BEAT3,
+    dict(id='d9', what='the glass held up (crema), set down beside the scale, real time', a=104.75 - 2 * BAR3, len=2 * BAR3,
          crop=FULL3, smooth=12),
 ]
 for _s in SEGMENTS_POV3:
@@ -345,12 +348,11 @@ def main():
         t += out_len(seg)
     index_file = os.path.join(OUT, 'cuts.json')
     index = json.load(open(index_file)) if os.path.exists(index_file) else {}
-    for seg in segments:
-        if only and seg['id'] not in only:
-            continue
-        info = cut(src, seg, OUT, cfg)
-        index[seg['id']] = info
-        print(json.dumps(info, ensure_ascii=False))
+    todo = [seg for seg in segments if not only or seg['id'] in only]
+    with ThreadPoolExecutor(3) as pool:      # each cut is its own ffmpeg runs in its own temporary folder
+        for info in pool.map(lambda seg: cut(src, seg, OUT, cfg), todo):
+            index[info['id']] = info
+            print(json.dumps(info, ensure_ascii=False))
     index = {s['id']: index[s['id']] for s in segments if s['id'] in index}
     at = 0.0
     for v in index.values():   # where each cut starts in the reel

@@ -13,7 +13,7 @@ Cue sheet:
   { "video": "out/x.mp4",            # rendered reel (its video stream is copied; any audio is replaced)
     "out":   "out/x.mp4",            # may be the same file
     "duration": 22.5,
-    "master": { "lufs": -14, "tp": -1.5 },
+    "master": { "lufs": -14, "tp": -1.5 },   # optional "aac": "256k" (default 192k; drum hits overshoot less)
     "bgm": { "src": "bgm-barista", "from": 12.0, "gain": 0, "fadeIn": 0.2, "fadeOut": 1.7,
              "duck": 4, "duckThreshold": -34 },
     "cues": [ { "src": "whoosh", "at": 4.75, "gain": -16, "align": "peak", "note": "phone away" }, ... ] }
@@ -274,7 +274,7 @@ def main():
         video, out = ROOT / sheet["video"], ROOT / sheet["out"]
         tmp_out = Path(tmp) / "out.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-i", str(norm), "-map", "0:v:0", "-map", "1:a:0",
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-t", str(sheet["duration"]),
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", master.get("aac", "192k"), "-ar", str(SR), "-t", str(sheet["duration"]),
                         "-movflags", "+faststart", str(tmp_out)], check=True)
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp_out.replace(out) if tmp_out.stat().st_dev == out.parent.stat().st_dev else out.write_bytes(tmp_out.read_bytes())
