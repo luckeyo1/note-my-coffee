@@ -15,7 +15,7 @@ Usage (from store/reels):
   python3 scripts/pov-cut.py SRC.mp4 --set=pov3 --audio   # reel 10 (IMG_2870): square windows -> out/pov3/, assets/audio/pov3-src.wav
 
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
-Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size: 16/9, or 1 for reel 10), optionally a second x, y to pan to (same w),
+Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size: 16/9, or 5/6 for reel 10), optionally a second x, y to pan to (same w),
 and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots joined by cubic Hermite pieces,
 so the speed changes smoothly (speed = source seconds per output second at that knot).
 A segment with lock=<source second> is not smoothed but locked: every frame is aligned to that one (a tripod shot, see lock_to).
@@ -113,10 +113,12 @@ for _s in SEGMENTS_POV2:
 # Reel 10 (IMG_2870, a chest-height camera, 105 s in one take): "처음부터 끝까지" - every step from the dosing cup to the cup in
 # hand, in real time (the user: keep as much of the process as possible, about 70 s). The camera here sits lower and wider than in
 # reel 9, so slippers, toes, legs and shirt fill the bottom half of almost every frame. The reel therefore shows the footage in a
-# square window (1008 x 1008 on a 1080 x 1920 page, the user's pick among three layouts) and each window stops above the feet:
-# checked on a 100 px grid over every half second of each cut. Kept out: the penguin-shaped timer and the posters on the pegboard
-# (0.5-6 s, not used), the walk to fetch the glass and the towel (57-66 s) and the turn away after the shot (90-97 s), where only
-# the legs are in view. Crop widths 600-680 of the 720 px frame (1.5-1.7x up to 1008).
+# window on a 1080 x 1920 page (the user's pick among three layouts) that stops above the feet. First a square (1008 x 1008,
+# crops 460-680 px wide, 1.5-2.2x): the user found it too zoomed in and soft. Now the window is 6:5 (1008 x 840) and every cut
+# but the levelling/tamping cut and the cup uses 700 of the frame's 720 px (1.44x; 10 px off each side for the stabiliser's edges),
+# 583 px high: the feet start at about 620-640 px down in d2-d4 (700-1000 elsewhere), checked on every 0.4 s of each cut. Kept out: the penguin-shaped
+# timer and the posters on the pegboard (0.5-6 s, not used), the walk to fetch the glass and the towel (57-66 s) and the turn
+# away after the shot (90-97 s), where only the legs are in view.
 # The scale: the shot's timer stops at 0:27 and, with the glass set back on it (97.1-97.4), reads 39.5 g (the reel's record:
 # 18 g, 92 C from the user, 27 s and 39.5 g off the scale, 1 : 2.2).
 # Cut lengths are whole beats of the background track the user picked (Pixabay "Warm And Soft Guitar", 95.0 BPM, beat 0.6316 s;
@@ -126,30 +128,34 @@ BEAT3 = 60 / 95.004
 SEGMENTS_POV3 = [
     # opens once the camera has stopped swinging (14.0: the dosing ring on the basket, sharp)
     dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=14.15, len=7 * BEAT3,
-         crop=(30, 150, 660)),
-    # the bed drifts right as the camera turns (source x 300 at 19.75, 560-600 from 21.3): the window sits as far right as the
-    # frame allows, and the cut opens once the portafilter has been set down (20.0)
+         crop=(10, 150, 700)),
+    # the cut opens once the portafilter has been set down on the mat (20.0)
     dict(id='d2', what='the portafilter set on the tamping mat, tapped from the side to settle the bed', a=20.0, len=12 * BEAT3,
-         crop=(80, 0, 640)),
-    dict(id='d3', what='the distribution tool turned in the basket, lifted: a level bed', a=28.3, len=9 * BEAT3, crop=(80, 0, 640)),
-    # the tamper sits at the right edge, 330-570 px down: the window starts 120 px down to centre it. Toes at x 200-330 below
-    # 767 (39-40 s) and at x 0-100 from 550 (43.5-46.5) stay outside (window x 120-720, y 120-720)
-    # 14 beats from 37.9 end as the second press lifts (46.74); from 47.0 the camera turns. (Tried 15 beats from 37.5: the camera
-    # sweeps after the portafilter as it is set down, up to 42 px a frame, so the extra beat went to d3.)
-    dict(id='d4', what='tamping, the flat bed, a second short press', a=37.9, len=14 * BEAT3, crop=(120, 120, 600)),
+         crop=(10, 10, 700)),
+    # a distribution tool (a black funnel with prongs under it) set on the basket, turned, lifted at 32.4: an even, fluffy bed
+    dict(id='d3', what='the distribution tool set on the basket, turned, lifted: an even bed', a=28.3, len=9 * BEAT3, crop=(10, 10, 700)),
+    # levelling, then tamping (the user: they are not the same thing; the first version called the levelling "tamping"):
+    # 37.9 the black leveller taken off the mat, set on the basket (39.0), turned, lifted (43.5): a smooth, flat bed;
+    # 45.9 the spring tamper pressed in, still down at 46.74; it comes up from 47.0, where the camera turns away.
+    # 14 beats from 37.9 end at 46.74. (Tried 15 beats from 37.5: the camera sweeps after the portafilter as it is set down,
+    # up to 42 px a frame, so the extra beat went to d3.)
+    # The basket sits low at the right (source x 480-720, y 380-600, the tamper down to 680), so the full-width window would cut
+    # the tamper off at its bottom corner. Toes come up to 620 only at x 0-80 (43.3-45.7) and stay below 740 further right, so
+    # this cut's window is x 100-720, y 183-700 (620 px, 1.63x): the basket and the tamper whole, the feet outside.
+    dict(id='d4', what='the leveller turned, lifted: a flat bed; the tamper pressed in', a=37.9, len=14 * BEAT3, crop=(100, 183, 620)),
     # carried to the machine, the basket in the middle of the window to 53.4; from there it slides out at the top left and the
     # camera tilts up to the group head in 0.4 s (54.3-54.75) and stops dead: smoothing could not round that off (tested 24
     # and 60, both about 60 px a frame to 5), so the tilt is cut out and d6 opens on the portafilter in the group head
-    dict(id='d5', what='carried to the machine', a=51.5, len=3 * BEAT3, crop=(40, 150, 640)),
-    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=3 * BEAT3, crop=(40, 0, 640)),
+    dict(id='d5', what='carried to the machine', a=51.5, len=3 * BEAT3, crop=(10, 120, 700)),
+    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=3 * BEAT3, crop=(10, 10, 700)),
     # the first drops: the camera is already on the machine (the scale at 0:04 -> 0:05) until it swings right and down
     # (68.75-69.3, about 330 px in half a second); that swing is cut and d7 picks up after it
-    dict(id='d7a', what='the shot starting: the first drops, 0:04 · 0.0 g -> 0:05', a=67.3, len=2 * BEAT3, crop=(100, 0, 560)),
+    dict(id='d7a', what='the shot starting: the first drops, 0:04 · 0.0 g -> 0:05', a=67.3, len=2 * BEAT3, crop=(10, 10, 700)),
     # opens once the camera has tilted down onto the machine (69.3, the scale at 0:06 · 3.4 g) and runs in real time for 29 beats
     # to 87.6 (0:24 · about 33 g); from 88.3 the camera pans right off the machine onto the counter. Window on the group head, the glass and
     # the scale's display. 72.6-74.3 the camera tilts a little further down: the smoothing (40) makes it a slow drift
-    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:24, real time', a=69.3, len=29 * BEAT3, crop=(160, 0, 560), smooth=40),
-    dict(id='d8', what='the glass set back on the scale: 0:27 · 39.5 g (held)', a=97.07, len=3 * BEAT3, crop=(200, 100, 520),
+    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:24, real time', a=69.3, len=29 * BEAT3, crop=(10, 10, 700), smooth=40),
+    dict(id='d8', what='the glass set back on the scale: 0:27 · 39.5 g (held)', a=97.07, len=3 * BEAT3, crop=(10, 10, 700),
          lock=97.3, tmap=[[0.0, 97.07, 1.0], [0.33, 97.40, 1.0]]),
     # the glass lifted to the camera (101.0-102.9). The window stops above the scale's display, which by then reads the
     # glass's own weight as a minus (0:27 · -68.2) and would only confuse; the glass being set down (103-104.8) is left out
@@ -158,8 +164,8 @@ SEGMENTS_POV3 = [
     # drifts down towards the bottom of the window and a bottle's label comes in at the top. So 0.3 s in real time and the
     # frame at 101.65 (the glass in the middle, the crema in view) held for the rest of the two beats, then it goes soft behind
     # the app. The glass sits at the left (source x 0-500, y 30-370) with the scale's display just under it (x 0-330,
-    # y 467-540): the window is the top-left 460 px.
-    dict(id='d9', what='the cup lifted: crema (held)', a=101.35, len=2 * BEAT3, crop=(0, 0, 460),
+    # y 467-540): the window is the top-left 552 x 460 (1.83x, the one cut narrower than the rest).
+    dict(id='d9', what='the cup lifted: crema (held)', a=101.35, len=2 * BEAT3, crop=(0, 0, 552),
          tmap=[[0.0, 101.35, 1.0], [0.3, 101.65, 1.0]]),
 ]
 for _s in SEGMENTS_POV3:
@@ -173,7 +179,7 @@ SETS = {
                 pre=[], sharpen='unsharp=5:5:0.55:5:5:0'),
     'pov2': dict(segments=SEGMENTS_POV2, out=os.path.join(REELS, 'out', 'pov2'), audio='pov2-src.wav',
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
-    'pov3': dict(segments=SEGMENTS_POV3, out=os.path.join(REELS, 'out', 'pov3'), audio='pov3-src.wav', size=(1008, 1008),
+    'pov3': dict(segments=SEGMENTS_POV3, out=os.path.join(REELS, 'out', 'pov3'), audio='pov3-src.wav', size=(1008, 840),
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
 }
 
