@@ -115,12 +115,12 @@ for _s in SEGMENTS_POV2:
 # reel 9, so slippers, toes, legs and shirt fill the bottom half of almost every frame. The reel therefore shows the footage in a
 # window on a 1080 x 1920 page (the user's pick among three layouts) that stops above the feet. First a square (1008 x 1008,
 # crops 460-680 px wide, 1.5-2.2x): the user found it too zoomed in and soft. Now the window is 6:5 (1008 x 840) and every cut
-# but the levelling/tamping cut and the cup uses 700 of the frame's 720 px (1.44x; 10 px off each side for the stabiliser's edges),
+# but the levelling/tamping cut uses 700 of the frame's 720 px (1.44x; 10 px off each side for the stabiliser's edges),
 # 583 px high: the feet start at about 620-640 px down in d2-d4 (700-1000 elsewhere), checked on every 0.4 s of each cut. Kept out: the penguin-shaped
 # timer and the posters on the pegboard (0.5-6 s, not used), the walk to fetch the glass and the towel (57-66 s) and the turn
 # away after the shot (90-97 s), where only the legs are in view.
 # The scale: the shot's timer stops at 0:27 and, with the glass set back on it (97.1-97.4), reads 39.5 g (the reel's record:
-# 18 g, 92 C from the user, 27 s and 39.5 g off the scale, 1 : 2.2).
+# 18 g, 92 C from the user, 27 s and 39.5 g off the scale, 1 : 2.2). That moment is not in the reel (see d9).
 # Cut lengths are whole beats of the background track the user picked (Pixabay "Warm And Soft Guitar", 95.0 BPM, beat 0.6316 s;
 # chords change every two bars, C-F-C-F-Am-G, 12 bars a round). 84 beats of footage: the first drops (d7a) open on beat 48, where
 # the track's second, fuller round starts, and with the app and the card (6 beats each) the end card lands on beat 96, the third.
@@ -163,18 +163,17 @@ SEGMENTS_POV3 = [
     # to 87.6 (0:24 · about 33 g); from 88.3 the camera pans right off the machine onto the counter. Window on the group head, the glass and
     # the scale's display. 72.6-74.3 the camera tilts a little further down: the smoothing (40) makes it a slow drift
     dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:24, real time', a=69.3, len=29 * BEAT3, crop=(10, 10, 700), smooth=40),
-    dict(id='d8', what='the glass set back on the scale: 0:27 · 39.5 g (held)', a=97.07, len=3 * BEAT3, crop=(10, 10, 700),
-         lock=97.3, tmap=[[0.0, 97.07, 1.0], [0.33, 97.40, 1.0]]),
-    # the glass lifted to the camera (101.0-102.9). The window stops above the scale's display, which by then reads the
-    # glass's own weight as a minus (0:27 · -68.2) and would only confuse; the glass being set down (103-104.8) is left out
-    # for the same reason
-    # The glass comes up close and sharp from about 101.35 (before that it is whipped up off the scale, a blur); from 101.7 it
-    # drifts down towards the bottom of the window and a bottle's label comes in at the top. So 0.3 s in real time and the
-    # frame at 101.65 (the glass in the middle, the crema in view) held for the rest of the two beats, then it goes soft behind
-    # the app. The glass sits at the left (source x 0-500, y 30-370) with the scale's display just under it (x 0-330,
-    # y 467-540): the window is the top-left 552 x 460 (1.83x, the one cut narrower than the rest).
-    dict(id='d9', what='the cup lifted: crema (held)', a=101.35, len=2 * BEAT3, crop=(0, 0, 552),
-         tmap=[[0.0, 101.35, 1.0], [0.3, 101.65, 1.0]]),
+    # The ending, real time, no held frames. Earlier versions held a frame of the scale (0:27 · 39.5 g, set back at 97.1-97.4,
+    # locked to 97.3, 1.6 s) and of the cup lifted to the camera (a 1.83x window above the scale's display, 1 s): the user
+    # read the frozen picture under running sound as an error ("50-53초 에러"), the lock smeared the window's left edge, and
+    # the cup was too close ("좀 덜 확대된 구도로"). The scale can't be shown moving: the camera sweeps across it at 13-27 px a
+    # frame the whole time the 39.5 is up (96.7-97.8), so the shot's numbers are left to the caption and the app record.
+    # d9 runs 5 beats to 104.75 (near the clip's end, 104.9): the glass held up close, the crema (101.6-102.5), lowered and set
+    # down beside the scale (102.5-103.6), resting there with the machine's drip tray above (103.7-104.75). The scale's
+    # display reads 0:27 · -68.3 (the glass is off it, so it shows the glass's tare as a minus). The full-width window from
+    # 120 px down holds the drip tray, the scale and the glass; toes come in only below about 900.
+    dict(id='d9', what='the glass held up (crema), set down beside the scale, real time', a=104.75 - 5 * BEAT3, len=5 * BEAT3,
+         crop=(10, 120, 700), smooth=40),
 ]
 for _s in SEGMENTS_POV3:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']

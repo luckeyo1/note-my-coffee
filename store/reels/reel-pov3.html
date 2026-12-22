@@ -140,7 +140,8 @@
   // ---------- timeline (s) ----------
   // The cuts come from cuts.json (pov-cut.py --set=pov3): d1 dosing · d2 tapping · d3 WDT · d4 levelling, then tamping (from
   // source 45.7: pressed, the tamper's click at 47.48, lifted, the tamped puck) · d5 carried ·
-  // d6 locked · d7a the first drops · d7 the shot in real time · d8 the scale (0:27 · 39.5 g) · d9 the cup. After the footage: the app (APP),
+  // d6 locked · d7a the first drops · d7 the shot in real time · d9 the glass held up, set down beside the scale
+  // (real time, no held frames). After the footage: the app (APP),
   // the brew card (CARD), the end card (END).
   // Lengths are whole beats of the background track ("Warm And Soft Guitar", 95.0 BPM): 84 beats of footage, the app and the
   // card 6 beats each, so the end card opens on beat 96, where the track starts its third round (C).
@@ -210,8 +211,8 @@
     cap($('#c-tamp'), t, d4src(TAMP_SRC), end('d4') - 0.04);                // pressed, the click (47.48), lifted, the puck (src 45.7-49.23)
     cap($('#c-lock'), t, at('d5') + 0.08, end('d6') - 0.04);
     cap($('#c-shot'), t, at('d7a') + 0.08, at('d7a') + 5.0);                // then the pour plays without text
-    cap($('#c-scale'), t, at('d8') + 0.08, end('d8') - 0.04);
-    cap($('#c-cup'), t, at('d9') + 0.08, end('d9') - 0.04);
+    cap($('#c-scale'), t, at('d9') + 0.08, at('d9') + 1.75);                // the recipe while the glass is held up (crema)
+    cap($('#c-cup'), t, at('d9') + 1.9, end('d9') - 0.04);                   // set down beside the scale
 
     // ---- the app: rises over the soft cup, dose + temp, glide to time + yield (rings), the save button ----
     {
