@@ -5,8 +5,9 @@
 <title>Note My Coffee — 릴스 10 1인칭 브이로그: 처음부터 끝까지 (1080×1920)</title>
 <!-- 장면 순서와 문구는 STORYBOARD-pov3.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov3.html).
      영상 프레임(out/pov3/)은 사용자가 찍은 원본(IMG_2870)에서 scripts/pov-cut.py --set=pov3로 만든 것이라 리포지토리에 없다.
-     이 원본은 아래쪽 절반에 발 · 다리가 들어 있어서, 영상을 6:5 창(1008×840)에 넣고 창마다 발 위에서 자른다(사용자가 고른 구성.
-     처음엔 정사각 창이었는데 너무 확대돼 보인다고 해서, 원본 폭 거의 전부(700/720 px, 1.44배)를 쓰도록 창을 가로로 넓혔다).
+     영상은 원본 화면 전체를 릴스 전체(1080×1920)에 깐다. 처음 다섯 판은 아래쪽의 발 · 다리를 피해 6:5 창(1008×840)에 넣었는데
+     사용자가 계속 확대돼 보인다고 했고("줌아웃 제발 부탁해"), 창 · 발 없이 넓힘 · 원본 전체를 나란히 보여 주자 원본 전체를 골랐다.
+     자막은 영상 위의 크림색 말풍선(발 · 다리가 있는 아래쪽, 인스타그램 캡션 영역 위).
      앱 화면은 assets/reel-pov3/(게스트 모드 실제 캡처, capture-pov.js --time=27.0 --yield=39.5 → prep-pov.py pov3 --no-form).
      자막은 바리스타 용어로 단계 이름만(도징 · 톡톡 · WDT · 레벨링 · 탬핑 · 장착 · 추출), 필요한 곳에 한 줄 설명. 편집 설명(실제 촬영 · 실제 속도 ·
      경과 시계 · 단계 줄)은 게시용 영상에 필요 없다는 사용자 의견으로 뺐다. -->
@@ -28,19 +29,19 @@
   .abs { position: absolute; }
   .will { will-change: transform, opacity, filter; }
 
-  /* the footage window: 6:5, nearly the source's full width, above the feet in every cut; centred in Instagram's safe area */
-  #win { left: 36px; top: 330px; width: 1008px; height: 840px; border-radius: 34px; overflow: hidden; background: #1a1410;
-    box-shadow: 0 26px 60px rgba(36, 28, 21, .22), 0 6px 16px rgba(36, 28, 21, .12); }
-  #ft { left: 0; top: 0; width: 1008px; height: 840px; transform-origin: 50% 50%; filter: var(--lift); }
-  #grain { left: 0; top: 0; width: 1008px; height: 840px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
-  /* how far through the process: a thin bar along the window's bottom edge */
-  #bar { left: 0; bottom: 0; height: 8px; width: 0; background: var(--clay); }
+  /* the footage: the whole camera frame, full screen (the user's pick, "C 원본 화면 전체") */
+  #win { left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: #1a1410; }
+  #ft { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 50%; filter: var(--lift); }
+  #grain { left: 0; top: 0; width: 1080px; height: 1920px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
 
-  /* captions just under the window (y 1204): the step in barista terms, now and then one short line under it; inside x 60–1020 and
-     above Instagram's caption area (y < 1440). Under the app they sit lower. */
-  .cap { left: 60px; right: 60px; top: 1204px; text-align: center; font-size: 58px; line-height: 1.2; font-weight: 740;
+  /* captions over the footage (y 1204, where the floor, the slippers and the legs are): the step in barista terms, now and then one
+     short line under it, on a cream label that hugs the text; inside x 40–1040 and above Instagram's caption area (y < 1440).
+     Under the app they sit lower. */
+  .cap { left: 40px; right: 40px; top: 1204px; text-align: center; font-size: 58px; line-height: 1.2; font-weight: 740;
     letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
-  .cap small { display: block; font-size: 33px; font-weight: 600; color: var(--muted); margin-top: 12px; letter-spacing: -0.015em; }
+  .cap .pill { display: inline-block; padding: 20px 40px 22px; border-radius: 32px; background: rgba(252, 250, 246, .92);
+    box-shadow: 0 14px 34px rgba(20, 14, 10, .26), 0 3px 8px rgba(20, 14, 10, .14); }
+  .cap small { display: block; font-size: 33px; font-weight: 600; color: var(--muted); margin-top: 10px; letter-spacing: -0.015em; }
   .cap b { color: var(--clay); font-weight: 780; }
   .cap .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   #c-rec, #c-done { top: 1340px; }
@@ -82,7 +83,6 @@
   <div id="win" class="abs will">
     <img id="ft" class="abs" alt="">
     <div id="grain" class="abs"></div>
-    <div id="bar" class="abs"></div>
   </div>
 
   <div id="c-hook" class="cap hook abs will">에스프레소 한 잔, 퍽 준비부터<small>도징 · WDT · 레벨링 · 탬핑 · 추출</small></div>
@@ -152,7 +152,7 @@
   const K = 820 / 390, WIN = 1060 / K;     // visible height in CSS px
   let R = {}, CUTS = [], CUT = {}, T0 = 0;
 
-  const ft = $('#ft'), win = $('#win'), grain = $('#grain'), bar = $('#bar');
+  const ft = $('#ft'), win = $('#win'), grain = $('#grain');
   const app = $('#app'), con = $('#con'), ring = $('#ring'), tap = $('#tap');
   const card = $('#card');
   const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
@@ -196,11 +196,8 @@
     show(win, 1 - kEnd, `translateY(${kEnd * 30}px)`);
     const f = Math.round(t * FPS), rx = (f * 7919) % 512, ry = (f * 104729) % 512;
     grain.style.backgroundPosition = `${rx}px ${ry}px`;
-    // the bar: how far through the footage (by the reel's own clock), gone once the app is up
-    bar.style.width = (1008 * clamp(t / FT_END)).toFixed(1) + 'px';
-    bar.style.opacity = 1 - kb;
 
-    // ---- captions under the window, each on its cut ----
+    // ---- captions over the footage, each on its cut ----
     const at = (id) => CUT[id].at, end = (id) => CUT[id].at + CUT[id].dur;
     cap($('#c-hook'), t, 0.1, 4 * B);
     cap($('#c-dose'), t, 4 * B + 0.05, end('d1') - 0.04);
@@ -290,6 +287,7 @@
     window.REEL.duration = DURATION;
     R.tall_shift = R.tall_save.y - R.save.y;
     makeGrain();
+    for (const el of $$('.cap')) el.innerHTML = `<span class="pill">${el.innerHTML}</span>`;   // the cream label hugs the text
     const text = $('#stage').textContent + '0123456789.→·—';
     const loads = [];
     for (const w of [560, 600, 620, 650, 700, 720, 740, 760, 780]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));

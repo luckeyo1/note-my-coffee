@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reels 8, 9 and 10 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped frame folders (1080x1920; reel 10 1008x1008).
+"""Reels 8, 9 and 10 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped frame folders (1080x1920).
 
 The footage itself is NOT in the repository (it shows the user's home, and a mirror on the wall
 catches the user's reflection). Only this edit list is. Every crop window below is chosen so that
@@ -15,7 +15,7 @@ Usage (from store/reels):
   python3 scripts/pov-cut.py SRC.mp4 --set=pov3 --audio   # reel 10 (IMG_2870): square windows -> out/pov3/, assets/audio/pov3-src.wav
 
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
-Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size: 16/9, or 5/6 for reel 10), optionally a second x, y to pan to (same w),
+Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size, 16/9), optionally a second x, y to pan to (same w),
 and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots joined by cubic Hermite pieces,
 so the speed changes smoothly (speed = source seconds per output second at that knot).
 A segment with lock=<source second> is not smoothed but locked: every frame is aligned to that one (a tripod shot, see lock_to).
@@ -112,57 +112,59 @@ for _s in SEGMENTS_POV2:
 
 # Reel 10 (IMG_2870, a chest-height camera, 105 s in one take): "처음부터 끝까지" - every step from the dosing cup to the cup in
 # hand, in real time (the user: keep as much of the process as possible, about 70 s). The camera here sits lower and wider than in
-# reel 9, so slippers, toes, legs and shirt fill the bottom half of almost every frame. The reel therefore shows the footage in a
-# window on a 1080 x 1920 page (the user's pick among three layouts) that stops above the feet. First a square (1008 x 1008,
-# crops 460-680 px wide, 1.5-2.2x): the user found it too zoomed in and soft. Now the window is 6:5 (1008 x 840) and every cut
-# but the levelling/tamping cut uses 700 of the frame's 720 px (1.44x; 10 px off each side for the stabiliser's edges),
-# 583 px high: the feet start at about 620-640 px down in d2-d4 (700-1000 elsewhere), checked on every 0.4 s of each cut. Kept out: the penguin-shaped
-# timer and the posters on the pegboard (0.5-6 s, not used), the walk to fetch the glass and the towel (57-66 s) and the turn
-# away after the shot (90-97 s), where only the legs are in view.
+# reel 9, so slippers, toes, legs and shirt fill the bottom part of almost every frame. Versions 1-5 put the footage in a window
+# on a 1080 x 1920 page that stopped above the feet (a square, 1.5-2.2x, then 6:5 with 700 of the 720 px, 1.44x, 583 px high).
+# The user kept finding it zoomed in ("줌아웃 제발 부탁해"); the width was already the whole frame, so the only way out was down,
+# into the feet. Shown the 6:5 window, a smaller window down to the feet, and the whole frame side by side, the user picked the
+# whole frame (feet and all). Kept out: the penguin-shaped timer and the posters on the pegboard (0.5-6 s, not used), the walk to
+# fetch the glass and the towel (57-66 s) and the turn away after the shot (90-97 s), where only the legs are in view.
 # The scale: the shot's timer stops at 0:27 and, with the glass set back on it (97.1-97.4), reads 39.5 g (the reel's record:
 # 18 g, 92 C from the user, 27 s and 39.5 g off the scale, 1 : 2.2). That moment is not in the reel (see d9).
 # Cut lengths are whole beats of the background track the user picked (Pixabay "Warm And Soft Guitar", 95.0 BPM, beat 0.6316 s;
 # chords change every two bars, C-F-C-F-Am-G, 12 bars a round). 84 beats of footage: the first drops (d7a) open on beat 48, where
 # the track's second, fuller round starts, and with the app and the card (6 beats each) the end card lands on beat 96, the third.
 BEAT3 = 60 / 95.004
+# Full frame (sixth version): every cut is the whole camera frame on the whole 1080 x 1920 reel, 1.54x, the 720 x 1280 source less
+# 10 px a side and 18 px top and bottom where the stabiliser fills its edges from earlier frames (2.9 % tighter than the raw frame).
+# Nothing else hides those edges now, so each cut's smoothing is set so that the fill never reaches past them (measured with
+# crop=black on every frame): 24 keeps inside 10 px in d2, d3, d6 and d7a; d1, d4, d5, d7 and d9 needed 12 (with 24-60 their
+# fill reached 14-127 px in, a visible seam: the left edge of the tamping lean at 60). 12 still takes out the jitter; the slower
+# sway of the body stays, as it does in any POV clip.
+FULL3 = (10, 18, 700)
 SEGMENTS_POV3 = [
     # opens once the camera has stopped swinging (14.0: the dosing ring on the basket, sharp)
     dict(id='d1', what='dosing ring on the basket, the dosing cup flipped over, tapped, lifted: the grounds', a=14.15, len=7 * BEAT3,
-         crop=(10, 150, 700)),
+         crop=FULL3, smooth=12),
     # the portafilter on the tamping mat, the hand coming in and tapping its side (22.5-27.5). Ten beats ending where the
     # twelve-beat first version did (27.58): the two beats went to the tamping (d4)
     dict(id='d2', what='the portafilter on the tamping mat, tapped from the side to settle the bed', a=20.0 + 2 * BEAT3, len=10 * BEAT3,
-         crop=(10, 10, 700)),
+         crop=FULL3),
     # a distribution tool (a black funnel with prongs under it) set on the basket, turned, lifted at 32.4: an even, fluffy bed
-    dict(id='d3', what='the distribution tool set on the basket, turned, lifted: an even bed', a=28.3, len=9 * BEAT3, crop=(10, 10, 700)),
+    dict(id='d3', what='the distribution tool set on the basket, turned, lifted: an even bed', a=28.3, len=9 * BEAT3, crop=FULL3),
     # levelling, then tamping, whole (the user: they are not the same thing; and, on the third version, "my tamper is a
     # 3Bomber [a constant-pressure spring tamper], put its sound and the tamping in"):
     # 39.16 the black distributor (leveller) on the basket, turned, lifted (43.5): a smooth, flat bed; 45.9 the tamper goes in
     # and is pressed; the body leans and the camera tilts about 25 degrees (46.9-47.9) while the hand keeps pressing, and the
     # tamper clicks at 47.48 (the loudest sound in this part of the clip); it is lifted out at 48.9 and the tamped puck shows
     # (49.0-49.27). 16 beats from 39.163 end at 49.268.
-    # Stabilization: smoothing 60 turns the tilt into a slow lean (median 2.1 px a frame, at most 6.2; smoothing 24 follows
-    # it, up to 15.6). Started at 37.9 or 38.53, the long smoothing shows a seam at the window's right edge for a third of a
-    # second (the camera's move as the portafilter is set down, 38.0-38.9); from 39.163 there is none.
-    # The basket sits low at the right (source x 480-720, y 380-600, the tamper down to 680), so the full-width window would cut
-    # the tamper off at its bottom corner. Toes stay below 700 in this window (they come up to 620 only at x 0-80, 43.3-45.7),
-    # so this cut's window is x 100-720, y 183-700 (620 px, 1.63x): the basket and the tamper, the feet outside. While the
-    # camera leans (46.9-47.9) the basket is at the right edge of the source itself, so only the pressing hand and the top of
-    # the tamper are in view there.
+    # Stabilization: in the windowed versions smoothing 60 turned the tilt into a slow lean; on the whole frame its edge fill
+    # reaches 127 px in (a seam down the left edge during the lean), so 12 here: the lean shows as the body's own movement.
+    # The basket sits low at the right (source x 480-720, y 380-600, the tamper down to 680); while the camera leans (46.9-47.9)
+    # it is at the right edge of the source itself.
     dict(id='d4', what='the distributor turned, lifted: a flat bed; the tamper pressed, its click, lifted: the tamped puck', a=39.163,
-         len=16 * BEAT3, crop=(100, 183, 620), smooth=60),
+         len=16 * BEAT3, crop=FULL3, smooth=12),
     # carried to the machine, the basket in the middle of the window to 53.4; from there it slides out at the top left and the
     # camera tilts up to the group head in 0.4 s (54.3-54.75) and stops dead: smoothing could not round that off (tested 24
     # and 60, both about 60 px a frame to 5), so the tilt is cut out and d6 opens on the portafilter in the group head
-    dict(id='d5', what='carried to the machine', a=51.5, len=3 * BEAT3, crop=(10, 120, 700)),
-    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=3 * BEAT3, crop=(10, 10, 700)),
+    dict(id='d5', what='carried to the machine', a=51.5, len=3 * BEAT3, crop=FULL3, smooth=12),
+    dict(id='d6', what='in the group head, turned and locked', a=54.85, len=3 * BEAT3, crop=FULL3),
     # the first drops: the camera is already on the machine (the scale at 0:04 -> 0:05) until it swings right and down
     # (68.75-69.3, about 330 px in half a second); that swing is cut and d7 picks up after it
-    dict(id='d7a', what='the shot starting: the first drops, 0:04 · 0.0 g -> 0:05', a=67.3, len=2 * BEAT3, crop=(10, 10, 700)),
+    dict(id='d7a', what='the shot starting: the first drops, 0:04 · 0.0 g -> 0:05', a=67.3, len=2 * BEAT3, crop=FULL3),
     # opens once the camera has tilted down onto the machine (69.3, the scale at 0:06 · 3.4 g) and runs in real time for 29 beats
-    # to 87.6 (0:24 · about 33 g); from 88.3 the camera pans right off the machine onto the counter. Window on the group head, the glass and
-    # the scale's display. 72.6-74.3 the camera tilts a little further down: the smoothing (40) makes it a slow drift
-    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:24, real time', a=69.3, len=29 * BEAT3, crop=(10, 10, 700), smooth=40),
+    # to 87.6 (0:24 · about 33 g); from 88.3 the camera pans right off the machine onto the counter. 72.6-74.3 the camera tilts a
+    # little further down (smoothing 40 made that a slow drift in the window; on the whole frame 40 leaves a seam, so 12)
+    dict(id='d7', what='the shot: the glass on the scale, 0:06 -> 0:24, real time', a=69.3, len=29 * BEAT3, crop=FULL3, smooth=12),
     # The ending, real time, no held frames. Earlier versions held a frame of the scale (0:27 · 39.5 g, set back at 97.1-97.4,
     # locked to 97.3, 1.6 s) and of the cup lifted to the camera (a 1.83x window above the scale's display, 1 s): the user
     # read the frozen picture under running sound as an error ("50-53초 에러"), the lock smeared the window's left edge, and
@@ -170,10 +172,9 @@ SEGMENTS_POV3 = [
     # frame the whole time the 39.5 is up (96.7-97.8), so the shot's numbers are left to the caption and the app record.
     # d9 runs 5 beats to 104.75 (near the clip's end, 104.9): the glass held up close, the crema (101.6-102.5), lowered and set
     # down beside the scale (102.5-103.6), resting there with the machine's drip tray above (103.7-104.75). The scale's
-    # display reads 0:27 · -68.3 (the glass is off it, so it shows the glass's tare as a minus). The full-width window from
-    # 120 px down holds the drip tray, the scale and the glass; toes come in only below about 900.
+    # display reads 0:27 · -68.3 (the glass is off it, so it shows the glass's tare as a minus).
     dict(id='d9', what='the glass held up (crema), set down beside the scale, real time', a=104.75 - 5 * BEAT3, len=5 * BEAT3,
-         crop=(10, 120, 700), smooth=40),
+         crop=FULL3, smooth=12),
 ]
 for _s in SEGMENTS_POV3:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
@@ -186,7 +187,7 @@ SETS = {
                 pre=[], sharpen='unsharp=5:5:0.55:5:5:0'),
     'pov2': dict(segments=SEGMENTS_POV2, out=os.path.join(REELS, 'out', 'pov2'), audio='pov2-src.wav',
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
-    'pov3': dict(segments=SEGMENTS_POV3, out=os.path.join(REELS, 'out', 'pov3'), audio='pov3-src.wav', size=(1008, 840),
+    'pov3': dict(segments=SEGMENTS_POV3, out=os.path.join(REELS, 'out', 'pov3'), audio='pov3-src.wav', size=(1080, 1920),
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
 }
 
