@@ -8,7 +8,8 @@
      이 원본은 아래쪽 절반에 발 · 다리가 들어 있어서, 영상을 6:5 창(1008×840)에 넣고 창마다 발 위에서 자른다(사용자가 고른 구성.
      처음엔 정사각 창이었는데 너무 확대돼 보인다고 해서, 원본 폭 거의 전부(700/720 px, 1.44배)를 쓰도록 창을 가로로 넓혔다).
      앱 화면은 assets/reel-pov3/(게스트 모드 실제 캡처, capture-pov.js --time=27.0 --yield=39.5 → prep-pov.py pov3 --no-form).
-     오른쪽 위 시계는 원본 영상의 실제 경과 시간(첫 컷의 원본 시각부터, cuts.json의 src로 계산): 컷 사이에서 건너뛴 시간만큼 뛴다. -->
+     자막은 바리스타 용어로 단계 이름만(도징 · 톡톡 · WDT · 레벨링 · 탬핑 · 장착 · 추출), 필요한 곳에 한 줄 설명. 편집 설명(실제 촬영 · 실제 속도 ·
+     경과 시계 · 단계 줄)은 게시용 영상에 필요 없다는 사용자 의견으로 뺐다. -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +19,7 @@
     --cream: #FCFAF6; --paper: #F4EEE6; --ink: #241C15; --muted: #9A8B7C; --clay: #B4532A;
     --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
     --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --lift: brightness(1.06) contrast(1.03) saturate(1.04);   /* a touch brighter and cleaner than the cut frames */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #0e0b09; overflow: hidden; }
@@ -26,40 +28,24 @@
   .abs { position: absolute; }
   .will { will-change: transform, opacity, filter; }
 
-  /* the footage window: 6:5, nearly the source's full width, above the feet in every cut */
-  #win { left: 36px; top: 300px; width: 1008px; height: 840px; border-radius: 34px; overflow: hidden; background: #1a1410;
+  /* the footage window: 6:5, nearly the source's full width, above the feet in every cut; centred in Instagram's safe area */
+  #win { left: 36px; top: 330px; width: 1008px; height: 840px; border-radius: 34px; overflow: hidden; background: #1a1410;
     box-shadow: 0 26px 60px rgba(36, 28, 21, .22), 0 6px 16px rgba(36, 28, 21, .12); }
-  #ft { left: 0; top: 0; width: 1008px; height: 840px; transform-origin: 50% 50%; }
+  #ft { left: 0; top: 0; width: 1008px; height: 840px; transform-origin: 50% 50%; filter: var(--lift); }
   #grain { left: 0; top: 0; width: 1008px; height: 840px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
   /* how far through the process: a thin bar along the window's bottom edge */
   #bar { left: 0; bottom: 0; height: 8px; width: 0; background: var(--clay); }
 
-  /* honesty tag (left) and the clip's clock (right), below the Reels header */
-  #tag { left: 40px; top: 176px; padding: 11px 22px 12px 20px; border-radius: 999px; background: rgba(36, 28, 21, .07);
-    font: 650 28px/1 var(--sans); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
-  #tag i { font-style: normal; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #E2483D; margin-right: 11px; vertical-align: 3px; }
-  #clock { right: 40px; top: 166px; padding: 11px 26px 12px 20px; border-radius: 999px; background: var(--ink);
-    font: 700 40px/1 var(--sans); font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap;
-    display: flex; align-items: center; gap: 12px; }
-  #clock svg { width: 31px; height: 31px; flex: none; }
-  #clock.done { background: var(--clay); }
-
-  /* the steps, one row above the window: the current one in ink, done ones with a dot */
-  #steps { left: 40px; right: 40px; top: 246px; display: flex; justify-content: space-between; font: 600 27px/1 var(--sans);
-    letter-spacing: -0.02em; color: var(--muted); }
-  #steps span { position: relative; padding-left: 0; transition: none; }
-  #steps span.now { color: var(--ink); font-weight: 760; }
-  #steps span.now::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 4px; border-radius: 2px; background: var(--clay); }
-  #steps span.done { color: #6F6153; }
-
-  /* captions just under the window (y 1172), inside x 60–1020 and above Instagram's caption area (y < 1440); under the app lower */
-  .cap { left: 60px; right: 60px; top: 1172px; text-align: center; font-size: 56px; line-height: 1.2; font-weight: 720;
+  /* captions just under the window (y 1204): the step in barista terms, now and then one short line under it; inside x 60–1020 and
+     above Instagram's caption area (y < 1440). Under the app they sit lower. */
+  .cap { left: 60px; right: 60px; top: 1204px; text-align: center; font-size: 58px; line-height: 1.2; font-weight: 740;
     letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
+  .cap small { display: block; font-size: 33px; font-weight: 600; color: var(--muted); margin-top: 12px; letter-spacing: -0.015em; }
   .cap b { color: var(--clay); font-weight: 780; }
   .cap .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   #c-rec, #c-done { top: 1340px; }
-  .cap.hook { top: 1158px; font-size: 50px; line-height: 1.22; }
-  .cap.hook small { display: block; font-size: 32px; font-weight: 620; color: var(--muted); margin-top: 10px; letter-spacing: -0.01em; }
+  .cap.hook { font-size: 56px; }
+  .cap.hook small { color: var(--clay); font-weight: 650; }
 
   /* the app: a screen capture over the softened window */
   #app { left: 130px; top: 236px; width: 820px; height: 1060px; border-radius: 46px; overflow: hidden; background: var(--cream);
@@ -99,18 +85,15 @@
     <div id="bar" class="abs"></div>
   </div>
 
-  <div id="steps" class="abs will"><span>담기</span><span>톡톡</span><span>분배</span><span>레벨링</span><span>탬핑</span><span>장착</span><span>추출</span><span>완성</span></div>
-
-  <div id="c-hook" class="cap hook abs will">POV: 에스프레소 한 잔, 처음부터 끝까지<small>모든 단계 · 실제 속도</small></div>
-  <div id="c-dose" class="cap abs will">원두 <b class="num">18g</b>, 바스켓에</div>
-  <div id="c-tap" class="cap abs will">톡톡, 가루 정리</div>
-  <div id="c-dist" class="cap abs will">분배 도구로 골고루</div>
-  <div id="c-lev" class="cap abs will">레벨러로 평평하게</div>
-  <div id="c-tamp" class="cap abs will">꾹, 탬핑</div>
-  <div id="c-lock" class="cap abs will">머신에 장착</div>
-  <div id="c-shot" class="cap abs will"><b class="num">92°C</b>, 추출 시작</div>
-  <div id="c-real" class="cap abs will">끝날 때까지, 실제 속도로</div>
-  <div id="c-scale" class="cap abs will"><b class="num">18g → 39.5g · 27초</b></div>
+  <div id="c-hook" class="cap hook abs will">에스프레소 한 잔, 퍽 준비부터<small>도징 · WDT · 레벨링 · 탬핑 · 추출</small></div>
+  <div id="c-dose" class="cap abs will">도징 <b class="num">18g</b></div>
+  <div id="c-tap" class="cap abs will">톡톡<small>옆면을 두드려 가루 안착</small></div>
+  <div id="c-wdt" class="cap abs will">WDT<small>바늘로 뭉친 가루 풀기</small></div>
+  <div id="c-lev" class="cap abs will">레벨링<small>디스트리뷰터로 수평 맞추기</small></div>
+  <div id="c-tamp" class="cap abs will">탬핑<small>수평으로, 꾹</small></div>
+  <div id="c-lock" class="cap abs will">장착</div>
+  <div id="c-shot" class="cap abs will">추출 <b class="num">92°C</b><small>첫 방울 4초</small></div>
+  <div id="c-scale" class="cap abs will"><b class="num">18g → 39.5g · 27s</b><small>1 : 2.2</small></div>
   <div id="c-cup" class="cap abs will">완성 ☕</div>
 
   <div id="app" class="abs will">
@@ -129,8 +112,6 @@
   <div id="end-small" class="abs will">무료 · 설치 없이 · 프로필 링크에서</div>
   <div id="end-url" class="abs will">note-my-coffee.web.app</div>
 
-  <div id="tag" class="abs will"><i></i><span>실제 촬영</span></div>
-  <div id="clock" class="abs will"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9.2M9.5 2.8h5M18.6 6.4l1.4-1.4"/></svg><span>0:00</span></div>
 </div>
 <div id="hud"></div>
 <script>
@@ -170,10 +151,8 @@
   const K = 820 / 390, WIN = 1060 / K;     // visible height in CSS px
   let R = {}, CUTS = [], CUT = {}, T0 = 0;
 
-  const ft = $('#ft'), win = $('#win'), grain = $('#grain'), bar = $('#bar'), tag = $('#tag'), tagText = $('#tag span'), tagDot = $('#tag i');
-  const steps = $$('#steps span'), stepsEl = $('#steps');
+  const ft = $('#ft'), win = $('#win'), grain = $('#grain'), bar = $('#bar');
   const app = $('#app'), con = $('#con'), ring = $('#ring'), tap = $('#tap');
-  const clock = $('#clock'), clockText = $('#clock span');
   const card = $('#card');
   const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
   const endSmall = $('#end-small'), endUrl = $('#end-url');
@@ -188,9 +167,7 @@
     }
     return { c, src: `${F}${c.id}/${pad4(k)}.jpg`, srcT: c.times[k] };
   }
-  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  // which step each cut belongs to (the row above the window); d4 is levelling until the tamper comes in (source 45.7)
-  const STEP = { d1: 0, d2: 1, d3: 2, d4: 3, d5: 5, d6: 5, d7a: 6, d7: 6, d8: 6, d9: 7 };
+  // levelling turns into tamping inside d4, when the tamper comes in (source 45.7)
   const TAMP_SRC = 45.7;
 
   function ringAt(t, spans, scroll) {
@@ -208,12 +185,12 @@
 
   async function seek(t) {
     // ---- footage ----
-    const { c, src, srcT } = footAt(t);
+    const { src } = footAt(t);
     if (!ft.src.endsWith(src)) ft.src = src;
     // after the last cut the cup freezes and goes soft behind the app (no zoom jumps: a slow 2 % push only)
     const kb = P(t, FT_END, FT_END + 0.5, E.io);
     const kEnd = P(t, END_IN - 0.1, END_IN + 0.5, E.io);
-    ft.style.filter = kb > 0 ? `blur(${(kb * 18).toFixed(2)}px) saturate(${1 - 0.2 * kb}) brightness(${1 - 0.08 * kb})` : 'none';
+    ft.style.filter = kb > 0 ? `var(--lift) blur(${(kb * 18).toFixed(2)}px) saturate(${1 - 0.2 * kb}) brightness(${1 - 0.08 * kb})` : '';
     ft.style.transform = `scale(${1 + 0.05 * kb + 0.02 * P(t, FT_END, DURATION, E.lin)})`;
     show(win, 1 - kEnd, `translateY(${kEnd * 30}px)`);
     const f = Math.round(t * FPS), rx = (f * 7919) % 512, ry = (f * 104729) % 512;
@@ -222,32 +199,16 @@
     bar.style.width = (1008 * clamp(t / FT_END)).toFixed(1) + 'px';
     bar.style.opacity = 1 - kb;
 
-    // ---- steps row ----
-    const si = t < FT_END ? STEP[c.id] + (c.id === 'd4' && srcT >= TAMP_SRC ? 1 : 0) : 8;
-    steps.forEach((s, i) => { s.classList.toggle('now', i === si); s.classList.toggle('done', i < si); });
-    show(stepsEl, P(t, 0.0, 0.3) * (1 - P(t, FT_END, FT_END + 0.3, E.in)));
-
-    // ---- honesty tag ----
-    tagText.textContent = t < APP_IN + 0.25 ? '실제 촬영' : '앱 화면은 실제 캡처';
-    tagDot.style.display = t < APP_IN + 0.25 ? '' : 'none';
-    show(tag, P(t, 0.0, 0.25) * (1 - P(t, END_IN, END_IN + 0.3, E.in)));
-
-    // ---- the clip's clock: source seconds since the first cut ----
-    clockText.textContent = mmss(Math.max(0, srcT - T0));
-    clock.classList.toggle('done', t >= CUT.d9.at);
-    show(clock, P(t, 0.0, 0.25) * (1 - P(t, CARD_IN - 0.1, CARD_IN + 0.25, E.in)));
-
     // ---- captions under the window, each on its cut ----
     const at = (id) => CUT[id].at, end = (id) => CUT[id].at + CUT[id].dur;
     cap($('#c-hook'), t, 0.1, 4 * B);
     cap($('#c-dose'), t, 4 * B + 0.05, end('d1') - 0.04);
     cap($('#c-tap'), t, at('d2') + 0.08, end('d2') - 0.04);
-    cap($('#c-dist'), t, at('d3') + 0.08, end('d3') - 0.04);
-    cap($('#c-lev'), t, at('d4') + 0.08, at('d4') + (45.4 - 37.9));         // the leveller turned, lifted, the flat bed (src 38.0-45.4)
+    cap($('#c-wdt'), t, at('d3') + 0.08, end('d3') - 0.04);
+    cap($('#c-lev'), t, at('d4') + 0.08, at('d4') + (45.4 - 37.9));         // the distributor turned, lifted, the flat bed (src 38.0-45.4)
     cap($('#c-tamp'), t, at('d4') + (TAMP_SRC - 37.9), end('d4') - 0.04);   // the tamper pressed in (src 45.7-46.74)
     cap($('#c-lock'), t, at('d5') + 0.08, end('d6') - 0.04);
-    cap($('#c-shot'), t, at('d7a') + 0.08, at('d7a') + 8.0);
-    cap($('#c-real'), t, at('d7a') + 8.2, end('d7') - 0.04);
+    cap($('#c-shot'), t, at('d7a') + 0.08, at('d7a') + 5.0);                // then the pour plays without text
     cap($('#c-scale'), t, at('d8') + 0.08, end('d8') - 0.04);
     cap($('#c-cup'), t, at('d9') + 0.08, end('d9') - 0.04);
 
