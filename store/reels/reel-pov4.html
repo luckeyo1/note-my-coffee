@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>Note My Coffee — 릴스 11 실제 시각 루틴: 원두보다 먼저 여는 것 (1080×1920)</title>
+<title>Note My Coffee — 릴스 11 루틴: 원두보다 먼저 여는 것 (1080×1920)</title>
 <!-- 장면 순서와 문구는 STORYBOARD-pov4.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov4.html).
      영상 프레임(out/pov4/)은 사용자가 찍은 원본(IMG_3273)에서 scripts/pov-cut.py --set=pov4로 만든 것이라 리포지토리에 없다.
-     형식: 컷마다 실제 시각을 찍는 루틴. 시각은 원본 속 태블릿 시계에서 나온다(원본 154.65초에 7:27 → 7:28로 바뀜 → 원본 0초 = 오전 7:25:25.35).
-     한 번에 이어 찍은 원본이라 컷의 원본 시각을 더하면 실제 시각이 된다. 알약 하나가 계속 떠 있고 컷마다 글자만 바뀐다.
+     형식: 앱으로 시작해 앱으로 끝나는 루틴. 알약 하나가 계속 떠 있고 컷마다 단계 이름만 바뀐다.
+     (첫 판은 컷마다 실제 시각을 찍었다. 사용자가 "당시 시간이 왜 필요해? 없애줘"라고 해서 뺐다.)
      마지막 추출 장면의 타이머 확대판은 지금 앱의 실제 화면(게스트 모드, scripts/capture-timer.js)이고 숫자는 원본 태블릿의 타이머와 같은 순간의 값이다. -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,16 +31,14 @@
   #ft { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 50%; filter: var(--lift); }
   #grain { left: 0; top: 0; width: 1080px; height: 1920px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
 
-  /* one label over the footage for the whole reel: the real time of day, ticking, and the step. The text changes on the cuts, the
-     label never fades out. y 1204 (the floor), at the top while the timer runs; above Instagram's caption area */
+  /* one label over the footage for the whole reel: the step. The text changes on the cuts, the label never fades out.
+     y 1204 (the floor), at the top while the timer runs; above Instagram's caption area */
   #cap { left: 0; right: 0; top: 1204px; text-align: center; white-space: nowrap; }
-  #cap .pill { display: inline-flex; align-items: center; gap: 26px; padding: 20px 40px 22px; border-radius: 32px; background: rgba(252, 250, 246, .94);
+  #cap .pill { display: inline-block; padding: 20px 42px 22px; border-radius: 32px; background: rgba(252, 250, 246, .94);
     box-shadow: 0 14px 34px rgba(20, 14, 10, .26), 0 3px 8px rgba(20, 14, 10, .14); }
-  #cap .clock { font-size: 50px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--clay); font-variant-numeric: tabular-nums; }
   #cap .step { font-size: 56px; line-height: 1.2; font-weight: 760; letter-spacing: -0.03em; }
-  #cap.hook .pill { flex-direction: column; gap: 8px; padding: 26px 48px 28px; }
-  #cap.hook .step { font-size: 72px; font-weight: 790; order: 0; }
-  #cap.hook .clock { font-size: 40px; order: 1; }
+  #cap.hook .pill { padding: 26px 48px 30px; }
+  #cap.hook .step { font-size: 72px; font-weight: 790; }
   #cap.top { top: 262px; }
 
   /* the app's own timer, enlarged under the tablet, at the clip's own seconds */
@@ -72,7 +70,7 @@
     <div id="grain" class="abs"></div>
   </div>
 
-  <div id="cap" class="abs"><span class="pill"><span class="clock"></span><span class="step"></span></span></div>
+  <div id="cap" class="abs"><span class="pill"><span class="step"></span></span></div>
   <div id="timer" class="abs will"><img id="tm" alt=""></div>
 
   <div id="end-by" class="abs will">원두보다 먼저 여는 것</div>
@@ -110,9 +108,6 @@
   const BAR = 4 * 60 / 98, END_LEN = 2 * BAR + 0.45;
   let FT_END = 0, DURATION = 40;
   let CUTS = [], CUT = {}, TM = {}, TIMER = {};
-  // source second -> time of day: the tablet's clock turns to 7:28 at source 154.65
-  const DAY0 = 7 * 3600 + 28 * 60 - 154.65;
-  const clock = (s) => { const x = Math.floor(DAY0 + s + 1e-6); return `${Math.floor(x / 3600)}:${String(Math.floor(x / 60) % 60).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
   // the step named on each cut; [source second, text] pairs change inside a cut
   const STEPS = {
     t1: '원두보다 먼저 여는 것', t2: '원두 열기', t3: '19.5g 계량', t4: [[0, '호퍼에 붓기'], [52.2, '분쇄 버튼']], g1: '그사이 잔 준비', g2: '분쇄 끝',
@@ -121,7 +116,7 @@
   };
 
   const ft = $('#ft'), win = $('#win'), grain = $('#grain');
-  const capEl = $('#cap'), clockEl = $('#cap .clock'), stepEl = $('#cap .step'), timer = $('#timer'), tm = $('#tm');
+  const capEl = $('#cap'), stepEl = $('#cap .step'), timer = $('#timer'), tm = $('#tm');
   const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
   const endSmall = $('#end-small'), endUrl = $('#end-url'), endBy = $('#end-by');
 
@@ -144,11 +139,10 @@
     const f = Math.round(t * FPS), rx = (f * 7919) % 512, ry = (f * 104729) % 512;
     grain.style.backgroundPosition = `${rx}px ${ry}px`;
 
-    // ---- the time and the step ----
+    // ---- the step ----
     const st = STEPS[c.id], step = typeof st === 'string' ? st : st.filter(([a]) => srcT >= a).pop()[1];
     const hook = c.id === 't1', run = c.id === 'g11';
     capEl.className = 'abs' + (hook ? ' hook' : run ? ' top' : '');
-    clockEl.textContent = (hook ? '오전 ' : '') + clock(srcT);
     if (stepEl.textContent !== step) stepEl.textContent = step;
     show(capEl, 1 - P(t, FT_END, FT_END + 0.1, E.lin));
 
@@ -209,7 +203,7 @@
     window.REEL.duration = DURATION;
     for (const k of TIMER.tenths) { TM[k] = new Image(); TM[k].src = `${A}timer/${k}.webp`; }
     makeGrain();
-    const text = $('#stage').textContent + JSON.stringify(STEPS) + '오전 0123456789:.→·—';
+    const text = $('#stage').textContent + JSON.stringify(STEPS) + '0123456789.→·—';
     const loads = [];
     for (const w of [560, 650, 700, 740, 760, 790]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
     for (const w of [500, 600]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
