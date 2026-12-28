@@ -1,0 +1,226 @@
+{
+ "video": "out/reel-pov4-silent.mp4",
+ "out": "out/note-my-coffee-reel-pov4.mp4",
+ "duration": 39.648,
+ "master": {
+  "lufs": -14,
+  "tp": -3.6,
+  "aac": "256k"
+ },
+ "note": "11편 실제 시각 루틴. 현장음(pov4-src = 사용자 클립 IMG_3273의 오디오, scripts/pov-cut.py --set=pov4 --audio, 커밋하지 않음)은 컷마다 그 컷의 원본 구간. 예외 셋: 모터 켜지는 순간, 그룹헤드 체결음, 펌프 켜지는 순간은 같은 원본의 가까운 소리를 박자에 맞춰 옮김.",
+ "bgm": {
+  "src": "bgm-latin",
+  "from": 0.02,
+  "level": -21,
+  "fadeIn": 0.004,
+  "fadeOut": 0.1,
+  "duck": 3,
+  "duckThreshold": -34,
+  "spans": [
+   {
+    "from": -1.0,
+    "to": 9.78,
+    "gain": 3.5,
+    "ramp": 0.02,
+    "note": "조용한 인트로 네 마디: 휴대폰 스피커에서도 들리도록. 9.8초에 그루브가 터지는 대비는 남김"
+   },
+   {
+    "from": 22.025,
+    "to": 23.229,
+    "gain": -24,
+    "ramp": 0.03,
+    "note": "탬퍼의 딸깍을 위한 쉼: 앞뒤 한 박씩 음악을 쉼"
+   },
+   {
+    "from": 34.279799999999994,
+    "to": 43.2998,
+    "gain": 1,
+    "ramp": 0.1,
+    "note": "엔드카드: 현장음이 없는 두 마디"
+   }
+  ],
+  "note": "White_Records \"Funny background music for short video. Playful latino hip hop\"(Pixabay) 98 BPM(한 마디 2.449초). 곡 전체를 자르지 않고 그대로: 조용한 네 마디 + 그루브 열두 마디 + 마지막 음. 컷은 모두 마디 또는 반 마디 선 위."
+ },
+ "cues": [
+  {
+   "src": "pov4-src",
+   "at": 0.0,
+   "from": 5.1,
+   "dur": 2.4333,
+   "level": -36,
+   "fadeIn": 0.15,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "방 소리(앱을 만지는 동안)"
+  },
+  {
+   "src": "pov4-src",
+   "at": 2.4333,
+   "from": 12.6,
+   "dur": 1.2333,
+   "level": -23,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "원두 봉투 바스락"
+  },
+  {
+   "src": "pov4-src",
+   "at": 3.6666,
+   "from": 22.5,
+   "dur": 2.4667,
+   "level": -21,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "원두 뜨는 소리 · 계량컵에 쏟는 소리"
+  },
+  {
+   "src": "pov4-src",
+   "at": 6.1333,
+   "from": 50.757,
+   "dur": 3.6667,
+   "level": -18,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "호퍼에 원두 쏟아지는 소리 · 컵 넣는 소리"
+  },
+  {
+   "src": "pov4-src",
+   "at": 9.8,
+   "from": 54.83,
+   "dur": 1.2333,
+   "level": -19,
+   "fadeIn": 0.004,
+   "fadeOut": 0.12,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "그라인더 모터: 곡이 터지는 첫 박(9.8초)에 켜짐. 그림은 그사이 잔을 준비하는 1.5초 뒤, 모터는 그때도 돌고 있었음"
+  },
+  {
+   "src": "pov4-src",
+   "at": 11.0333,
+   "from": 69.2,
+   "dur": 1.2,
+   "level": -24,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "분쇄 끝, 도징컵 꺼내기"
+  },
+  {
+   "src": "pov4-src",
+   "at": 12.2333,
+   "from": 82.15,
+   "dur": 2.4667,
+   "level": -18,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "도징컵을 엎어 톡톡"
+  },
+  {
+   "src": "pov4-src",
+   "at": 14.7,
+   "from": 85.5,
+   "dur": 1.2333,
+   "level": -30,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "포터필터를 두드려 고르기"
+  },
+  {
+   "src": "pov4-src",
+   "at": 15.9333,
+   "from": 94.0,
+   "dur": 2.4333,
+   "level": -20,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "WDT"
+  },
+  {
+   "src": "pov4-src",
+   "at": 18.3666,
+   "from": 104.55,
+   "dur": 2.4333,
+   "level": -19,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "레벨링"
+  },
+  {
+   "src": "pov4-src",
+   "at": 20.7999,
+   "from": 108.123,
+   "dur": 4.9,
+   "level": -14,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 14000,
+   "note": "탬핑: 딸깍(원본 109.96초)이 22.64초, 장면 시작에서 세 박째"
+  },
+  {
+   "src": "pov4-src",
+   "at": 25.6999,
+   "from": 117.6,
+   "dur": 1.2333,
+   "level": -32,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "포터필터를 머신으로"
+  },
+  {
+   "src": "pov4-src",
+   "at": 26.3183,
+   "from": 119.36,
+   "dur": 0.62,
+   "level": -17,
+   "fadeIn": 0.05,
+   "fadeOut": 0.12,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "그룹헤드에 체결되는 소리(원본 119.66초)를 컷 끝 반 박 앞에"
+  },
+  {
+   "src": "pov4-src",
+   "at": 26.9332,
+   "from": 121.8,
+   "dur": 1.2333,
+   "level": -23,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "잔과 저울을 추출구 아래로"
+  },
+  {
+   "src": "pov4-src",
+   "at": 29.3998,
+   "from": 142.5,
+   "dur": 4.9,
+   "level": -24,
+   "fadeIn": 0.004,
+   "fadeOut": 0.3,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프가 켜지는 소리에서 시작해 실제 속도로 계속. 그림은 반 마디 뒤부터 빨라짐"
+  }
+ ]
+}

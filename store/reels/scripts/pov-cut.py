@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reels 8, 9 and 10 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped frame folders (1080x1920).
+"""Reels 8 to 11 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped frame folders (1080x1920).
 
 The footage itself is NOT in the repository (it shows the user's home, and a mirror on the wall
 catches the user's reflection). Only this edit list is. Every crop window below is chosen so that
@@ -13,12 +13,14 @@ Usage (from store/reels):
                                                  # with its near-full-scale spikes held under -12 dBFS
   python3 scripts/pov-cut.py SRC.mp4 --set=pov2 --audio   # reel 9 (IMG_3138): out/pov2/, assets/audio/pov2-src.wav
   python3 scripts/pov-cut.py SRC.mp4 --set=pov3 --audio   # reel 10 (IMG_2870): square windows -> out/pov3/, assets/audio/pov3-src.wav
+  python3 scripts/pov-cut.py SRC.mp4 --set=pov4 --audio   # reel 11 (IMG_3273): full frame -> out/pov4/, assets/audio/pov4-src.wav
 
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
 Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size, 16/9), optionally a second x, y to pan to (same w),
 and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots joined by cubic Hermite pieces,
 so the speed changes smoothly (speed = source seconds per output second at that knot).
 A segment with lock=<source second> is not smoothed but locked: every frame is aligned to that one (a tripod shot, see lock_to).
+A segment with redact=... has one flat patch of the picture (text on a screen) blurred, tracked through the cut (see redact).
 """
 from concurrent.futures import ThreadPoolExecutor
 import json, os, shutil, subprocess, sys, tempfile
@@ -182,6 +184,41 @@ SEGMENTS_POV3 = [
 for _s in SEGMENTS_POV3:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
 
+# Reel 11 (IMG_3273, a chest-height camera, 160 s in one take): "원두보다 먼저 여는 것" - a morning routine with the real time of day
+# stamped on every cut. The tablet in the clip shows its clock; it turns from 7:27 to 7:28 at source 154.65 (frame 154.637 -> 154.670),
+# so source 0 is 7:25:25.35 in the morning and every cut's stamp is that plus its source second (reel-pov4.html).
+# The background is "Playful latino hip hop" (White_Records, 98.00 BPM), the whole 16-bar track unedited: four quiet bars, then the
+# groove. Cuts are half bars (1.2245 s) and bars. The grinder's motor (source 54.83) starts on the groove's first beat (bar 4), and the
+# tamper's click (109.96) on a beat. The clip stops 17 s into the shot (no finished cup), so the reel ends on the app's running timer.
+# Whole camera frame as in reel 10 (the user's pick), smoothing 12 everywhere for the same reason.
+# t1 shows the app's weather line with the name of the user's neighbourhood: blurred.
+BAR4 = 4 * 60 / 98
+SEGMENTS_POV4 = [
+    dict(id='t1', what='the app on the tablet: the dose dragged on its slider', a=5.1, len=BAR4, crop=FULL3, smooth=12,
+         redact=dict(ref=57, plane=[(395, 560), (1075, 475), (1075, 1010), (480, 1010)],
+                     quad=[(606, 666), (872, 636), (876, 680), (610, 711)])),
+    dict(id='t2', what='the bag opened', a=12.6, len=BAR4 / 2, crop=FULL3, smooth=12),
+    dict(id='t3', what='a scoop of beans lifted out and tipped into the cup on the scale', a=22.5, len=BAR4, crop=FULL3, smooth=12),
+    dict(id='t4', what='beans into the hopper, the cup under the grinder, the button', a=54.43 - 1.5 * BAR4, len=1.5 * BAR4, crop=FULL3, smooth=12),
+    dict(id='g1', what='while it grinds: the glass on the small scale', a=56.35, len=BAR4 / 2, crop=FULL3, smooth=12),
+    dict(id='g2', what='the ground coffee in the dosing cup', a=69.2, len=BAR4 / 2, crop=FULL3, smooth=12),
+    dict(id='g3', what='the dosing cup turned over on the portafilter, lifted: a mound of grounds', a=82.15, len=BAR4, crop=FULL3, smooth=12),
+    dict(id='g4', what='tapped from the side', a=85.5, len=BAR4 / 2, crop=FULL3, smooth=12),
+    dict(id='g5', what='WDT: the needles turned, lifted: a loose, even bed', a=94.0, len=BAR4, crop=FULL3, smooth=12),
+    dict(id='g6', what='the distributor turned, lifted: a flat bed', a=104.55, len=BAR4, crop=FULL3, smooth=12),
+    dict(id='g7', what='tamping, whole: the tamper in, pressed, its click (109.96), lifted, the puck', a=109.96 - 0.75 * BAR4, len=2 * BAR4,
+         crop=FULL3, smooth=12),
+    dict(id='g8', what='the puck carried up to the group head', a=117.6, len=BAR4 / 2, crop=FULL3, smooth=12),
+    dict(id='g9', what='the glass and the scale slid under the spout', a=121.8, len=BAR4 / 2, crop=FULL3, smooth=12),
+    dict(id='g10', what='the app again: the timer opened', a=136.55, len=BAR4 / 2, crop=FULL3, smooth=12),
+    # the pump and the app's timer start together at 142.6; the camera is on the tablet from 143.95 (timer 1.2 s) to the clip's end (17.4 s).
+    # Real time for half a bar, then speeding up
+    dict(id='g11', what="the app's timer running with the shot, 1.2 -> 14.4 s", a=143.95, crop=FULL3, smooth=12,
+         tmap=[[0.0, 143.95, 1.0], [BAR4 / 2, 143.95 + BAR4 / 2, 1.0], [2 * BAR4, 157.1, 3.0]]),   # stops before the camera moves (157.2-157.8, 159.2 on), which would jolt sped up
+]
+for _s in SEGMENTS_POV4:
+    _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
+
 # pre: filters on the stabilized 720x1280 frame before the crop; sharpen: after the upscale.
 # Reel 9's clip is a heavily compressed 720p file (about 1.1 Mbit/s): a light denoise takes the block and mosquito noise
 # out before the upscale (so it isn't enlarged with the picture), and a gentler unsharp doesn't bring it back.
@@ -192,6 +229,9 @@ SETS = {
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
     'pov3': dict(segments=SEGMENTS_POV3, out=os.path.join(REELS, 'out', 'pov3'), audio='pov3-src.wav', size=(1080, 1920),
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0'),
+    'pov4': dict(segments=SEGMENTS_POV4, out=os.path.join(REELS, 'out', 'pov4'), audio='pov4-src.wav', size=(1080, 1920),
+                 pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0',
+                 grade='eq=contrast=1.03:saturation=1.10:gamma=1.12'),   # filmed darker and already warm: lifted, no vignette
 }
 
 GRADE = ','.join([
@@ -255,6 +295,34 @@ def lock_to(src, start, length, ref_t, tmp):
     return os.path.join(out, '%05d.png')
 
 
+def redact(dst, n, spec):
+    """Blur one patch of a flat surface (the tablet's screen) in every cut frame. plane and quad are given in output pixels at
+    output frame ref; the plane is followed with optical flow, a homography per frame, and the patch goes with them."""
+    import cv2
+    import numpy as np
+    out = lambda q: np.float32(q).reshape(-1, 1, 2)
+    name = lambda i: os.path.join(dst, f'{i:04d}.jpg')
+    r = spec['ref']
+    ims = [cv2.imread(name(i)) for i in range(n)]
+    gray = [cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) for im in ims]
+    H = {r: np.eye(3)}
+    for order in (range(r + 1, n), range(r - 1, -1, -1)):
+        for i in order:
+            j = i - 1 if i > r else i + 1
+            m = np.zeros_like(gray[0])
+            cv2.fillPoly(m, [np.int32(cv2.perspectiveTransform(out(spec['plane']), H[j]))], 255)
+            p0 = cv2.goodFeaturesToTrack(gray[j], 500, 0.005, 7, mask=m)
+            p1, ok, _ = cv2.calcOpticalFlowPyrLK(gray[j], gray[i], p0, None, winSize=(31, 31), maxLevel=4)
+            h, _ = cv2.findHomography(p0[ok == 1], p1[ok == 1], cv2.RANSAC, 2.0)
+            H[i] = h @ H[j]
+    for i, im in enumerate(ims):
+        m = np.zeros(im.shape[:2], np.float32)
+        cv2.fillPoly(m, [np.int32(cv2.perspectiveTransform(out(spec['quad']), H[i]))], 1.0)
+        m = cv2.GaussianBlur(cv2.dilate(m, np.ones((9, 9))), (0, 0), 4)[..., None]
+        soft = cv2.GaussianBlur(im, (0, 0), 16)
+        cv2.imwrite(name(i), (im * (1 - m) + soft * m).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
+
+
 def cut(src, seg, OUT, cfg):
     pad = 1.0
     start = max(0.0, seg['a'] - pad)
@@ -290,7 +358,7 @@ def cut(src, seg, OUT, cfg):
             geo = [f'scale={round(720 * k)}:{round(1280 * k)}:flags=lanczos', f"crop=w={W}:h={H}:x={round(x0 * k)}:y='{e}'"]
         else:
             geo = [f"crop=w={w0}:h={h0}:x='{x0}+({x1}-{x0})*t/{T}':y='{y0}+({y1}-{y0})*t/{T}'", f'scale={W}:{H}:flags=lanczos']
-        vf = ','.join([*stab, 'fps=30', *cfg['pre'], *geo, cfg['sharpen'], GRADE])
+        vf = ','.join([*stab, 'fps=30', *cfg['pre'], *geo, cfg['sharpen'], cfg.get('grade', GRADE)])
         frames = os.path.join(tmp, 'f')
         os.makedirs(frames)
         run(['ffmpeg', '-v', 'error', '-y', *inp, '-vf', vf, '-q:v', '2', os.path.join(frames, '%05d.jpg')])
@@ -317,6 +385,8 @@ def cut(src, seg, OUT, cfg):
             im = Image.open(f).convert('RGB')
             soft = im.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * 0.82))
             Image.composite(soft, im, mask).save(f, quality=95)
+    if seg.get('redact'):
+        redact(dst, n, seg['redact'])
     info = dict(id=seg['id'], what=seg['what'], frames=n, dur=round(n / FPS, 4), src=[picked[0], picked[-1]])
     if seg.get('tmap'):
         info['times_src'] = picked     # source second of every frame (reel 9's on-screen clock reads it through the speed ramp)
