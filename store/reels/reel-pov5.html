@@ -42,6 +42,7 @@
   #fact .big { display: block; font-size: 60px; line-height: 1.2; font-weight: 780; letter-spacing: -0.035em; }
   #fact .big em { font-style: normal; color: var(--clay); }
   #fact .sub { display: block; margin-top: 10px; font-size: 38px; line-height: 1.25; font-weight: 620; letter-spacing: -0.02em; color: #6F6153; }
+  #fact.low { top: 1150px; }                               /* the brew card: the tablet is in the upper half */
   #fact.hook .big { font-size: 76px; line-height: 1.18; font-weight: 800; }
 
   /* the app's own timer, enlarged under the tablet, at the clip's own seconds */
@@ -107,14 +108,14 @@
 
   // ---------- timeline (s) ----------
   // The cuts come from cuts.json (pov-cut.py --set=pov5). Lengths are half bars and bars of the background track ("G-Funk Beat",
-  // 95 BPM): seven bars, a sparse one (the tamper's click), nine more, then two bars of end card up to the next sparse bar.
+  // 95 BPM): seven bars, a sparse one (the tamper's click), eleven more, the next sparse one (the brew card), then two bars of end card.
   const BAR = 4 * 60 / 95, END_LEN = 2 * BAR + 0.9;
-  let FT_END = 0, DURATION = 48.9;
+  let FT_END = 0, DURATION = 56.5;
   let CUTS = [], CUT = {}, TM = {}, TIMER = {};
   // the step named on a cut (bottom)
   const STEPS = {
     b3: '도징량 입력', b4: '호퍼에 붓기', b5: '분쇄 시작', b7: '도징', b8: 'WDT', b9: '레벨링', b10: [[0, '탬핑'], [107.74, '탬핑, 딸깍']],
-    b11: '장착', b12: '잔 올리기', b13: '앱 타이머 시작', n3: '사진도 한 장', p1: '우유에 부어 완성',
+    b11: '장착', b12: '잔 올리기', b13: '앱 타이머 시작', n3: '사진도 한 장', p1: '우유에 붓기', q1: '첫 모금',
   };
   // a fact about the cafe or the beans (top): [big, sub]; <br> and <em> allowed
   const FACTS = {
@@ -126,6 +127,8 @@
     e3: [[0, '이 원두의 첫 샷', '몇 초에서 멈출까요?'], [182.55, '첫 샷, <em>51.6초</em>', '목표보다 천천히 내려왔어요']],
     n1: ['추출량 32.8g까지 기록', '다음 잔은 조금 더 굵게 갈아보기'],
     n2: ['봉투에 적힌 맛 노트', '카카오 · 밀크초콜릿 · 좋은 밸런스'],
+    q2: ['마셔 보고 느낀 맛도 저장', '고소함 · 초콜릿 · 쌉쌀함'],
+    q3: ['첫 잔이 카드 한 장으로', '19.3g · 92°C · 51.6초 · 32.8g'],
   };
 
   const ft = $('#ft'), win = $('#win'), grain = $('#grain');
@@ -163,7 +166,7 @@
       if (bigEl.dataset.h !== big) { bigEl.innerHTML = big; bigEl.dataset.h = big; }
       if (subEl.textContent !== sub) subEl.textContent = sub;
       subEl.style.display = sub ? 'block' : 'none';
-      factEl.className = 'abs' + (c.id === 'b1' ? ' hook' : '');
+      factEl.className = 'abs' + (c.id === 'b1' ? ' hook' : c.id === 'q3' ? ' low' : '');
     }
     show(capEl, st ? 1 - gone : 0);
     show(factEl, fa ? 1 - gone : 0);

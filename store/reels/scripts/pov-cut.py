@@ -15,10 +15,11 @@ Usage (from store/reels):
   python3 scripts/pov-cut.py SRC.mp4 --set=pov3 --audio   # reel 10 (IMG_2870): square windows -> out/pov3/, assets/audio/pov3-src.wav
   python3 scripts/pov-cut.py SRC.mp4 --set=pov4 --audio   # reel 11 (IMG_3273): full frame -> out/pov4/, assets/audio/pov4-src.wav
 
-  python3 scripts/pov-cut.py SRC.mp4 --set=pov5 --audio   # reel 12 (IMG_3282): full frame -> out/pov5/, assets/audio/pov5-src.wav
+  python3 scripts/pov-cut.py P1.mp4@0 P2.mp4@77.373 P3.mp4@140.168 P4.mp4@229.267 IMG_3283.mp4@400 --set=pov5 --audio
+                                                 # reel 12 (IMG_3282 sent in four pieces, then IMG_3283): full frame -> out/pov5/, assets/audio/pov5-src.wav
 
-Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame
-(reel 12's clip is 960x540 rotated, shown 540x960: its coordinates are in that frame).
+Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
+A long clip can be given in pieces, FILE@SECOND: the piece starts at that second of the set's source timeline.
 Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size, 16/9), optionally a second x, y to pan to (same w),
 and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots joined by cubic Hermite pieces,
 so the speed changes smoothly (speed = source seconds per output second at that knot).
@@ -222,34 +223,36 @@ SEGMENTS_POV4 = [
 for _s in SEGMENTS_POV4:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
 
-# Reel 12 (IMG_3282): a new bag of beans from Hocus Pocus Roasters, opened, brewed for the first time and logged. Labels at the top
-# tell about the cafe and the beans, labels at the bottom name the step (reel-pov5.html).
-# The background is "G-Funk Beat" (DJGShot, 95.00 BPM) from its bar 8: seven bars, a sparse bar (the drums rest), eleven bars, then the
-# next sparse bar, where the reel ends. Cuts are half bars (1.263 s) and bars. The tamper's click (107.74) falls on the second beat of
-# the sparse bar, the grinder's motor (54.52) starts on the cut after the button.
-# The clip is 540x960 and about 0.5 Mbit/s: the whole frame is enlarged twice, so the picture is softer than in reels 10 and 11.
+# Reel 12 (IMG_3282, then IMG_3283): a new bag of beans from Hocus Pocus Roasters, opened, brewed for the first time, tasted and logged.
+# Labels at the top tell about the cafe and the beans, labels at the bottom name the step (reel-pov5.html).
+# The background is "G-Funk Beat" (DJGShot, 95.00 BPM) from its bar 8: seven bars, a sparse bar (the drums rest), eleven bars, the next
+# sparse bar, then the groove again. Cuts are half bars (1.263 s) and bars. The tamper's click (107.74) falls on the second beat of the
+# first sparse bar, the brew card fills the second one, the grinder's motor (54.52) starts on the cut after the button.
+# The whole 306 s take was squeezed to 540x960 at 0.5 Mbit/s when it was sent, so the user sent it again in four pieces (720x1280,
+# 2.2 Mbit/s). Times are seconds of the whole take: the pieces start at 0, 77.373, 140.168 and 229.267 (found by their sound).
+# IMG_3283 (the cup at the table, the record saved, the brew card) is laid at 400.
 # The app's timer on the tablet starts at 130.95 and is stopped at 182.55 (51.6 s; the pump switches off at 182.61).
-# spp: a post-processing filter against the clip's compression blocks, only on the cuts with fast hands or a fast camera, where the
-# blocks show; still cuts with lettering (the bag, the scale, the tablet) stay without it because it softens small text.
-# b3 shows the app's weather line with the name of the user's neighbourhood: blurred.
+# spp: a post-processing filter against compression blocks, only on the four cuts with the fastest camera; it softens small lettering.
+# b3 shows the app's weather line with the name of the user's neighbourhood: blurred. The logbook screens of IMG_3283 (428-433.2) show
+# it too: not used.
 BAR5 = 4 * 60 / 95
-FULL5 = (0, 0, 540)
+FULL5 = (0, 0, 720)
 SEGMENTS_POV5 = [
     dict(id='b1', what='the strip torn off the new bag, the logo', a=7.45, len=BAR5, crop=FULL5, smooth=12),
     dict(id='b2', what='a scoop of beans lifted out and tipped into the cup on the scale', a=18.3, len=BAR5, crop=FULL5, smooth=12),
     dict(id='b3', what='the dose set in the app', a=43.6, len=BAR5 / 2, crop=FULL5, smooth=12,
          redact=dict(ref=18, plane=[(435, 592), (1075, 576), (1075, 830), (435, 830)],
                      quad=[(612, 648), (704, 646), (704, 671), (612, 674)])),
-    dict(id='b4', what='beans into the hopper', a=50.1, len=BAR5 / 2, crop=FULL5, smooth=12, spp=18),
-    dict(id='b5', what="the cup under the grinder, the button: ends as the motor starts", a=54.52 - BAR5 / 2, len=BAR5 / 2, crop=FULL5, smooth=12, spp=18),
-    dict(id='b6', what='the basket wiped, the bag behind it', a=63.7, len=BAR5, crop=FULL5, smooth=12, spp=18),
-    dict(id='b7', what='the dosing cup turned over on the portafilter, lifted: a mound of grounds', a=81.3, len=BAR5, crop=FULL5, smooth=12, spp=18),
+    dict(id='b4', what='beans into the hopper', a=50.1, len=BAR5 / 2, crop=FULL5, smooth=12),
+    dict(id='b5', what="the cup under the grinder, the button: ends as the motor starts", a=54.52 - BAR5 / 2, len=BAR5 / 2, crop=FULL5, smooth=12),
+    dict(id='b6', what='the basket wiped, the bag behind it', a=63.7, len=BAR5, crop=FULL5, smooth=12),
+    dict(id='b7', what='the dosing cup turned over on the portafilter, lifted: a mound of grounds', a=81.3, len=BAR5, crop=FULL5, smooth=12),
     dict(id='b8', what='WDT', a=90.3, len=BAR5 / 2, crop=FULL5, smooth=12),
-    dict(id='b9', what='the distributor turned', a=101.2, len=BAR5 / 2, crop=FULL5, smooth=12, spp=18),
+    dict(id='b9', what='the distributor turned', a=101.2, len=BAR5 / 2, crop=FULL5, smooth=12, spp=8),
     dict(id='b10', what='tamping, whole: the tamper in, pressed, its click (107.74), lifted, the puck', a=107.74 - 0.75 * BAR5, len=1.5 * BAR5,
-         crop=FULL5, smooth=12, spp=18),
-    dict(id='b11', what='the portafilter into the group head', a=113.25, len=BAR5 / 2, crop=FULL5, smooth=12, spp=18),
-    dict(id='b12', what='the glass on its scale under the spouts', a=117.0, len=BAR5 / 2, crop=FULL5, smooth=12, spp=18),
+         crop=FULL5, smooth=12, spp=8),
+    dict(id='b11', what='the portafilter into the group head', a=113.25, len=BAR5 / 2, crop=FULL5, smooth=12, spp=8),
+    dict(id='b12', what='the glass on its scale under the spouts', a=117.0, len=BAR5 / 2, crop=FULL5, smooth=12, spp=8),
     dict(id='b13', what="the app's timer started (130.95)", a=129.9, len=BAR5 / 2, crop=FULL5, smooth=12),
     # two calm windows of the shot instead of one long fast-forward (the camera moves in between): 15 -> 23 s and 41 -> 46 s on the timer
     dict(id='e1', what='the shot running', a=146.2, crop=FULL5, smooth=12, tmap=[[0.0, 146.2, 1.2], [1.5 * BAR5, 154.0, 2.8]]),
@@ -259,6 +262,9 @@ SEGMENTS_POV5 = [
     dict(id='n2', what='the flavour notes picked in the app, the bag beside it', a=236.3, len=BAR5, crop=FULL5, smooth=12),
     dict(id='n3', what="a photo for the record with the tablet's camera", a=285.9, len=BAR5 / 2, crop=FULL5, smooth=12),
     dict(id='p1', what='the shot poured into the milk', a=299.8, len=1.5 * BAR5, crop=FULL5, smooth=12),
+    dict(id='q1', what='the first sip', a=400.0, len=BAR5, crop=FULL5, smooth=12),
+    dict(id='q2', what='the tasting notes picked, the record saved', a=423.05, len=BAR5, crop=FULL5, smooth=12),
+    dict(id='q3', what='the brew card', a=433.28, len=BAR5, crop=FULL5, smooth=12),
 ]
 for _s in SEGMENTS_POV5:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
@@ -277,7 +283,7 @@ SETS = {
                  pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0',
                  grade='eq=contrast=1.03:saturation=1.10:gamma=1.12'),   # filmed darker and already warm: lifted, no vignette
     'pov5': dict(segments=SEGMENTS_POV5, out=os.path.join(REELS, 'out', 'pov5'), audio='pov5-src.wav', size=(1080, 1920),
-                 pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.45:5:5:0',
+                 pre=['hqdn3d=1:1:2:2'], sharpen='unsharp=5:5:0.5:5:5:0',
                  grade='eq=contrast=1.03:saturation=1.10:gamma=1.12'),
 }
 
@@ -370,9 +376,20 @@ def redact(dst, n, spec):
         cv2.imwrite(name(i), (im * (1 - m) + soft * m).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
 
 
-def cut(src, seg, OUT, cfg):
+def parts_of(args):
+    """One clip, or a clip sent in pieces: FILE@SECOND says where the piece starts on the set's source timeline."""
+    out = []
+    for a in args:
+        f, _, off = a.partition('@')
+        d = float(run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).stdout)
+        out.append((f, float(off or 0), d))
+    return out
+
+
+def cut(parts, seg, OUT, cfg):
     pad = 1.0
-    start = max(0.0, seg['a'] - pad)
+    src, off = next((f, o) for f, o, d in parts if o <= seg['a'] and seg['b'] <= o + d)
+    start = max(0.0, seg['a'] - off - pad)      # seconds in the piece; seg's times are on the source timeline
     length = seg['b'] - seg['a'] + 2 * pad
     x0, y0, w0 = seg['crop']
     x1, y1 = seg.get('pan', (x0, y0))
@@ -381,7 +398,7 @@ def cut(src, seg, OUT, cfg):
         # 1) motion analysis, 2) smooth the camera path (keep: borders take the previous frame, never black)
         if seg.get('lock'):
             # a locked camera: every frame aligned to the one at this source second, then cut as an image sequence
-            seq = lock_to(src, start, length, seg['lock'], tmp)
+            seq = lock_to(src, start, length, seg['lock'] - off, tmp)
             inp, stab = ['-framerate', '30000/1001', '-i', seq], []
         else:
             run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}',
@@ -397,7 +414,7 @@ def cut(src, seg, OUT, cfg):
             # tilt: [[source second, y], ...], the window's top eased (half cosine) from one key to the next. Scaled up first and
             # cut at output pixels, so a slow move steps by 1 px of the reel rather than 1 px of the source (2.25 px here).
             k = W / w0
-            ts = f't+{start:.3f}'
+            ts = f't+{start + off:.3f}'
             keys = seg['tilt']
             e = f'{keys[-1][1] * k:.1f}'
             for (sa, ya), (sb, yb) in reversed(list(zip(keys, keys[1:]))):
@@ -419,7 +436,7 @@ def cut(src, seg, OUT, cfg):
         picked = []
         for k in range(n):
             s = src_time(seg, k / FPS)
-            i = min(len(have) - 1, max(0, round((s - start) * FPS)))
+            i = min(len(have) - 1, max(0, round((s - off - start) * FPS)))
             shutil.copyfile(os.path.join(frames, have[i]), os.path.join(dst, f'{k:04d}.jpg'))
             picked.append(round(s, 3))
     if seg.get('soften'):
@@ -446,7 +463,8 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if not args:
         sys.exit(__doc__)
-    src, only = args[0], set(args[1:])
+    files = [a for a in args if os.path.exists(a.partition('@')[0])]
+    parts, only = parts_of(files), set(args) - set(files)
     name = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--set=')), 'pov')
     cfg = SETS[name]
     OUT, segments = cfg['out'], cfg['segments']
@@ -458,7 +476,10 @@ def main():
         # Below -30 dBFS nothing changes.
         af = ('acompressor=threshold=-30dB:ratio=2.5:attack=3:release=90:knee=6,'
               'alimiter=limit=0.25:attack=0.5:release=30:level=false:asc=1')
-        run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vn', '-ac', '2', '-ar', '48000', '-af', af, '-c:a', 'pcm_s16le', dst])
+        inputs = [x for f, _, _ in parts for x in ('-i', f)]
+        lay = ';'.join(f'[{i}:a]aresample=48000,aformat=channel_layouts=stereo,{af},adelay={round(o * 1000)}:all=1[a{i}]' for i, (_, o, _) in enumerate(parts))
+        mix = ''.join(f'[a{i}]' for i in range(len(parts))) + f'amix=inputs={len(parts)}:normalize=0:dropout_transition=0'
+        run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', f'{lay};{mix}[out]', '-map', '[out]', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', dst])
         print('wrote', dst)
     # frame counts from the exact cut boundaries, so beat-length cuts (0.6977 s) don't drift off the grid one rounding at a time
     t = 0.0
@@ -469,7 +490,7 @@ def main():
     index = json.load(open(index_file)) if os.path.exists(index_file) else {}
     todo = [seg for seg in segments if not only or seg['id'] in only]
     with ThreadPoolExecutor(3) as pool:      # each cut is its own ffmpeg runs in its own temporary folder
-        for info in pool.map(lambda seg: cut(src, seg, OUT, cfg), todo):
+        for info in pool.map(lambda seg: cut(parts, seg, OUT, cfg), todo):
             index[info['id']] = info
             print(json.dumps(info, ensure_ascii=False))
     index = {s['id']: index[s['id']] for s in segments if s['id'] in index}

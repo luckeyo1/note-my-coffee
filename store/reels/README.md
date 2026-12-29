@@ -38,9 +38,9 @@
   보여 주는 루틴 형식(첫 판의 실제 시각 표시는 사용자 요청으로 뺌). 앱에서 도징량을 정하며 시작해 펌프와 함께 도는 앱 타이머로 끝난다.
   배경음은 Pixabay "Playful latino hip hop"(98 BPM) 전곡: 조용한 네 마디 뒤 그루브가 터지는 첫 박에 그라인더 모터. 태블릿의 동네 이름은 흐리게 가림.
   원본에서 나온 것은 커밋하지 않는다. `reel-pov4.html`, `STORYBOARD-pov4.md`
-- **12편 · 원두 이야기: 평택에 있는 아시아·태평양 21위 카페**(48.9초): 사용자의 다섯 번째 원본(306초 한 테이크)을 "호커스포커스 원두인데 아시아 탑100에 들어간
-  한국 카페야, 약간 설명하며". 새 봉투를 뜯어 첫 샷(51.6초 · 32.8g)을 기록하고 우유에 붓기까지. 위쪽 말풍선은 카페 · 원두 이야기, 아래쪽은 단계 이름, 한 번에 하나만.
-  배경음은 Pixabay "G-Funk Beat"(95 BPM): 드럼이 쉬는 마디에 탬퍼의 딸깍. 순위 · 카페 정보의 출처는 스토리보드에. 태블릿의 동네 이름은 흐리게 가림.
+- **12편 · 원두 이야기: 평택에 있는 아시아·태평양 21위 카페**(56.5초): 사용자의 다섯 번째 원본(306초 한 테이크)을 "호커스포커스 원두인데 아시아 탑100에 들어간
+  한국 카페야, 약간 설명하며". 새 봉투를 뜯어 첫 샷(51.6초 · 32.8g)을 내리고, 마셔 보고, 맛까지 저장해 브루 카드로 남기기까지(IMG_3283으로 끝 세 컷). 위쪽 말풍선은 카페 · 원두 이야기, 아래쪽은 단계 이름, 한 번에 하나만.
+  배경음은 Pixabay "G-Funk Beat"(95 BPM): 드럼이 쉬는 두 마디에 탬퍼의 딸깍과 브루 카드. 순위 · 카페 정보의 출처는 스토리보드에. 태블릿의 동네 이름은 흐리게 가림.
   원본에서 나온 것은 커밋하지 않는다. `reel-pov5.html`, `STORYBOARD-pov5.md`
 
 | 파일 | 내용 |
@@ -148,8 +148,8 @@ python3 scripts/pov-cut.py 원본.mp4 --set=pov4 --audio                  # 컷 
 node scripts/capture-timer.js                                           # 앱 타이머 114장 → assets/reel-pov4/ (cuts.json의 원본 시각을 읽음)
 node scripts/render.js out/reel-pov4-silent.mp4 --page=reel-pov4.html --crf=16
 
-# 12편 (사용자의 다섯 번째 원본 클립이 있어야 함 — 리포지토리에 없음. store/reels에서)
-python3 scripts/pov-cut.py 원본.mp4 --set=pov5 --audio                  # 컷 20개 → out/pov5/, 현장음 → assets/audio/pov5-src.wav — 둘 다 커밋하지 않음
+# 12편 (사용자의 다섯 번째 원본 클립 네 조각과 IMG_3283이 있어야 함 — 리포지토리에 없음. store/reels에서)
+python3 scripts/pov-cut.py 조각1.mp4@0 조각2.mp4@77.373 조각3.mp4@140.168 조각4.mp4@229.267 IMG_3283.mp4@400 --set=pov5 --audio   # 컷 23개 → out/pov5/, 현장음 → assets/audio/pov5-src.wav — 둘 다 커밋하지 않음
 node scripts/capture-timer.js --set=pov5                                # 앱 타이머 → assets/reel-pov5/
 node scripts/render.js out/reel-pov5-silent.mp4 --page=reel-pov5.html --crf=16
 
