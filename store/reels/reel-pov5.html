@@ -2,10 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>Note My Coffee — 릴스 12 원두 이야기: 평택에 있는 아시아·태평양 21위 카페 (1080×1920)</title>
+<title>Note My Coffee — 릴스 12 원두 이야기: 아시아·태평양 TOP 100 카페의 원두 (1080×1920)</title>
 <!-- 장면 순서 · 문구 · 사실의 출처는 STORYBOARD-pov5.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov5.html).
-     영상 프레임(out/pov5/)은 사용자가 찍은 원본(IMG_3282)에서 scripts/pov-cut.py --set=pov5로 만든 것이라 리포지토리에 없다.
-     형식: 라벨이 두 자리. 위(#fact)는 카페와 원두 이야기, 아래(#cap)는 내리는 단계. 한 번에 하나만 뜬다.
+     영상 프레임(out/pov5/)은 사용자가 찍은 원본(IMG_3282, IMG_3283)에서 scripts/pov-cut.py --set=pov5로 만든 것이라 리포지토리에 없다.
+     형식: 자막이 두 줄기로 함께 흐른다. 위(#fact)는 순위 · 카페 · 원두 이야기(마디 선에서 바뀜), 아래(#cap)는 내리는 단계(컷마다 바뀜).
+     영상 뒤에는 저장용 명단(한국 카페 13곳) 두 마디, 엔드카드 한 마디.
      추출 장면의 타이머 확대판은 지금 앱의 실제 화면(게스트 모드, scripts/capture-timer.js --set=pov5)이고 숫자는 원본 태블릿의 타이머와 같은 순간의 값이다. -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,8 +31,8 @@
   #ft { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 50%; filter: var(--lift); }
   #grain { left: 0; top: 0; width: 1080px; height: 1920px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
 
-  /* two places for text, never both at once: the step at the bottom (y 1204, above Instagram's caption area) and a fact about the
-     cafe or the beans at the top */
+  /* two lines of text running together: the step at the bottom (y 1204, above Instagram's caption area) and the story of the ranking,
+     the cafe and the beans at the top */
   #cap, #fact { left: 0; right: 0; text-align: center; white-space: nowrap; }
   #cap { top: 1204px; }
   #fact { top: 250px; }
@@ -42,8 +43,34 @@
   #fact .big { display: block; font-size: 60px; line-height: 1.2; font-weight: 780; letter-spacing: -0.035em; }
   #fact .big em { font-style: normal; color: var(--clay); }
   #fact .sub { display: block; margin-top: 10px; font-size: 38px; line-height: 1.25; font-weight: 620; letter-spacing: -0.02em; color: #6F6153; }
+  #fact .tag { display: block; margin-bottom: 8px; font-size: 32px; line-height: 1.25; font-weight: 740; letter-spacing: -0.02em; color: var(--clay); }
   #fact.low { top: 1150px; }                               /* the brew card: the tablet is in the upper half */
-  #fact.hook .big { font-size: 76px; line-height: 1.18; font-weight: 800; }
+  #fact.mid { top: 900px; }                                /* the grinder: beans in the upper half, an empty counter below */
+  #fact.hook .big { font-size: 72px; line-height: 1.2; font-weight: 800; }
+  #fact.hook .sub { margin-top: 14px; font-size: 42px; font-weight: 680; }
+  /* the three best placed Korean cafes */
+  .rank { margin-top: 20px; width: 700px; }
+  .rank div { display: flex; align-items: center; height: 62px; padding: 0 24px; border-radius: 16px; font-size: 38px; font-weight: 650; letter-spacing: -0.02em; }
+  .rank b { width: 112px; text-align: left; font-weight: 780; }
+  .rank i { margin-left: auto; font-style: normal; font-size: 32px; font-weight: 600; color: #6F6153; }
+  .rank .us { background: var(--clay); color: var(--cream); font-weight: 760; }
+  .rank .us i { color: rgba(252, 250, 246, .86); }
+  /* what the blend is made of: widths are the percentages on the bag's label */
+  .blend { display: flex; gap: 6px; margin-top: 20px; width: 760px; }
+  .blend div { height: 104px; padding-top: 14px; border-radius: 16px; color: var(--cream); font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+  .blend b { display: block; font-size: 36px; font-weight: 800; }
+
+  /* the list to save: the 13 Korean cafes, on the paper background */
+  #list { left: 90px; top: 250px; width: 900px; }
+  #list .lt { font-size: 34px; font-weight: 740; letter-spacing: -0.02em; color: var(--clay); text-align: center; }
+  #list .lh { margin: 8px 0 26px; font-size: 66px; line-height: 1.2; font-weight: 800; letter-spacing: -0.035em; text-align: center; }
+  #list .row { display: flex; align-items: center; height: 70px; padding: 0 30px; border-bottom: 2px solid rgba(36, 28, 21, .08); font-size: 39px; font-weight: 640; letter-spacing: -0.02em; }
+  #list .row b { width: 130px; font-weight: 780; color: var(--clay); }
+  #list .row i { margin-left: auto; font-style: normal; font-size: 33px; font-weight: 600; color: #6F6153; }
+  #list .us { border-radius: 18px; border-bottom-color: transparent; background: var(--clay); color: var(--cream); font-weight: 780; }
+  #list .us b { color: var(--cream); }
+  #list .us i { color: rgba(252, 250, 246, .86); }
+  #list .lf { margin-top: 24px; font-size: 29px; font-weight: 560; color: #6F6153; text-align: center; }
 
   /* the app's own timer, enlarged under the tablet, at the clip's own seconds */
   #timer { left: 270px; top: 1040px; width: 540px; height: 410px; border-radius: 36px; overflow: hidden; background: var(--cream);
@@ -75,8 +102,15 @@
   </div>
 
   <div id="cap" class="abs"><span class="pill"><span class="step"></span></span></div>
-  <div id="fact" class="abs"><span class="pill"><span class="big"></span><span class="sub"></span></span></div>
+  <div id="fact" class="abs"><span class="pill"><span class="tag"></span><span class="big"></span><span class="sub"></span><span class="more"></span></span></div>
   <div id="timer" class="abs will"><img id="tm" alt=""></div>
+
+  <div id="list" class="abs will">
+    <div class="lt">저장해 두고 한 곳씩 가보기</div>
+    <div class="lh">아시아·태평양 TOP 100<br>한국 카페 13곳</div>
+    <div class="rows"></div>
+    <div class="lf">Asia-Pacific’s 100 Best Coffee Shops 2026 기준</div>
+  </div>
 
   <div id="end-by" class="abs will">좋은 원두일수록, 첫 잔부터 기록</div>
   <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
@@ -108,31 +142,46 @@
 
   // ---------- timeline (s) ----------
   // The cuts come from cuts.json (pov-cut.py --set=pov5). Lengths are half bars and bars of the background track ("G-Funk Beat",
-  // 95 BPM): seven bars, a sparse one (the tamper's click), eleven more, the next sparse one (the brew card), then two bars of end card.
-  const BAR = 4 * 60 / 95, END_LEN = 2 * BAR + 0.9;
-  let FT_END = 0, DURATION = 56.5;
+  // 95 BPM): seven bars, a sparse one (the tamper's click), eleven more, the next sparse one (the brew card), then the list (two bars)
+  // and the end card (one bar and its last beat).
+  const BAR = 4 * 60 / 95, LIST_LEN = 2 * BAR, END_LEN = BAR + 0.9;
+  let FT_END = 0, LIST_END = 0, DURATION = 59;
   let CUTS = [], CUT = {}, TM = {}, TIMER = {};
   // the step named on a cut (bottom)
   const STEPS = {
-    b3: '도징량 입력', b4: '호퍼에 붓기', b5: '분쇄 시작', b7: '도징', b8: 'WDT', b9: '레벨링', b10: [[0, '탬핑'], [107.74, '탬핑, 딸깍']],
-    b11: '장착', b12: '잔 올리기', b13: '앱 타이머 시작', n3: '사진도 한 장', p1: '우유에 붓기', q1: '첫 모금',
+    o1: '새 봉투 열기', b2: '원두를 저울에 계량', s2: '원두 한 스푼 더',
+    b4: '호퍼에 붓기', b5: '분쇄 시작', b6: '바스켓 닦기', b7: '도징', b8: 'WDT로 뭉친 가루 풀기', b9: '레벨링으로 평평하게',
+    b10: [[0, '탬핑'], [107.74, '탬핑, 딸깍']], b11: '포터필터 장착', b12: '저울 위에 잔', b13: '앱 타이머 시작',
+    n1: '추출량 기록', n2: '원두 정보 기록', n3: '사진도 한 장', p1: '얼음 우유에 붓기', q1: '첫 모금', q2: '맛까지 저장',
   };
-  // a fact about the cafe or the beans (top): [big, sub]; <br> and <em> allowed
-  const FACTS = {
-    b1: ['평택에 있는<br><em>아시아·태평양 21위</em> 카페', ''],
-    b2: ['호커스포커스 로스터스', '2026 아시아·태평양 100대 커피숍 21위'],
-    b6: ['한국 카페는 100곳 중 13곳', '경기도에서는 이곳이 유일해요'],
-    e1: ['오늘 원두는 긱 블렌드', '콜롬비아 40% · 과테말라 30% · 인도 30%'],
-    e2: ['호커스포커스 = 수리수리 마수리', '마법 주문에서 온 이름'],
-    e3: [[0, '이 원두의 첫 샷', '몇 초에서 멈출까요?'], [182.55, '첫 샷, <em>51.6초</em>', '목표보다 천천히 내려왔어요']],
-    n1: ['추출량 32.8g까지 기록', '다음 잔은 조금 더 굵게 갈아보기'],
-    n2: ['봉투에 적힌 맛 노트', '카카오 · 밀크초콜릿 · 좋은 밸런스'],
-    q2: ['마셔 보고 느낀 맛도 저장', '고소함 · 초콜릿 · 쌉쌀함'],
-    q3: ['첫 잔이 카드 한 장으로', '19.3g · 92°C · 51.6초 · 32.8g'],
-  };
+  // the story of the ranking, the cafe and the beans (top): from bar, to bar. The sources are in STORYBOARD-pov5.md.
+  const FACTS = [
+    { a: 0, b: 1, cls: 'hook', big: '<em>아시아·태평양 TOP 100</em><br>카페 원두, 집에서 내려봤어요', sub: '호커스포커스 로스터스 · 긱 블렌드' },
+    { a: 1, b: 2, tag: '2026 아시아·태평양 100대 커피숍', big: '<em>21위</em> 호커스포커스 로스터스', sub: '전문가 심사 + 대중 투표로 매긴 순위' },
+    // bars 2-3 stay clear at the top: the beans are poured there
+    { a: 3, b: 4, cls: 'mid', tag: '평택에 있는 로스터리 카페', big: '경기도에서는 여기 한 곳', sub: '서울 7 · 부산 3 · 경기 · 경북 · 제주 각 1' },
+    { a: 4.5, b: 6.5, tag: '한국 카페만 보면', big: '세 번째로 높은 순위',
+      more: '<div class="rank"><div><b>8위</b>모모스커피 본점<i>부산</i></div><div><b>13위</b>카테고릭<i>서울</i></div><div class="us"><b>21위</b>호커스포커스 로스터스<i>평택</i></div></div>' },
+    { a: 6.5, b: 8, tag: '이름의 뜻', big: '호커스포커스 = 수리수리 마수리', sub: '마법 주문에서 온 이름' },
+    { a: 8, b: 9.5, tag: '나라로 보면', big: '한국 카페는 13곳', sub: '호주 18곳 다음으로 많아요' },
+    { a: 9.5, b: 11, tag: '이 원두는', big: '긱 블렌드 · 미디엄 다크',
+      more: '<div class="blend"><div style="flex:40;background:#4A2C1C"><b>40%</b>콜롬비아</div><div style="flex:30;background:#7A4526"><b>30%</b>과테말라</div><div style="flex:30;background:#B4532A"><b>30%</b>인도</div></div>' },
+    { a: 11, b: 12, tag: '봉투에 적힌 맛', big: '카카오 · 밀크초콜릿', sub: '그리고 좋은 밸런스' },
+    { a: 12, b: 13, tag: '이 원두의 첫 샷', big: '몇 초에서 멈출까요?', then: 182.55, big2: '<em>51.6초</em>', sub2: '목표보다 천천히 내려왔어요' },
+    { a: 13, b: 14, tag: '저울 값도 그대로', big: '추출량 32.8g', sub: '다음 잔은 조금 더 굵게 갈아보기' },
+    { a: 14, b: 15.5, tag: '원두 이름 · 산지 · 맛', big: '봉투를 버려도 남는 기록', sub: '다음 원두를 고를 때 기준이 돼요' },
+    { a: 15.5, b: 17, tag: '마시는 법', big: '우유와 잘 어울리는 블렌드', sub: '초콜릿 계열이라 라떼로도 좋아요' },
+    { a: 17, b: 18, tag: '봉투에는 카카오 · 밀크초콜릿', big: '제 입에는 어땠을까요?' },
+    { a: 18, b: 19, tag: '마셔 보니', big: '제 입에도 <em>초콜릿</em>', sub: '고소함 · 초콜릿 · 쌉쌀함' },
+    { a: 19, b: 20, cls: 'low', tag: '저장하면', big: '첫 잔이 카드 한 장으로', sub: '19.3g · 92°C · 51.6초 · 32.8g' },
+  ];
+  // the Korean cafes on the list, in order
+  const LIST = [[8, '모모스커피 본점', '부산'], [13, '카테고릭', '서울'], [21, '호커스포커스 로스터스', '평택'], [28, '루리커피', '서울'], [33, '언페이지', '서울'],
+    [47, '빈브라더스 커피하우스', '서울'], [58, '브루잉 세레모니', '서울'], [66, '헤베커피', '서울'], [69, '히떼 로스터리', '부산'], [78, '커피플레이스', '경주'],
+    [82, '커피파인더', '제주'], [92, 'GML', '서울'], [100, '블랙업커피 서면점', '부산']];
 
   const ft = $('#ft'), win = $('#win'), grain = $('#grain');
-  const capEl = $('#cap'), stepEl = $('#cap .step'), factEl = $('#fact'), bigEl = $('#fact .big'), subEl = $('#fact .sub'), timer = $('#timer'), tm = $('#tm');
+  const capEl = $('#cap'), stepEl = $('#cap .step'), factEl = $('#fact'), list = $('#list'), timer = $('#timer'), tm = $('#tm');
   const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
   const endSmall = $('#end-small'), endUrl = $('#end-url'), endBy = $('#end-by');
 
@@ -155,18 +204,21 @@
     const f = Math.round(t * FPS), rx = (f * 7919) % 512, ry = (f * 104729) % 512;
     grain.style.backgroundPosition = `${rx}px ${ry}px`;
 
-    // ---- the label: a step or a fact ----
-    const st = STEPS[c.id], fa = FACTS[c.id], run = c.id[0] === 'e', gone = P(t, FT_END, FT_END + 0.1, E.lin);
+    // ---- the step and the story ----
+    const st = STEPS[c.id], run = c.id[0] === 'e', gone = P(t, FT_END, FT_END + 0.1, E.lin);
+    const fa = FACTS.find((x) => f >= Math.round(x.a * BAR * FPS) && f < Math.round(x.b * BAR * FPS)) || (t >= FT_END ? FACTS[FACTS.length - 1] : null);
     if (st) {
       const step = typeof st === 'string' ? st : st.filter(([a]) => srcT >= a).pop()[1];
       if (stepEl.textContent !== step) stepEl.textContent = step;
     }
     if (fa) {
-      const [big, sub] = typeof fa[0] === 'string' ? fa : fa.filter(([a]) => srcT >= a).pop().slice(1);
-      if (bigEl.dataset.h !== big) { bigEl.innerHTML = big; bigEl.dataset.h = big; }
-      if (subEl.textContent !== sub) subEl.textContent = sub;
-      subEl.style.display = sub ? 'block' : 'none';
-      factEl.className = 'abs' + (c.id === 'b1' ? ' hook' : c.id === 'q3' ? ' low' : '');
+      const second = fa.then && srcT >= fa.then, key = FACTS.indexOf(fa) + (second ? 'b' : 'a');
+      if (factEl.dataset.k !== key) {
+        factEl.dataset.k = key;
+        factEl.className = 'abs ' + (fa.cls || '');
+        const put = (q, h) => { const e = $(q, factEl); e.innerHTML = h || ''; e.style.display = h ? 'block' : 'none'; };
+        put('.tag', fa.tag); put('.big', second ? fa.big2 : fa.big); put('.sub', second ? fa.sub2 : fa.sub); put('.more', fa.more);
+      }
     }
     show(capEl, st ? 1 - gone : 0);
     show(factEl, fa ? 1 - gone : 0);
@@ -179,9 +231,16 @@
       show(timer, kin * (1 - kout), `translateY(${(1 - kin) * 60}px)`);
     } else show(timer, 0);
 
+    // ---- the list to save ----
+    {
+      const k = P(t, FT_END + 0.1, FT_END + 0.4), out = P(t, LIST_END - 0.02, LIST_END + 0.18, E.io);
+      show(list, k * (1 - out));
+      $$('.row', list).forEach((r, i) => { const q = P(t, FT_END + 0.16 + i * 0.035, FT_END + 0.5 + i * 0.035); r.style.opacity = q; r.style.transform = `translateY(${lerp(14, 0, q)}px)`; });
+    }
+
     // ---- end card ----
     {
-      const t0 = FT_END + 0.12;
+      const t0 = LIST_END + 0.12;
       const kl = P(t, t0, t0 + 0.45);
       show(endLogo, kl, `translateY(${lerp(24, 0, kl)}px)`);
       show(endBy, kl, `translateY(${lerp(24, 0, kl)}px)`);
@@ -224,13 +283,15 @@
     for (const c of CUTS) c.times = c.times_src || Array.from({ length: c.frames }, (_, k) => c.src[0] + (c.src[1] - c.src[0]) * (c.frames > 1 ? k / (c.frames - 1) : 0));
     const last = CUTS[CUTS.length - 1];
     FT_END = (Math.round(last.at * FPS) + last.frames) / FPS;
-    DURATION = FT_END + END_LEN;
+    LIST_END = FT_END + LIST_LEN;
+    DURATION = LIST_END + END_LEN;
+    $('.rows', list).innerHTML = LIST.map(([n, name, city]) => `<div class="row${n === 21 ? ' us' : ''}"><b>${n}위</b>${name}<i>${city}</i></div>`).join('');
     window.REEL.duration = DURATION;
     for (const k of TIMER.tenths) { TM[k] = new Image(); TM[k].src = `${A}timer/${k}.webp`; }
     makeGrain();
     const text = $('#stage').textContent + JSON.stringify(STEPS) + JSON.stringify(FACTS) + '0123456789.→·—';
     const loads = [];
-    for (const w of [560, 620, 650, 700, 740, 760, 780, 800]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [560, 600, 620, 640, 650, 680, 700, 740, 760, 780, 800]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
     for (const w of [500, 600]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
     await Promise.all(loads);
     await document.fonts.ready;

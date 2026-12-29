@@ -224,28 +224,27 @@ for _s in SEGMENTS_POV4:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
 
 # Reel 12 (IMG_3282, then IMG_3283): a new bag of beans from Hocus Pocus Roasters, opened, brewed for the first time, tasted and logged.
-# Labels at the top tell about the cafe and the beans, labels at the bottom name the step (reel-pov5.html).
+# Labels at the top tell about the ranking, the cafe and the beans, labels at the bottom name the step (reel-pov5.html).
 # The background is "G-Funk Beat" (DJGShot, 95.00 BPM) from its bar 8: seven bars, a sparse bar (the drums rest), eleven bars, the next
-# sparse bar, then the groove again. Cuts are half bars (1.263 s) and bars. The tamper's click (107.74) falls on the second beat of the
+# sparse bar, then the groove again (the list of the 13 Korean cafes, the end card). Cuts are half bars (1.263 s) and bars. The tamper's click (107.74) falls on the second beat of the
 # first sparse bar, the brew card fills the second one, the grinder's motor (54.52) starts on the cut after the button.
 # The whole 306 s take was squeezed to 540x960 at 0.5 Mbit/s when it was sent, so the user sent it again in four pieces (720x1280,
 # 2.2 Mbit/s). Times are seconds of the whole take: the pieces start at 0, 77.373, 140.168 and 229.267 (found by their sound).
 # IMG_3283 (the cup at the table, the record saved, the brew card) is laid at 400.
 # The app's timer on the tablet starts at 130.95 and is stopped at 182.55 (51.6 s; the pump switches off at 182.61).
 # spp: a post-processing filter against compression blocks, only on the four cuts with the fastest camera; it softens small lettering.
-# b3 shows the app's weather line with the name of the user's neighbourhood: blurred. The logbook screens of IMG_3283 (428-433.2) show
-# it too: not used.
+# Not used because they show the name of the user's neighbourhood: the app's weather line (33-46), the logbook of IMG_3283 (428-433.2).
 BAR5 = 4 * 60 / 95
 FULL5 = (0, 0, 720)
 SEGMENTS_POV5 = [
-    dict(id='b1', what='the strip torn off the new bag, the logo', a=7.45, len=BAR5, crop=FULL5, smooth=12),
+    dict(id='h1', what='the bag held up, its logo and label', a=230.0, len=BAR5 / 2, crop=FULL5, smooth=12),
+    dict(id='b1', what='the strip torn off the new bag', a=7.45, len=BAR5 / 2, crop=FULL5, smooth=12),
+    dict(id='o1', what='the bag pulled open, the beans inside', a=13.2, len=BAR5 / 2, crop=FULL5, smooth=12),
     dict(id='b2', what='a scoop of beans lifted out and tipped into the cup on the scale', a=18.3, len=BAR5, crop=FULL5, smooth=12),
-    dict(id='b3', what='the dose set in the app', a=43.6, len=BAR5 / 2, crop=FULL5, smooth=12,
-         redact=dict(ref=18, plane=[(435, 592), (1075, 576), (1075, 830), (435, 830)],
-                     quad=[(612, 648), (704, 646), (704, 671), (612, 674)])),
+    dict(id='s2', what='a second scoop of beans', a=22.35, len=BAR5 / 2, crop=FULL5, smooth=12),
     dict(id='b4', what='beans into the hopper', a=50.1, len=BAR5 / 2, crop=FULL5, smooth=12),
     dict(id='b5', what="the cup under the grinder, the button: ends as the motor starts", a=54.52 - BAR5 / 2, len=BAR5 / 2, crop=FULL5, smooth=12),
-    dict(id='b6', what='the basket wiped, the bag behind it', a=63.7, len=BAR5, crop=FULL5, smooth=12),
+    dict(id='b6', what='the basket wiped, the bag behind it', a=63.7, len=BAR5 / 2, crop=FULL5, smooth=12),
     dict(id='b7', what='the dosing cup turned over on the portafilter, lifted: a mound of grounds', a=81.3, len=BAR5, crop=FULL5, smooth=12),
     dict(id='b8', what='WDT', a=90.3, len=BAR5 / 2, crop=FULL5, smooth=12),
     dict(id='b9', what='the distributor turned', a=101.2, len=BAR5 / 2, crop=FULL5, smooth=12, spp=8),
