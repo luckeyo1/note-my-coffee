@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 12 원두 이야기: 평택에 있는 아시아·태평양 21위 카페 (1080×1920)</title>
+<!-- 장면 순서 · 문구 · 사실의 출처는 STORYBOARD-pov5.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov5.html).
+     영상 프레임(out/pov5/)은 사용자가 찍은 원본(IMG_3282)에서 scripts/pov-cut.py --set=pov5로 만든 것이라 리포지토리에 없다.
+     형식: 라벨이 두 자리. 위(#fact)는 카페와 원두 이야기, 아래(#cap)는 내리는 단계. 한 번에 하나만 뜬다.
+     추출 장면의 타이머 확대판은 지금 앱의 실제 화면(게스트 모드, scripts/capture-timer.js --set=pov5)이고 숫자는 원본 태블릿의 타이머와 같은 순간의 값이다. -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FCFAF6; --paper: #F4EEE6; --ink: #241C15; --muted: #9A8B7C; --clay: #B4532A;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --lift: brightness(1.02);   /* the cut frames are already graded (pov-cut.py, set pov5) */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0e0b09; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0;
+    font-family: var(--sans); color: var(--ink); background: var(--paper); }
+  .abs { position: absolute; }
+  .will { will-change: transform, opacity, filter; }
+
+  /* the footage: the whole camera frame, full screen (the user's pick, "C 원본 화면 전체") */
+  #win { left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: #1a1410; }
+  #ft { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 50%; filter: var(--lift); }
+  #grain { left: 0; top: 0; width: 1080px; height: 1920px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
+
+  /* two places for text, never both at once: the step at the bottom (y 1204, above Instagram's caption area) and a fact about the
+     cafe or the beans at the top */
+  #cap, #fact { left: 0; right: 0; text-align: center; white-space: nowrap; }
+  #cap { top: 1204px; }
+  #fact { top: 250px; }
+  .pill { display: inline-block; padding: 20px 42px 22px; border-radius: 32px; background: rgba(252, 250, 246, .94);
+    box-shadow: 0 14px 34px rgba(20, 14, 10, .26), 0 3px 8px rgba(20, 14, 10, .14); }
+  .step { font-size: 56px; line-height: 1.2; font-weight: 760; letter-spacing: -0.03em; }
+  #fact .pill { padding: 26px 46px 28px; }
+  #fact .big { display: block; font-size: 60px; line-height: 1.2; font-weight: 780; letter-spacing: -0.035em; }
+  #fact .big em { font-style: normal; color: var(--clay); }
+  #fact .sub { display: block; margin-top: 10px; font-size: 38px; line-height: 1.25; font-weight: 620; letter-spacing: -0.02em; color: #6F6153; }
+  #fact.hook .big { font-size: 76px; line-height: 1.18; font-weight: 800; }
+
+  /* the app's own timer, enlarged under the tablet, at the clip's own seconds */
+  #timer { left: 270px; top: 1040px; width: 540px; height: 410px; border-radius: 36px; overflow: hidden; background: var(--cream);
+    box-shadow: 0 34px 80px rgba(20, 14, 10, .42), 0 8px 22px rgba(20, 14, 10, .22); }
+  #timer img { display: block; width: 540px; }
+
+  /* end card, on the paper background */
+  #end-by { left: 0; right: 0; top: 446px; text-align: center; font-size: 38px; font-weight: 650; letter-spacing: -0.02em; color: #6F6153; }
+  #end-logo { left: 460px; top: 520px; width: 160px; height: 160px; filter: drop-shadow(0 14px 24px rgba(36, 28, 21, .25)); }
+  #end-name { left: 0; right: 0; top: 724px; text-align: center; font-size: 66px; font-weight: 740; letter-spacing: -0.03em; }
+  #end-slogan { left: 0; right: 0; top: 838px; text-align: center; font-size: 58px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; }
+  #end-slogan em { font-style: normal; color: var(--clay); }
+  #end-slogan .ln { display: block; overflow: hidden; }
+  #end-slogan .ln > span { display: inline-block; }
+  #end-cta { left: 50%; top: 1074px; white-space: nowrap; background: var(--clay); color: var(--cream);
+    font-size: 40px; font-weight: 700; letter-spacing: -0.02em; padding: 26px 54px; border-radius: 999px;
+    box-shadow: 0 18px 40px rgba(36, 28, 21, .25); }
+  #end-small { left: 0; right: 0; top: 1236px; text-align: center; font-size: 31px; font-weight: 560; color: #6F6153; }
+  #end-url { left: 0; right: 0; top: 1296px; text-align: center; font-family: var(--mono); font-size: 32px; font-weight: 500; color: var(--ink); }
+
+  #hud { position: fixed; right: 8px; bottom: 8px; font: 12px/1 monospace; color: #888; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="win" class="abs will">
+    <img id="ft" class="abs" alt="">
+    <div id="grain" class="abs"></div>
+  </div>
+
+  <div id="cap" class="abs"><span class="pill"><span class="step"></span></span></div>
+  <div id="fact" class="abs"><span class="pill"><span class="big"></span><span class="sub"></span></span></div>
+  <div id="timer" class="abs will"><img id="tm" alt=""></div>
+
+  <div id="end-by" class="abs will">좋은 원두일수록, 첫 잔부터 기록</div>
+  <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
+  <div id="end-name" class="abs will">Note My Coffee</div>
+  <div id="end-slogan" class="abs"><span class="ln"><span>오늘의 좋은 한 잔,</span></span><span class="ln"><span><em>내일의 기준으로.</em></span></span></div>
+  <div id="end-cta" class="abs will">첫 기록은 로그인 없이 →</div>
+  <div id="end-small" class="abs will">무료 · 설치 없이 · 프로필 링크에서</div>
+  <div id="end-url" class="abs will">note-my-coffee.web.app</div>
+
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const RENDER = new URLSearchParams(location.search).has('render');
+  const FPS = 30;
+  const A = 'assets/reel-pov5/', F = 'out/pov5/';
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const E = {
+    lin: (x) => x,
+    out: (x) => 1 - Math.pow(1 - x, 3),
+    out5: (x) => 1 - Math.pow(1 - x, 5),
+    in: (x) => x * x * x,
+    io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  };
+  const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+
+  // ---------- timeline (s) ----------
+  // The cuts come from cuts.json (pov-cut.py --set=pov5). Lengths are half bars and bars of the background track ("G-Funk Beat",
+  // 95 BPM): seven bars, a sparse one (the tamper's click), nine more, then two bars of end card up to the next sparse bar.
+  const BAR = 4 * 60 / 95, END_LEN = 2 * BAR + 0.9;
+  let FT_END = 0, DURATION = 48.9;
+  let CUTS = [], CUT = {}, TM = {}, TIMER = {};
+  // the step named on a cut (bottom)
+  const STEPS = {
+    b3: '도징량 입력', b4: '호퍼에 붓기', b5: '분쇄 시작', b7: '도징', b8: 'WDT', b9: '레벨링', b10: [[0, '탬핑'], [107.74, '탬핑, 딸깍']],
+    b11: '장착', b12: '잔 올리기', b13: '앱 타이머 시작', n3: '사진도 한 장', p1: '우유에 부어 완성',
+  };
+  // a fact about the cafe or the beans (top): [big, sub]; <br> and <em> allowed
+  const FACTS = {
+    b1: ['평택에 있는<br><em>아시아·태평양 21위</em> 카페', ''],
+    b2: ['호커스포커스 로스터스', '2026 아시아·태평양 100대 커피숍 21위'],
+    b6: ['한국 카페는 100곳 중 13곳', '경기도에서는 이곳이 유일해요'],
+    e1: ['오늘 원두는 긱 블렌드', '콜롬비아 40% · 과테말라 30% · 인도 30%'],
+    e2: ['호커스포커스 = 수리수리 마수리', '마법 주문에서 온 이름'],
+    e3: [[0, '이 원두의 첫 샷', '몇 초에서 멈출까요?'], [182.55, '첫 샷, <em>51.6초</em>', '목표보다 천천히 내려왔어요']],
+    n1: ['추출량 32.8g까지 기록', '다음 잔은 조금 더 굵게 갈아보기'],
+    n2: ['봉투에 적힌 맛 노트', '카카오 · 밀크초콜릿 · 좋은 밸런스'],
+  };
+
+  const ft = $('#ft'), win = $('#win'), grain = $('#grain');
+  const capEl = $('#cap'), stepEl = $('#cap .step'), factEl = $('#fact'), bigEl = $('#fact .big'), subEl = $('#fact .sub'), timer = $('#timer'), tm = $('#tm');
+  const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
+  const endSmall = $('#end-small'), endUrl = $('#end-url'), endBy = $('#end-by');
+
+  const pad4 = (n) => String(n).padStart(4, '0');
+  function footAt(t) {
+    let c = CUTS[CUTS.length - 1], k = c.frames - 1;          // after the footage: hold its last frame
+    if (t < FT_END) {
+      const fi = Math.round(t * FPS);
+      for (const x of CUTS) if (Math.round(x.at * FPS) <= fi) c = x;
+      k = clamp(fi - Math.round(c.at * FPS), 0, c.frames - 1);
+    }
+    return { c, src: `${F}${c.id}/${pad4(k)}.jpg`, srcT: c.times[k] };
+  }
+  async function seek(t) {
+    // ---- footage ----
+    const { c, src, srcT } = footAt(t);
+    if (!ft.src.endsWith(src)) ft.src = src;
+    // the end card comes in on the last cut: the footage fades out under it in a quarter of a second
+    show(win, 1 - P(t, FT_END, FT_END + 0.27, E.io));
+    const f = Math.round(t * FPS), rx = (f * 7919) % 512, ry = (f * 104729) % 512;
+    grain.style.backgroundPosition = `${rx}px ${ry}px`;
+
+    // ---- the label: a step or a fact ----
+    const st = STEPS[c.id], fa = FACTS[c.id], run = c.id[0] === 'e', gone = P(t, FT_END, FT_END + 0.1, E.lin);
+    if (st) {
+      const step = typeof st === 'string' ? st : st.filter(([a]) => srcT >= a).pop()[1];
+      if (stepEl.textContent !== step) stepEl.textContent = step;
+    }
+    if (fa) {
+      const [big, sub] = typeof fa[0] === 'string' ? fa : fa.filter(([a]) => srcT >= a).pop().slice(1);
+      if (bigEl.dataset.h !== big) { bigEl.innerHTML = big; bigEl.dataset.h = big; }
+      if (subEl.textContent !== sub) subEl.textContent = sub;
+      subEl.style.display = sub ? 'block' : 'none';
+      factEl.className = 'abs' + (c.id === 'b1' ? ' hook' : '');
+    }
+    show(capEl, st ? 1 - gone : 0);
+    show(factEl, fa ? 1 - gone : 0);
+
+    // ---- the app's timer, enlarged ----
+    if (run) {
+      const k = clamp(Math.floor((srcT - TIMER.zero) * 10 + 1e-6), TIMER.tenths[0], TIMER.tenths[TIMER.tenths.length - 1]);
+      if (tm.src !== TM[k].src) tm.src = TM[k].src;
+      const kin = P(t, CUT.e1.at + 0.1, CUT.e1.at + 0.42), kout = 0;       // leaves with the cut
+      show(timer, kin * (1 - kout), `translateY(${(1 - kin) * 60}px)`);
+    } else show(timer, 0);
+
+    // ---- end card ----
+    {
+      const t0 = FT_END + 0.12;
+      const kl = P(t, t0, t0 + 0.45);
+      show(endLogo, kl, `translateY(${lerp(24, 0, kl)}px)`);
+      show(endBy, kl, `translateY(${lerp(24, 0, kl)}px)`);
+      const kn = P(t, t0 + 0.1, t0 + 0.5);
+      show(endName, kn, `translateY(${lerp(24, 0, kn)}px)`);
+      $$('.ln > span', endSlogan).forEach((sp, i) => {
+        const k = P(t, t0 + 0.2 + i * 0.08, t0 + 0.65 + i * 0.08, E.out5);
+        sp.style.transform = `translateY(${(1 - k) * 105}%)`; sp.style.opacity = k;
+      });
+      endSlogan.style.visibility = t < t0 + 0.15 ? 'hidden' : 'visible';
+      const kc = P(t, t0 + 0.4, t0 + 0.8);
+      show(endCta, kc, `translateX(-50%) translateY(${lerp(20, 0, kc)}px)`);
+      const ks = P(t, t0 + 0.5, t0 + 0.8);
+      show(endSmall, ks, `translateY(${lerp(14, 0, ks)}px)`);
+      const ku = P(t, t0 + 0.55, t0 + 0.85);
+      show(endUrl, ku, `translateY(${lerp(14, 0, ku)}px)`);
+    }
+
+    if (!ft.complete) await new Promise((r) => { ft.onload = ft.onerror = r; });
+    try { await ft.decode(); if (run) await tm.decode(); } catch (e) { /* already decoded */ }
+  }
+
+  function makeGrain() {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d'), d = g.createImageData(512, 512);
+    let s = 1234567;                                   // fixed seed: the same grain on every render
+    const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = 128 + (rnd() + rnd() + rnd() - 1.5) * 120;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0);
+    grain.style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
+  async function ready() {
+    CUT = await (await fetch(F + 'cuts.json')).json();
+    TIMER = await (await fetch(A + 'timer.json')).json();
+    CUTS = Object.values(CUT);
+    for (const c of CUTS) c.times = c.times_src || Array.from({ length: c.frames }, (_, k) => c.src[0] + (c.src[1] - c.src[0]) * (c.frames > 1 ? k / (c.frames - 1) : 0));
+    const last = CUTS[CUTS.length - 1];
+    FT_END = (Math.round(last.at * FPS) + last.frames) / FPS;
+    DURATION = FT_END + END_LEN;
+    window.REEL.duration = DURATION;
+    for (const k of TIMER.tenths) { TM[k] = new Image(); TM[k].src = `${A}timer/${k}.webp`; }
+    makeGrain();
+    const text = $('#stage').textContent + JSON.stringify(STEPS) + JSON.stringify(FACTS) + '0123456789.→·—';
+    const loads = [];
+    for (const w of [560, 620, 650, 700, 740, 760, 780, 800]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [500, 600]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
+    await Promise.all(loads);
+    await document.fonts.ready;
+    await Promise.all([...$$('#stage img').filter((im) => im.src), ...Object.values(TM)].map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek };
+  window.REEL.ready = ready();
+
+  if (!RENDER) {
+    const fit = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>

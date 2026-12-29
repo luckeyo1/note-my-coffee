@@ -8,8 +8,10 @@ assets/shots-pov/
 assets/shots-pov2/
 assets/shots-pov3/
 assets/shots-pov4/
-# Reel 11: 114 frames of the app's timer — regenerate with scripts/capture-timer.js
+assets/shots-pov5/
+# Reels 11 and 12: frames of the app's timer — regenerate with scripts/capture-timer.js (--set=pov5 for reel 12)
 assets/reel-pov4/
+assets/reel-pov5/
 # Pixabay audio downloads — usable inside the finished videos, but the license forbids redistributing the files (see audio/CREDITS.md).
 # Also holds sfx-*.wav, our own tones — regenerate with scripts/synth-sfx.py
 assets/audio/

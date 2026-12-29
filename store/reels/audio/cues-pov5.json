@@ -1,0 +1,279 @@
+{
+ "video": "out/reel-pov5-silent.mp4",
+ "out": "out/note-my-coffee-reel-pov5.mp4",
+ "duration": 48.886,
+ "master": {
+  "lufs": -13.3,
+  "tp": -2.7,
+  "aac": "256k"
+ },
+ "note": "12편 원두 이야기. 현장음(pov5-src = 사용자 클립 IMG_3282의 오디오, scripts/pov-cut.py --set=pov5 --audio, 커밋하지 않음)은 컷마다 그 컷의 원본 구간. 예외 둘: 그라인더 모터가 켜지는 순간, 펌프가 켜지는 순간은 같은 원본의 가까운 소리를 박자에 맞춰 옮김.",
+ "bgm": {
+  "src": "bgm-wc-djgshot",
+  "from": 20.381,
+  "level": -21,
+  "fadeIn": 0.004,
+  "fadeOut": 0.75,
+  "duck": 3,
+  "duckThreshold": -34,
+  "spans": [
+   {
+    "from": 17.854,
+    "to": 18.94,
+    "gain": -20,
+    "ramp": 0.04,
+    "note": "탬퍼의 딸깍을 위한 쉼: 드럼이 쉬는 마디 안"
+   },
+   {
+    "from": 42.913399999999996,
+    "to": 51.9334,
+    "gain": 1,
+    "ramp": 0.1,
+    "note": "엔드카드: 현장음이 없는 두 마디"
+   }
+  ],
+  "note": "DJGShot \"G-Funk Beat\"(Pixabay) 95.00 BPM(한 마디 2.526초). 곡 20.381초(8마디 첫 박)를 영상 0초에: 일곱 마디 + 드럼이 쉬는 한 마디(탬핑) + 열한 마디, 다음 쉬는 마디의 첫 박에서 끝남. 컷은 모두 마디 또는 반 마디 선 위."
+ },
+ "cues": [
+  {
+   "src": "pov5-src",
+   "at": 0.0,
+   "from": 7.45,
+   "dur": 2.5333,
+   "level": -19,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "봉투 뜯는 소리"
+  },
+  {
+   "src": "pov5-src",
+   "at": 2.5333,
+   "from": 18.3,
+   "dur": 2.5333,
+   "level": -22,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "원두 뜨는 소리 · 계량컵에 쏟는 소리"
+  },
+  {
+   "src": "pov5-src",
+   "at": 5.0666,
+   "from": 43.6,
+   "dur": 1.2333,
+   "level": -38,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "방 소리(앱을 만지는 동안)"
+  },
+  {
+   "src": "pov5-src",
+   "at": 6.2999,
+   "from": 50.1,
+   "dur": 1.2667,
+   "level": -18,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "호퍼에 원두 쏟아지는 소리"
+  },
+  {
+   "src": "pov5-src",
+   "at": 7.5666,
+   "from": 53.257,
+   "dur": 1.2667,
+   "level": -24,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "도징컵 넣기 · 버튼"
+  },
+  {
+   "src": "pov5-src",
+   "at": 8.8333,
+   "from": 54.505,
+   "dur": 2.5333,
+   "level": -20,
+   "fadeIn": 0.004,
+   "fadeOut": 0.12,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "그라인더 모터: 버튼을 누른 다음 컷의 첫 박에 켜짐. 그림은 9초 뒤, 모터는 그때도 돌고 있었음"
+  },
+  {
+   "src": "pov5-src",
+   "at": 11.3666,
+   "from": 81.3,
+   "dur": 2.5333,
+   "level": -19,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "도징컵을 엎어 톡톡, 들어 올리기"
+  },
+  {
+   "src": "pov5-src",
+   "at": 13.8999,
+   "from": 90.3,
+   "dur": 1.2667,
+   "level": -26,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "WDT"
+  },
+  {
+   "src": "pov5-src",
+   "at": 15.1666,
+   "from": 101.2,
+   "dur": 1.2667,
+   "level": -21,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "레벨링"
+  },
+  {
+   "src": "pov5-src",
+   "at": 16.4333,
+   "from": 105.845,
+   "dur": 3.7667,
+   "level": -14,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 14000,
+   "note": "탬핑: 딸깍(원본 107.74초)이 장면 시작에서 세 박째"
+  },
+  {
+   "src": "pov5-src",
+   "at": 20.2,
+   "from": 113.25,
+   "dur": 1.2667,
+   "level": -20,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "포터필터 체결"
+  },
+  {
+   "src": "pov5-src",
+   "at": 21.4667,
+   "from": 117.0,
+   "dur": 1.2667,
+   "level": -25,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "잔과 저울을 추출구 아래로"
+  },
+  {
+   "src": "pov5-src",
+   "at": 22.7334,
+   "from": 129.03,
+   "dur": 1.2667,
+   "level": -23,
+   "fadeIn": 0.004,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프가 켜지는 소리에서 시작(그림보다 0.9초 앞 구간)"
+  },
+  {
+   "src": "pov5-src",
+   "at": 24.0001,
+   "from": 131.5,
+   "dur": 3.8,
+   "level": -24,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프 소리, 실제 속도"
+  },
+  {
+   "src": "pov5-src",
+   "at": 27.8001,
+   "from": 172.3,
+   "dur": 2.5,
+   "level": -29,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프 소리, 실제 속도"
+  },
+  {
+   "src": "pov5-src",
+   "at": 30.3001,
+   "from": 181.1,
+   "dur": 2.5333,
+   "level": -25,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프가 꺼지는 순간(원본 182.61초)"
+  },
+  {
+   "src": "pov5-src",
+   "at": 32.8334,
+   "from": 195.0,
+   "dur": 2.5333,
+   "level": -38,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "방 소리"
+  },
+  {
+   "src": "pov5-src",
+   "at": 35.3667,
+   "from": 236.3,
+   "dur": 2.5333,
+   "level": -38,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "방 소리"
+  },
+  {
+   "src": "pov5-src",
+   "at": 37.9,
+   "from": 285.9,
+   "dur": 1.2667,
+   "level": -38,
+   "fadeIn": 0.02,
+   "fadeOut": 0.05,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "방 소리"
+  },
+  {
+   "src": "pov5-src",
+   "at": 39.1667,
+   "from": 299.8,
+   "dur": 3.7667,
+   "level": -31,
+   "fadeIn": 0.02,
+   "fadeOut": 0.25,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "우유에 샷 붓는 소리"
+  }
+ ]
+}

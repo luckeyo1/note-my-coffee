@@ -21,6 +21,7 @@
 | `bgm-funk.mp3` | 10편 배경음(여덟째 판, 140 BPM, 컷은 모두 마디 첫 박) — `scripts/fit-funk.py`가 `bgm-funk-fit.wav`로 맞춤. **Content ID 등록 곡**(아래) | "Upbeat Funk Groove" — AlexGuz · https://pixabay.com/music/funk-upbeat-funk-groove-279023/ |
 | `bgm-warmguitar.mp3` | 10편 배경음(일곱째 판까지, 95 BPM) | "Warm And Soft Guitar" — Alex_Kizenkov · https://pixabay.com/music/acoustic-group-warm-and-soft-guitar-144450/ |
 | `bgm-latin.mp3` | 11편 배경음(98 BPM, 전곡 그대로, 컷은 모두 마디 · 반 마디 선 위). Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
+| `bgm-wc-djgshot.mp3` | 12편 배경음(95 BPM, 곡의 8마디 첫 박부터 19마디, 컷은 모두 마디 · 반 마디 선 위). Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "G-Funk Beat" — DJGShot · Pixabay 음악 번호 143218(받은 파일 이름에서, 페이지 주소는 확인하지 못함) |
 | `bubble.mp3` | 4편 일러스트: 말풍선 6개(셋째 "찾았다"는 `ding`) | "Bubble Pop 04" — Universfield · https://pixabay.com/sound-effects/people-bubble-pop-04-323580/ |
 | `ding.mp3` | 4편 일러스트: "번뜩!" | "Ding! idea" — freesound_community · https://pixabay.com/sound-effects/ding-idea-40142/ |
 | `boing.mp3` | 4편 일러스트: "쭈욱~" 손가락을 세울 때 | "Boing" — freesound_community · https://pixabay.com/sound-effects/film-special-effects-boing-101318/ |
@@ -112,3 +113,7 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 9편(봉투 열고 3분 컷, `cues-pov2.json`)의 현장음도 사용자가 직접 찍은 두 번째 원본 클립의 소리입니다(`pov2-src.wav`, `scripts/pov-cut.py --set=pov2 --audio`가 만듦).
 커밋하지 않습니다. 배경음은 사용자가 받아 준 보사노바 `bgm-bossa`(Denis-Pavlov-Music, 78 BPM, 곡의 1마디 0.865초를 릴스 0초에, 도입부 2마디를 한 번 더 이은 `bgm-bossa-fit`),
 저장 탭은 `click`, 브루 카드는 `pop`. 처음 버전은 4 · 5편의 `bgm-chimes`였는데 같은 곡이 반복돼 바꿨습니다.
+
+12편(원두 이야기, `cues-pov5.json`)의 현장음은 사용자가 찍은 다섯 번째 원본 클립의 소리입니다(`pov5-src.wav`, `scripts/pov-cut.py --set=pov5 --audio`가 만듦).
+커밋하지 않습니다. 배경음 `bgm-wc-djgshot`은 곡 20.381초(8마디 첫 박)를 릴스 0초에 둡니다: 일곱 마디 뒤 드럼이 쉬는 마디(17.7–20.2초)에 탬퍼의 딸깍,
+열한 마디 뒤 다음 쉬는 마디의 첫 박(48.0초)에서 끝납니다.
