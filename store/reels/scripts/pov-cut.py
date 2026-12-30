@@ -20,6 +20,8 @@ Usage (from store/reels):
 
   python3 scripts/pov-cut.py IMG_6801.mp4 IMG_6802.mov@400 --set=pov6 --audio
                                                  # reel 13 (both filmed sideways): 1080x632 strips and one 1080x1276 panel -> out/pov6/, assets/audio/pov6-src.wav
+  python3 scripts/pov-cut.py IMG_6801.mp4 IMG_6802.mov@400 --set=pov7
+                                                # reel 14 (the bean, same clips): 1080x632, the latte 1080x1316 -> out/pov7/
 
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
 A long clip can be given in pieces, FILE@SECOND: the piece starts at that second of the set's source timeline.
@@ -322,6 +324,33 @@ for _s in SEGMENTS_POV6:
     else:
         _s['b'] = _s['a'] + _s['len']
 
+# Reel 14 (the bean): the same two clips, one window at a time, on the measured beats of the city pop track (it speeds up,
+# audio/beats-citypop.json). at/to are beats; the click of the tamper (139.525) stands on beat 30, in the bar without drums.
+BEATS7 = json.load(open(os.path.join(REELS, 'audio', 'beats-citypop.json')))['beats']
+TALL7 = (1080, 1316)
+SEGMENTS_POV7 = [
+    dict(id='w1', what='the bag held up: name, blend, tasting notes', at=4, to=8, a=3.2, crop=WIDE6),
+    dict(id='w2', what='opening the bag', at=8, to=10, a=8.55, crop=WIDE6),
+    dict(id='w3', what='a scoop of beans out of the bag', at=10, to=12, a=30.95, crop=WIDE6),
+    dict(id='w4', what='beans into the cup on the scale', at=12, to=14, a=43.2, crop=WIDE6),
+    dict(id='w5', what='beans into the hopper', at=14, to=16, a=55.45, crop=WIDE6),
+    dict(id='w6', what='the grinder running beside the bag', at=16, to=20, a=84.0, lock=86.0, crop=WIDE6),
+    dict(id='w7', what='the dosing cup lifted off the portafilter', at=20, to=22, a=112.15, crop=WIDE6),
+    dict(id='w8', what='WDT', at=22, to=24, a=121.95, crop=WIDE6),
+    dict(id='w9', what='the distributor turned, lifted', at=24, to=26, a=135.0, crop=RIGHT6),
+    dict(id='w10', what='tamping, whole: the tamper in, pressed, its click, lifted, the puck', at=26, to=34, a=139.525 - (BEATS7[30] - BEATS7[26]), crop=RIGHT6),
+    dict(id='w11', what='the portafilter into the group head', at=34, to=36, a=146.45, crop=WIDE6),
+    dict(id='w12', what='the first drops', at=36, to=40, a=168.4, crop=WIDE6),
+    dict(id='w13', what='the shot running into the glass on its scale', at=40, to=44, a=186.0, lock=190.0, crop=WIDE6),
+    dict(id='w14', what='the shot lifted up to look at its crema', at=44, to=48, a=224.75, crop=WIDE6),
+    dict(id='m1', what='milk into the mug', at=48, to=52, a=400.7, crop=(1010, 8, 870), size=TALL7),
+    dict(id='m2', what='the shot poured into the milk, the latte', at=52, to=64, a=405.1, crop=(805, 8, 870), size=TALL7),
+    dict(id='w15', what='the beans once more, under the answer', at=64, to=70, a=29.9, crop=(60, 1, 864), size=(1080, 672)),
+]
+for _s in SEGMENTS_POV7:
+    _s['at'], _s['len'] = BEATS7[_s['at']], BEATS7[_s['to']] - BEATS7[_s['at']]
+    _s['b'], _s['strip'] = _s['a'] + _s['len'], 0
+
 # pre: filters on the stabilized 720x1280 frame before the crop; sharpen: after the upscale.
 # Reel 9's clip is a heavily compressed 720p file (about 1.1 Mbit/s): a light denoise takes the block and mosquito noise
 # out before the upscale (so it isn't enlarged with the picture), and a gentler unsharp doesn't bring it back.
@@ -339,6 +368,9 @@ SETS = {
                  pre=['hqdn3d=1:1:2:2'], sharpen='unsharp=5:5:0.5:5:5:0',
                  grade='eq=contrast=1.03:saturation=1.10:gamma=1.12'),
     'pov6': dict(segments=SEGMENTS_POV6, out=os.path.join(REELS, 'out', 'pov6'), audio='pov6-src.wav', size=STRIP6,
+                 pre=['hqdn3d=1.2:1.2:3:3'], sharpen='unsharp=5:5:0.45:5:5:0',
+                 grade='eq=contrast=1.04:saturation=1.10:gamma=1.14'),
+    'pov7': dict(segments=SEGMENTS_POV7, out=os.path.join(REELS, 'out', 'pov7'), audio='pov6-src.wav', size=STRIP6,
                  pre=['hqdn3d=1.2:1.2:3:3'], sharpen='unsharp=5:5:0.45:5:5:0',
                  grade='eq=contrast=1.04:saturation=1.10:gamma=1.14'),
 }

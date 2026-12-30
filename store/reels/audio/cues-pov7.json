@@ -1,0 +1,243 @@
+{
+ "video": "out/reel-pov7-silent.mp4",
+ "out": "out/note-my-coffee-reel-pov7.mp4",
+ "duration": 44.2,
+ "master": {
+  "lufs": -13.6,
+  "tp": -2.6,
+  "aac": "256k"
+ },
+ "note": "14편 원두 소개. 현장음은 13편과 같은 파일(pov6-src = 사용자 클립 IMG_6801 · IMG_6802의 오디오, 커밋하지 않음)에서 화면에 나오는 구간 그대로.",
+ "bgm": {
+  "src": "bgm-citypop",
+  "from": 35.936,
+  "level": -20,
+  "fadeIn": 0.004,
+  "fadeOut": 0.5,
+  "duck": 3,
+  "duckThreshold": -34,
+  "spans": [
+   {
+    "from": 16.026,
+    "to": 16.646,
+    "gain": -12,
+    "ramp": 0.12,
+    "note": "탬퍼의 딸깍을 위해 화음을 낮춤. 드럼은 이 마디에서 원래 쉬고, 바로 뒤에 필인이 들어온다"
+   },
+   {
+    "from": 34.353,
+    "to": 45.2,
+    "gain": -1.5,
+    "ramp": 0.1,
+    "note": "정답 · 앱 · 엔드카드: 곡이 뒤로 갈수록 커져서 앞부분과 고르게"
+   }
+  ],
+  "note": "MellowBeansMusic \"[City Pop] the Flickering Lights\"(Pixabay)의 마지막 44초 그대로. 빠르기가 108에서 116 BPM으로 조금씩 빨라져서 화면이 잰 박(audio/beats-citypop.json)을 따라간다. 영상 0초 = 곡 35.936초(크래시 직전), 드럼이 쉬는 두 마디에 탬핑의 딸깍(30박)과 \"정답은…\"(60~64박), 드럼이 돌아오는 64박에 정답, 끝은 곡의 진짜 마지막 음."
+ },
+ "cues": [
+  {
+   "src": "pov6-src",
+   "at": 2.2337,
+   "from": 3.2,
+   "dur": 2.2179,
+   "level": -26,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "봉투를 드는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 4.4516,
+   "from": 8.55,
+   "dur": 1.1062,
+   "level": -20,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "봉투를 여는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 5.5578,
+   "from": 30.95,
+   "dur": 1.1038,
+   "level": -22,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "스푼으로 원두를 뜨는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 6.6616,
+   "from": 43.2,
+   "dur": 1.1011,
+   "level": -19,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "원두 쏟는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 7.7627,
+   "from": 55.45,
+   "dur": 1.0979,
+   "level": -18,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "호퍼에 원두 붓는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 8.8606,
+   "from": 84.0,
+   "dur": 2.1854,
+   "level": -24,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "그라인더 도는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 11.046,
+   "from": 112.15,
+   "dur": 1.0871,
+   "level": -21,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "도징컵을 들어 올리는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 12.1331,
+   "from": 121.95,
+   "dur": 1.0834,
+   "level": -25,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "WDT"
+  },
+  {
+   "src": "pov6-src",
+   "at": 13.2165,
+   "from": 135.0,
+   "dur": 1.0797,
+   "level": -23,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "레벨러"
+  },
+  {
+   "src": "pov6-src",
+   "at": 14.2962,
+   "from": 137.376,
+   "dur": 4.2873,
+   "level": -13,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 14000,
+   "note": "탬핑: 딸깍(원본 139.525초)이 30박, 드럼이 쉬는 마디 한가운데"
+  },
+  {
+   "src": "pov6-src",
+   "at": 18.5835,
+   "from": 146.45,
+   "dur": 1.0655,
+   "level": -20,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "포터필터 장착"
+  },
+  {
+   "src": "pov6-src",
+   "at": 19.649,
+   "from": 168.4,
+   "dur": 2.1259,
+   "level": -24,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 21.7749,
+   "from": 186.0,
+   "dur": 2.1206,
+   "level": -26,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 23.8955,
+   "from": 224.75,
+   "dur": 2.1163,
+   "level": -30,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "잔을 드는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 26.0118,
+   "from": 400.7,
+   "dur": 2.1112,
+   "level": -24,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "우유 붓는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 28.123,
+   "from": 405.1,
+   "dur": 6.2803,
+   "level": -24,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "우유에 샷 붓는 소리, 잔을 내려놓는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 34.4033,
+   "from": 29.9,
+   "dur": 3.103,
+   "level": -27,
+   "fadeIn": 0.03,
+   "fadeOut": 0.25,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "스푼으로 원두를 뜨는 소리"
+  }
+ ]
+}

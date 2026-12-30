@@ -20,7 +20,7 @@
 | `bgm-bossa.mp3` | 9편 배경음 — `scripts/fit-bossa.py`가 `bgm-bossa-fit.wav`로 맞춤(도입부 2마디 반복) | "Morning Jazz Bossa Nova Podcast Coffee" — Denis-Pavlov-Music · https://pixabay.com/music/bossa-nova-morning-jazz-bossa-nova-podcast-coffee-211551/ |
 | `bgm-funk.mp3` | 10편 배경음(여덟째 판, 140 BPM, 컷은 모두 마디 첫 박) — `scripts/fit-funk.py`가 `bgm-funk-fit.wav`로 맞춤. **Content ID 등록 곡**(아래) | "Upbeat Funk Groove" — AlexGuz · https://pixabay.com/music/funk-upbeat-funk-groove-279023/ |
 | `bgm-warmguitar.mp3` | 10편의 일곱째 판까지, 13편의 첫째 판(지금은 쓰지 않음). Content ID 등록 여부는 확인하지 못함 | "Warm And Soft Guitar" — Alex_Kizenkov · https://pixabay.com/music/acoustic-group-warm-and-soft-guitar-144450/ |
-| `bgm-citypop.mp3` | 13편의 둘째 판(지금은 쓰지 않음). Content ID 등록 여부는 확인하지 못함 | "[City Pop] the Flickering Lights" — MellowBeansMusic · https://pixabay.com/music/funk-city-pop-the-flickering-lights-349356/ |
+| `bgm-citypop.mp3` | 14편(13편의 둘째 판에도 씀). Content ID 등록 여부는 확인하지 못함 | "[City Pop] the Flickering Lights" — MellowBeansMusic · https://pixabay.com/music/funk-city-pop-the-flickering-lights-349356/ |
 | `bgm-dailycoffee.mp3` | 13편 배경음(92 BPM). Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "Daily Coffee - Upbeat Lofi Groove" — FASSounds · https://pixabay.com/music/beats-daily-coffee-upbeat-lofi-groove-242099/ |
 | `bgm-latin.mp3` | 11편 배경음(98 BPM, 전곡 그대로, 컷은 모두 마디 · 반 마디 선 위). Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
 | `bgm-wc-djgshot.mp3` | 12편 배경음(95 BPM, 곡의 8마디 첫 박부터 23마디, 컷은 모두 마디 · 반 마디 선 위). Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "G-Funk Beat" — DJGShot · Pixabay 음악 번호 143218(받은 파일 이름에서, 페이지 주소는 확인하지 못함) |
@@ -122,3 +122,6 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 
 13편(나의 홈카페, `cues-pov6.json`)의 현장음은 사용자가 찍은 원본 클립(IMG_6801, IMG_6802)의 소리입니다(`pov6-src.wav`, `scripts/pov-cut.py --set=pov6 --audio`가 만듦). 커밋하지 않습니다.
 배경음 `bgm-dailycoffee`는 곡 70.458초(드럼이 다시 들어오는 첫 박 직전)를 릴스 0초에 두고 마지막 화음과 여운까지 그대로 씁니다. 후렴 직전 스네어가 한 번 빠지는 자리(19.6초)에 탬퍼의 딸깍이 옵니다. 앞선 두 판의 배경음은 `bgm-warmguitar`, `bgm-citypop`이었습니다.
+
+14편(원두 소개, `cues-pov7.json`)의 현장음은 13편과 같은 `pov6-src.wav`입니다. 배경음 `bgm-citypop`은 곡 35.936초(크래시 직전)를 릴스 0초에 두고 끝까지 자르지 않고 씁니다. 곡이 108에서 116 BPM으로 조금씩 빨라져서
+화면은 잰 박(`beats-citypop.json`)을 따라갑니다. 드럼이 쉬는 두 마디에 탬퍼의 딸깍(16.4초)과 "정답은…"(32.3–34.4초)이 오고, 드럼이 돌아오는 박에 정답이 나옵니다.

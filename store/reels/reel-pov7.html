@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 14 봉투에 적힌 맛 4가지, 진짜 날까? (1080×1920)</title>
+<!-- 장면 순서 · 문구는 STORYBOARD-pov7.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov7.html).
+     영상 프레임(out/pov7/)과 라벨 사진(assets/pov7/)은 사용자가 찍은 원본에서 만든 것이라 리포지토리에 없다
+     (scripts/pov-cut.py --set=pov7, scripts/bean-label.py).
+     형식: 위 = 원두 이야기와 달, 가운데 = 내리는 과정(가로 화면 그대로), 아래 = 진짜 라벨과 형광펜. 달은 블렌드 비율(40 · 30 · 15 · 15)대로 찬다.
+     화면의 사실은 라벨에 적힌 것과 사용자가 말한 것(느낀 맛 = 로스티드 피칸)뿐이고, 산지별 맛은 "흔히"로만 말한다. -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Nanum+Pen+Script&display=block" rel="stylesheet">
+<style>
+  :root {
+    --night: #101C33; --night2: #1B2D50; --moon: #F6E7B8; --cream: #FCFAF6; --soft: #B9C4DA; --ink: #1B1A1C; --clay: #B4532A;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0a1120; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0;
+    font-family: var(--sans); color: var(--cream); background: linear-gradient(180deg, #0D1729 0, var(--night) 620px, #15264A 1920px); }
+  .abs { position: absolute; }
+  .will { will-change: transform, opacity; }
+
+  /* the bean's story, above the footage */
+  .top { left: 44px; top: 238px; width: 1000px; }
+  .kick { display: block; font-size: 37px; line-height: 46px; font-weight: 680; letter-spacing: -0.02em; color: var(--moon); white-space: nowrap; }
+  .big { display: block; margin-top: 8px; font-size: 90px; line-height: 104px; font-weight: 820; letter-spacing: -0.045em; white-space: nowrap; }
+  .big.one { font-size: 84px; }
+  .big .pc { font-size: 112px; letter-spacing: -0.05em; }
+  .sub { display: block; margin-top: 10px; font-size: 42px; line-height: 54px; font-weight: 640; letter-spacing: -0.025em; color: var(--cream); white-space: nowrap; }
+  .leg { display: block; margin-top: 14px; font-size: 34px; line-height: 44px; font-weight: 640; letter-spacing: -0.02em; color: var(--soft); white-space: nowrap; }
+  .leg i { display: inline-block; width: 20px; height: 20px; margin: 0 10px 0 0; border-radius: 50%; }
+  .leg span { margin-right: 18px; }
+
+  #moon { left: 710px; top: 236px; width: 340px; height: 348px; overflow: visible; }
+  #moon text { font-family: var(--sans); font-weight: 800; fill: #fff; text-anchor: middle; dominant-baseline: central; letter-spacing: -0.03em; }
+  #notes { left: 720px; top: 262px; width: 320px; height: 310px; overflow: visible; }
+  #notes text { font-family: var(--sans); font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+
+  /* the quiz: the four notes with their numbers */
+  .quiz { left: 44px; top: 398px; width: 1000px; height: 180px; }
+  .quiz .q { position: absolute; display: flex; align-items: center; height: 76px; font-size: 52px; font-weight: 740; letter-spacing: -0.035em; white-space: nowrap; }
+  .quiz .q b { flex: none; width: 62px; height: 62px; margin-right: 18px; border-radius: 50%; border: 4px solid var(--moon); color: var(--moon); font-size: 36px; line-height: 53px; font-weight: 800; text-align: center; letter-spacing: 0; }
+
+  /* the footage: the whole width of a frame filmed sideways; taller for the latte (filmed at 1080p) */
+  #win { left: 0; top: 604px; width: 1080px; height: 632px; overflow: hidden; background: #0a1120; }
+  #ft { display: block; width: 1080px; }
+  #shade { left: 0; right: 0; bottom: 0; height: 220px; background: linear-gradient(180deg, rgba(10, 17, 32, 0), rgba(10, 17, 32, .5)); }
+  #step { left: 34px; bottom: 28px; padding: 13px 28px 15px; border-radius: 26px; background: rgba(252, 250, 246, .95); color: var(--ink); white-space: nowrap;
+    font-size: 45px; line-height: 1.2; font-weight: 760; letter-spacing: -0.03em; box-shadow: 0 12px 30px rgba(10, 14, 24, .3); }
+  #step i { margin-left: 14px; font-style: normal; font-size: 33px; font-weight: 650; letter-spacing: -0.02em; color: var(--clay); }
+
+  /* the real label, straightened from the user's photo; a marker passes over the line being told */
+  #lab { left: 0; top: 1248px; width: 1080px; height: 672px; overflow: hidden; background: #ddd8cc; }
+  #lab .in { left: 0; top: 0; width: 1080px; height: 2400px; background: url(assets/pov7/label.jpg) 0 0 / 1080px 2400px no-repeat; }
+  .mk { height: 50px; border-radius: 9px; mix-blend-mode: multiply; transform-origin: 0 50%; }
+  .pen { font-family: 'Nanum Pen Script', var(--sans); font-size: 62px; line-height: 62px; color: #27408B; white-space: nowrap; }
+  #ring { left: 0; top: 0; width: 1080px; height: 2400px; overflow: visible; }
+  .note { left: 50%; padding: 20px 40px 24px; border-radius: 34px; background: var(--night); color: var(--cream); font-size: 50px; line-height: 1.25; font-weight: 740; letter-spacing: -0.035em; white-space: nowrap; }
+
+  /* the hook, on the whole photo */
+  #hook { left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: #8f8a82; }
+  #bag { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 50% 48%; }
+  #bag img { display: block; width: 1080px; height: 1920px; }
+  #hook .t { left: 50%; top: 240px; transform: translateX(-50%); padding: 26px 48px 32px; border-radius: 40px; background: var(--night); text-align: center; white-space: nowrap; box-shadow: 0 18px 44px rgba(10, 14, 24, .3); }
+  #hook .t span { display: block; font-size: 82px; line-height: 104px; font-weight: 820; letter-spacing: -0.045em; }
+  #hook .s { left: 50%; top: 1352px; transform: translateX(-50%); padding: 20px 40px 24px; border-radius: 34px; background: rgba(252, 250, 246, .96); color: var(--ink); font-size: 50px; line-height: 1.25; font-weight: 740; letter-spacing: -0.035em; white-space: nowrap; }
+  #hook .t em { font-style: normal; color: var(--moon); }
+
+  /* the app: real captures of the save form */
+  #app-h { left: 0; right: 0; top: 252px; text-align: center; font-size: 76px; line-height: 1.2; font-weight: 820; letter-spacing: -0.045em; }
+  #app-u { left: 0; right: 0; top: 356px; text-align: center; font-size: 42px; font-weight: 640; letter-spacing: -0.02em; color: var(--moon); }
+  .shot { left: 110px; width: 860px; border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 26px 60px rgba(4, 8, 18, .4); }
+  .shot img { position: absolute; }
+
+  /* end card */
+  #end-moon { left: 350px; top: 392px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #FBF1CF, #F1DFA6 70%, #E6D090); box-shadow: 0 0 120px 20px rgba(246, 231, 184, .28); }
+  #end-logo { left: 455px; top: 497px; width: 170px; height: 170px; filter: drop-shadow(0 12px 22px rgba(60, 40, 10, .3)); }
+  #end-name { left: 0; right: 0; top: 812px; text-align: center; font-size: 62px; font-weight: 740; letter-spacing: -0.03em; }
+  #end-slogan { left: 0; right: 0; top: 912px; text-align: center; font-size: 60px; line-height: 1.26; font-weight: 720; letter-spacing: -0.035em; }
+  #end-slogan em { font-style: normal; color: var(--moon); }
+  #end-slogan .ln { display: block; overflow: hidden; }
+  #end-slogan .ln > span { display: inline-block; }
+  #end-cta { left: 50%; top: 1130px; white-space: nowrap; background: var(--clay); color: var(--cream); font-size: 42px; font-weight: 720; letter-spacing: -0.02em; padding: 26px 56px; border-radius: 999px; }
+  #end-small { left: 0; right: 0; top: 1286px; text-align: center; font-size: 33px; font-weight: 580; color: var(--soft); }
+  #end-url { left: 0; right: 0; top: 1344px; text-align: center; font-family: var(--mono); font-size: 33px; font-weight: 500; color: var(--cream); }
+
+  #grain { left: 0; top: 0; width: 1080px; height: 1920px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
+  #hud { position: fixed; right: 8px; bottom: 8px; font: 12px/1 monospace; color: #888; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="body" class="abs will" style="inset:0">
+    <div id="top" class="abs top will"></div>
+    <svg id="moon" class="abs will" viewBox="0 0 340 348"></svg>
+    <svg id="notes" class="abs will" viewBox="0 0 320 310"></svg>
+    <div id="quiz" class="abs quiz will"></div>
+    <div id="win" class="abs"><img id="ft" alt=""><div id="shade" class="abs"></div><div id="step" class="abs"></div></div>
+    <div id="lab" class="abs"><div class="abs in will"><svg id="ring" class="abs" viewBox="0 0 1080 2400"><path fill="none" stroke="#D9481F" stroke-width="10" stroke-linecap="round"/></svg></div></div>
+    <div id="rest" class="abs note will" style="top:938px">나머지 셋은 다음 잔에 찾아볼게요</div>
+    <div id="ask" class="abs note will" style="top:1436px;background:#D9481F">여러분은 고소파, 산미파?</div>
+    <div id="hook" class="abs will"><div id="bag" class="abs will"><img src="assets/pov7/bag.jpg" alt=""><svg id="hookmk" class="abs" style="left:0;top:0;mix-blend-mode:multiply" width="1080" height="1920" viewBox="0 0 1080 1920"><line x1="318" y1="1157" x2="724" y2="1161" stroke="#F7D768" stroke-width="50"/></svg></div>
+      <div class="abs t"><span>봉투에 적힌 맛 4가지,</span><span><em>진짜 날까?</em></span></div><div id="hook2" class="abs s">직접 내려서 마셔 봤어요</div></div>
+  </div>
+
+  <div id="app-h" class="abs will">잊기 전에 적어 둬요</div>
+  <div id="app-u" class="abs will">봉투에 적힌 정보, 그리고 내가 찾은 맛</div>
+  <div id="c0" class="abs shot will"><img alt=""></div>
+  <div id="c1" class="abs shot will"><img alt=""></div>
+
+  <div id="end-moon" class="abs will"></div>
+  <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
+  <div id="end-name" class="abs will">Note My Coffee</div>
+  <div id="end-slogan" class="abs"><span class="ln"><span>오늘 찾은 맛 하나,</span></span><span class="ln"><span><em>내일의 기준으로.</em></span></span></div>
+  <div id="end-cta" class="abs will">첫 기록은 로그인 없이 →</div>
+  <div id="end-small" class="abs will">무료 · 설치 없이 · 프로필 링크에서</div>
+  <div id="end-url" class="abs will">note-my-coffee.web.app</div>
+  <div id="grain" class="abs"></div>
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const RENDER = new URLSearchParams(location.search).has('render');
+  const FPS = 30, DURATION = 44.2;
+  const A = 'assets/shots-pov7/', F = 'out/pov7/';
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const E = { out: (x) => 1 - Math.pow(1 - x, 3), out5: (x) => 1 - Math.pow(1 - x, 5), io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2) };
+  const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+
+  // ---------- timeline: beats of the track (measured, it speeds up from 108 to 116 BPM: audio/beats-citypop.json) ----------
+  let BEATS = [], CUTS = [];
+  const beat = (n) => BEATS[n];
+  const FOUND = 64, APP = 70, END = 76, CLICK = 30;
+  // the blend, as printed on the label: name, percent, colour (neighbours in the disc stay apart for colour-blind viewers), the line on the label, beat
+  const BLEND = [
+    ['브라질', 40, '#199E70', [44, 871, 226], 8, '흔히 고소하고 묵직한 맛', '고소, 묵직'],
+    ['과테말라', 30, '#C98500', [44, 927, 311], 12, '흔히 초콜릿 같은 단맛', '초콜릿 단맛'],
+    ['콜롬비아', 15, '#3987E5', [44, 983, 278], 16, '흔히 둥글고 균형 잡힌 맛', '둥근 균형'],
+    ['에티오피아', 15, '#D95926', [44, 1042, 258], 18, '흔히 꽃향기와 산뜻함', '꽃향기, 산뜻'],
+  ];
+  // the four tasting notes on the label: name, what the word means, the place on the label, beat
+  const NOTES = [
+    ['로스티드 피칸', '구운 견과처럼 고소한 향', [42, 1377, 382], 32],
+    ['블랙티', '홍차처럼 깔끔한 끝맛', [440, 1377, 180], 36],
+    ['크리미', '크림처럼 부드러운 질감', [642, 1377, 180], 40],
+    ['흑당', '흑설탕처럼 진한 단맛', [842, 1377, 122], 44],
+  ];
+  const legend = `<span class="leg">${BLEND.map(([n, , c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</span>`;
+  const TOP = [
+    [4, '<span class="kick">오늘의 원두 · 키헤이 KIHEI</span><span class="big">하날레이 문<br>블렌드</span><span class="sub">하날레이는 하와이의 바닷가 마을</span>'],
+    ...BLEND.map(([n, p, , , b, d]) => [b, `<span class="kick">이름은 하와이, 원두는 네 나라</span><span class="big">${n}<br><span class="pc">${p}%</span></span><span class="sub">${d}</span>`]),
+    [20, `<span class="kick">네 나라를 한 봉투에</span><span class="big one">섞으면 블렌드</span><span class="sub">하나만 담으면 싱글 오리진</span>${legend}`],
+    [26, '<span class="kick">네 가지 맛이 고르게 나오도록</span><span class="big">수평으로<br>꾹, 딸깍</span>'],
+    ...NOTES.map(([n, d, , b], i) => [b, `<span class="kick">봉투에 적힌 맛 ${i + 1}/4</span><span class="big one">${n}</span><span class="sub">${d}</span>`]),
+    [48, '<span class="kick">여기서 문제</span><span class="big one">제가 찾은 맛은 몇 번?</span>'],
+    [60, '<span class="kick">한 모금 마셔 보니</span><span class="big one">정답은…</span>'],
+    [64, '<span class="kick">정답은 1번</span><span class="big">로스티드<br>피칸!</span><span class="sub">구운 견과 같은 고소함, 찾았어요</span>'],
+  ];
+  const STEPS = { w1: '라벨부터 읽기', w2: '봉투 열기', w3: '한 스푼 뜨기', w4: '저울에 담기', w5: '호퍼에 붓기', w6: '분쇄<i>스타시커 E55</i>', w7: '도징', w8: 'WDT<i>뭉친 가루 풀기</i>',
+    w9: '레벨링<i>윗면 평평하게</i>', w10: '탬핑', w11: '포터필터 장착', w12: '추출 시작<i>가찌아 클래식 프로</i>', w13: '추출 중', w14: '크레마 확인', m1: '우유 먼저', m2: '그 위에 샷' };
+
+  const body = $('#body'), top = $('#top'), moon = $('#moon'), notes = $('#notes'), quiz = $('#quiz'), win = $('#win'), ft = $('#ft'), shade = $('#shade'), step = $('#step');
+  const lab = $('#lab'), labIn = $('.in', lab), ring = $('#ring path'), rest = $('#rest'), ask = $('#ask'), hook = $('#hook'), hookMk = $('#hookmk line'), hook2 = $('#hook2'), grain = $('#grain');
+  const appH = $('#app-h'), appU = $('#app-u'), cards = [$('#c0'), $('#c1')];
+  const endMoon = $('#end-moon'), endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta'), endSmall = $('#end-small'), endUrl = $('#end-url');
+  const pad4 = (n) => String(n).padStart(4, '0');
+  const IMG = {};
+
+  // ---------- the moon: a disc that fills up with the blend's own shares ----------
+  const CX = 170, CY = 174, R = 146;
+  const pt = (a, r) => `${(CX + r * Math.sin(a)).toFixed(2)} ${(CY - r * Math.cos(a)).toFixed(2)}`;
+  function drawMoon(t) {
+    const lit = P(t, beat(4) - 0.05, beat(4) + 0.4), cover = P(t, beat(8) - 0.02, beat(8) + 0.35, E.io);
+    let s = `<defs><radialGradient id="gl"><stop offset=".55" stop-color="#F6E7B8" stop-opacity=".30"/><stop offset="1" stop-color="#F6E7B8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mf" cx=".4" cy=".36" r=".75"><stop offset="0" stop-color="#FCF3D3"/><stop offset="1" stop-color="#EBD698"/></radialGradient></defs>`;
+    s += `<circle cx="${CX}" cy="${CY}" r="${R * 1.36}" fill="url(#gl)" opacity="${lit}"/>`;
+    s += `<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#mf)"/>`;
+    s += [[-44, -46, 24], [36, -14, 34], [-30, 46, 28], [58, 62, 16], [14, -92, 13]].map(([x, y, r]) => `<circle cx="${CX + x}" cy="${CY + y}" r="${r}" fill="#D9C27E" opacity=".45"/>`).join('');
+    if (cover > 0) {
+      s += `<circle cx="${CX}" cy="${CY}" r="${R + 1}" fill="#1D2F55" opacity="${cover}"/><circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#F6E7B8" stroke-width="5" opacity="${cover}"/>`;
+      let from = 0;
+      BLEND.forEach(([, p, c, , b]) => {
+        const k = P(t, beat(b) - 0.02, beat(b) + 0.5, E.io), a0 = from / 100 * 2 * Math.PI, a1 = (from + p * k) / 100 * 2 * Math.PI, mid = (from + p / 2) / 100 * 2 * Math.PI;
+        if (k > 0) s += `<path d="M${CX} ${CY} L${pt(a0, R - 6)} A${R - 6} ${R - 6} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${pt(a1, R - 6)} Z" fill="${c}" stroke="#101C33" stroke-width="5" stroke-linejoin="round"/>`;
+        const q = P(t, beat(b) + 0.3, beat(b) + 0.55), [x, y] = pt(mid, p > 20 ? 76 : 92).split(' ');
+        if (q > 0) s += `<text x="${x}" y="${y}" font-size="${p > 20 ? 52 : 40}" opacity="${q}">${p}%</text>`;
+        from += p;
+      });
+      // one quiet ring at the tamper's click
+      const d = t - beat(CLICK), k = clamp(d / 0.8);
+      if (d >= 0 && k < 1) s += `<circle cx="${CX}" cy="${CY}" r="${R + 6 + 34 * E.out(k)}" fill="none" stroke="#F6E7B8" stroke-width="5" opacity="${0.7 * (1 - k)}"/>`;
+    }
+    moon.innerHTML = s;
+  }
+  function drawNotes(t) {
+    const at = [[82, 78], [234, 78], [82, 232], [234, 232]], got = P(t, beat(FOUND) + 0.12, beat(FOUND) + 0.5);
+    notes.innerHTML = '<defs><radialGradient id="g2"><stop offset=".5" stop-color="#F6E7B8" stop-opacity=".42"/><stop offset="1" stop-color="#F6E7B8" stop-opacity="0"/></radialGradient></defs>' + NOTES.map(([, , , b], i) => {
+      const [x, y] = at[i], k = P(t, beat(b) - 0.02, beat(b) + 0.22), end = i < 3 ? beat(NOTES[i + 1][3]) : beat(48), now = t < end ? k : 0, full = i === 0 ? got : 0;
+      const fill = Math.max(full, now * 0.96);
+      return (full ? `<circle cx="${x}" cy="${y}" r="98" fill="url(#g2)" opacity="${full}"/>` : '')
+        + `<circle cx="${x}" cy="${y}" r="62" fill="#1D2F55"/><circle cx="${x}" cy="${y}" r="62" fill="#F6E7B8" opacity="${fill}"/>`
+        + `<circle cx="${x}" cy="${y}" r="62" fill="none" stroke="#F6E7B8" stroke-width="5" opacity="${lerp(0.4, 1, k)}"/>`
+        + `<text x="${x}" y="${y}" font-size="58" fill="${fill > 0.5 ? '#101C33' : '#F6E7B8'}" opacity="${lerp(0.5, 1, k)}">${i + 1}</text>`;
+    }).join('');
+  }
+
+  async function seek(t) {
+    const f = Math.round(t * FPS), wait = [];
+    grain.style.backgroundPosition = `${(f * 7919) % 512}px ${(f * 104729) % 512}px`;
+    const at = (n) => f >= Math.round(beat(n) * FPS);                      // the frame a cut falls on
+    const foot = 1 - P(t, beat(APP) - 0.02, beat(APP) + 0.2, E.io);
+    show(body, foot);
+    if (foot > 0) {
+      show(hook, at(4) ? 0 : 1);
+      $('#bag').style.transform = `scale(${lerp(1.07, 1, clamp(t / beat(4))).toFixed(5)})`;      // one slow, even step back
+      const hk = P(t, 0.3, 0.95, E.io);
+      hookMk.setAttribute('x2', 318 + 406 * hk); hookMk.setAttribute('y2', 1157 + 4 * hk); hookMk.style.opacity = hk > 0 ? 1 : 0;
+
+      // the story
+      const cur = TOP.filter(([b]) => at(b)).pop() || TOP[0], key = String(cur[0]);
+      if (top.dataset.k !== key) { top.dataset.k = key; top.innerHTML = cur[1]; }
+      const k = P(t, beat(cur[0]) - 0.03, beat(cur[0]) + 0.24);
+      show(top, k, `translateY(${lerp(14, 0, k)}px)`);
+      show(moon, at(4) && !at(32) ? 1 : 0); drawMoon(t);
+      const inGrid = (at(32) && !at(48)) || at(FOUND);
+      show(notes, inGrid ? 1 : 0); if (inGrid) drawNotes(t);
+      $$('.q', quiz).forEach((q, i) => { const a = P(t, beat(48 + i) - 0.03, beat(48 + i) + 0.2); show(q, at(48) && !at(FOUND) ? a : 0, `translateY(${lerp(12, 0, a)}px)`); });
+
+      // the footage
+      const c = CUTS.filter((x) => x.start <= f).pop(), tall = at(48) && !at(FOUND);
+      win.style.display = at(4) ? 'block' : 'none';
+      win.style.top = at(FOUND) ? '1248px' : '604px'; win.style.height = tall ? '1316px' : at(FOUND) ? '672px' : '632px';
+      if (c && at(4)) {
+        const src = `${F}${c.id}/${pad4(clamp(f - c.start, 0, c.frames - 1))}.jpg`;
+        if (!ft.src.endsWith(src)) ft.src = src;
+        wait.push(ft);
+        const txt = c.id === 'm2' && at(60) ? '라떼 한 잔' : STEPS[c.id] || '';
+        if (step.dataset.k !== txt) { step.dataset.k = txt; step.innerHTML = txt; step.style.display = txt ? 'block' : 'none'; }
+        step.style.bottom = tall ? '404px' : '28px'; shade.style.display = tall ? 'none' : 'block';
+      }
+
+      // the label: one slow move between its three places, the marker over the line being told
+      const found = at(FOUND);
+      lab.style.display = at(4) && (!at(48) || found) ? 'block' : 'none';
+      lab.style.top = found ? '604px' : '1248px'; lab.style.height = found ? '632px' : '672px';
+      const y = found ? 1190 : lerp(lerp(652, 812, P(t, beat(8) - 0.05, beat(8) + 0.45, E.io)), 1128, P(t, beat(32) - 0.3, beat(32) + 0.25, E.io));
+      labIn.style.transform = `translateY(${-y}px)`;
+      $$('.mk', labIn).forEach((m, i) => {
+        const b = i < 4 ? BLEND[i][4] : NOTES[i - 4][3], q = P(t, beat(b) + 0.08, beat(b) + 0.5, E.io);
+        m.style.transform = `scaleX(${found ? 0 : q})`;
+      });
+      // what each origin is known for, jotted next to its line on the beat after the marker
+      $$('.pen', labIn).forEach((m, i) => { const b = BLEND[i][4], q = P(t, beat(b + 1) - 0.02, beat(b + 1) + 0.3); m.style.clipPath = `inset(-10px ${(1 - q) * 100}% -10px 0)`; m.style.visibility = q > 0 && !found ? 'visible' : 'hidden'; });
+      const h2 = P(t, beat(2) - 0.02, beat(2) + 0.24); show(hook2, h2, `translate(-50%, ${lerp(14, 0, h2)}px)`);
+      const rk = found ? P(t, beat(FOUND) + 0.1, beat(FOUND) + 0.7, E.io) : 0;
+      ring.style.strokeDasharray = LEN; ring.style.strokeDashoffset = LEN * (1 - rk); ring.style.visibility = rk > 0.005 ? 'visible' : 'hidden';
+      const r1 = P(t, beat(66) - 0.02, beat(66) + 0.25), r2 = P(t, beat(68) - 0.02, beat(68) + 0.25);
+      show(rest, found ? r1 : 0, `translate(-50%, ${lerp(14, 0, r1)}px)`); show(ask, found ? r2 : 0, `translate(-50%, ${lerp(14, 0, r2)}px)`);
+    }
+
+    // ---- the app: the origins tapped on the beat, then the note typed ----
+    {
+      const out = 1 - P(t, beat(END) - 0.04, beat(END) + 0.14, E.io), t0 = beat(APP);
+      const k = P(t, t0 + 0.08, t0 + 0.4);
+      show(appH, k * out, `translateY(${lerp(20, 0, k)}px)`); show(appU, k * out, `translateY(${lerp(20, 0, k)}px)`);
+      const taps = [71, 72, 73, 74].filter((b) => t >= beat(b) - 0.01).length;
+      const ty = clamp(Math.floor((t - beat(74) - 0.26) / 0.14) + 1, 0, 6);
+      [['origin-' + taps, 0.12], ['taste-' + ty, 0.3]].forEach(([n, d], i) => {
+        const im = $('img', cards[i]), q = P(t, t0 + d, t0 + d + 0.36);
+        if (im.dataset.k !== n) { im.dataset.k = n; im.src = IMG[n].src; }
+        if (t >= t0) wait.push(im);
+        show(cards[i], q * out, `translateY(${lerp(28, 0, q)}px)`);
+      });
+    }
+
+    // ---- end card ----
+    {
+      const t0 = beat(END) + 0.08, up = (el, a, b, y, x = '') => { const k = P(t, t0 + a, t0 + b); show(el, k, `${x}translateY(${lerp(y, 0, k)}px)`); };
+      up(endMoon, 0, 0.6, 60); up(endLogo, 0.1, 0.6, 40); up(endName, 0.15, 0.55, 24);
+      $$('.ln > span', endSlogan).forEach((sp, i) => { const k = P(t, t0 + 0.2 + i * 0.08, t0 + 0.65 + i * 0.08, E.out5); sp.style.transform = `translateY(${(1 - k) * 105}%)`; sp.style.opacity = k; });
+      endSlogan.style.visibility = t < t0 + 0.15 ? 'hidden' : 'visible';
+      up(endCta, 0.4, 0.8, 20, 'translateX(-50%) '); up(endSmall, 0.5, 0.85, 14); up(endUrl, 0.55, 0.9, 14);
+    }
+
+    for (const im of wait) {
+      if (!im.complete) await new Promise((r) => { im.onload = im.onerror = r; });
+      try { await im.decode(); } catch (e) { /* already decoded */ }
+    }
+  }
+
+  function makeGrain() {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d'), d = g.createImageData(512, 512);
+    let s = 1234567;                                   // fixed seed: the same grain on every render
+    const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = 128 + (rnd() + rnd() + rnd() - 1.5) * 120;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0);
+    grain.style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
+  let LEN = 0;
+  async function ready() {
+    BEATS = (await (await fetch('audio/beats-citypop.json')).json()).beats;
+    CUTS = Object.values(await (await fetch(F + 'cuts.json')).json());
+    // the marker's strokes, in the colour of the share they belong to (the notes: the moon's)
+    [...BLEND.map(([, , c, r]) => [r, c, 0.55]), ...NOTES.map(([, , r]) => [r, '#F7D768', 1])].forEach(([[x, y, w], c, o]) => {
+      const m = document.createElement('div'); m.className = 'abs mk';
+      Object.assign(m.style, { left: x + 'px', top: y + 'px', width: w + 'px', background: c, opacity: o }); labIn.insertBefore(m, ring.parentNode);
+    });
+    BLEND.forEach(([, , , [, y], , , memo], i) => {
+      const m = document.createElement('div'); m.className = 'abs pen'; m.textContent = '→ ' + memo;
+      Object.assign(m.style, { left: '400px', top: y - 5 + 'px' }); labIn.insertBefore(m, ring.parentNode);
+    });
+    ring.setAttribute('d', 'M 398 1352 C 300 1318, 60 1322, 26 1392 C -2 1452, 160 1474, 268 1468 C 400 1462, 476 1424, 430 1376 C 396 1342, 250 1336, 176 1346'); LEN = Math.ceil(ring.getTotalLength());
+    quiz.innerHTML = NOTES.map(([n], i) => `<div class="q" style="left:${i % 2 ? 540 : 0}px;top:${i < 2 ? 4 : 92}px"><b>${i + 1}</b>${n}</div>`).join('');
+    // the captures are 390 CSS px wide at 3x: the bean's name and its origins, then the tasting note
+    let y = 480;
+    [[546, 240], [962, 180]].forEach(([from, h], i) => {
+      const k = 860 / 374, c = cards[i], H = Math.round(h * k);
+      c.style.top = y + 'px'; c.style.height = H + 'px'; y += H + 28;
+      Object.assign($('img', c).style, { width: 390 * k + 'px', left: -8 * k + 'px', top: -from * k + 'px' });
+    });
+    for (const n of ['origin-0', 'origin-1', 'origin-2', 'origin-3', 'origin-4', 'taste-0', 'taste-1', 'taste-2', 'taste-3', 'taste-4', 'taste-5', 'taste-6']) { IMG[n] = new Image(); IMG[n].src = `${A}${n}.png`; }
+    makeGrain();
+    const text = $('#stage').textContent + JSON.stringify([TOP, STEPS, BLEND, NOTES]) + '0123456789.→·—%/…';
+    const loads = [];
+    for (const w of [580, 640, 650, 680, 720, 740, 760, 800, 820]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    loads.push(document.fonts.load('500 40px "IBM Plex Mono"', text), document.fonts.load('400 40px "Nanum Pen Script"', text));
+    const pics = ['assets/pov7/label.jpg'].map((s) => { const im = new Image(); im.src = s; return im; });
+    await Promise.all(loads);
+    await document.fonts.ready;
+    await Promise.all([...$$('#stage img').filter((im) => im.src), ...Object.values(IMG), ...pics].map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek };
+  window.REEL.ready = ready();
+
+  if (!RENDER) {
+    const fit = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>
