@@ -278,16 +278,11 @@ for _s in SEGMENTS_POV5:
 # the reel and three of them stand on top of each other: strips of 1080x632 at y = 0, 644 and 1288, one of them changing at a time.
 # IMG_6801 arrived squeezed to 960x540 at 0.76 Mbit/s: a strip enlarges it by 1.2, a full-height crop would by 3.6. IMG_6802 (at 400) is
 # the 1920x1080 HDR original; its panel is as tall as two strips.
-# The background is the last 44 s of "[City Pop] the Flickering Lights", which speeds up on the way: at and to are bars, turned into
-# seconds by the measured beats in audio/beats-citypop.json. The tamper's click (139.525) falls on the middle of bar 7, where the drums
-# rest. The scale stops at 0:51 and 31.0 g (readable in IMG_6802).
-_beats6 = json.load(open(os.path.join(REELS, 'audio', 'beats-citypop.json')))['beats']
-
-
+# The background is the last 16 bars of "Daily Coffee" (92.00 BPM); at and to are its bars. The tamper's click (139.525) falls on the
+# third beat of bar 7, right after the snare the track leaves out before the chorus. The scale stops at 0:51 and 31.0 g (readable in IMG_6802).
 def bar6(b):
-    """Reel seconds of a bar (four beats, fractions allowed) of the city pop track."""
-    i = min(int(b * 4), len(_beats6) - 2)
-    return _beats6[i] + (b * 4 - i) * (_beats6[i + 1] - _beats6[i])
+    """Reel seconds of a bar of the background track."""
+    return b * 240 / 92
 
 
 STRIP6, PANEL6 = (1080, 632), (1080, 1276)
@@ -296,28 +291,31 @@ SEGMENTS_POV6 = [
     dict(id='t1', strip=0, what='the machine at work: a shot running into the glass on its scale', at=0, to=3.5, a=186.0, lock=190.0, crop=WIDE6),
     dict(id='t2', strip=1, what='the counter: scales, tools on the mat, the portafilter', at=0, to=4, a=74.2, still=[74.2, 74.47], lock=74.34,
          crop=(20, 0, 920), size=(1134, 664)),
-    dict(id='k1', strip=2, what='the latte, just poured', at=0, to=1, a=409.7, b=411.5, crop=(60, 20, 1800), smooth=24),
-    dict(id='t3', strip=2, what='the grinder running, grounds falling into the dosing cup', at=1, to=4.5, a=82.3, b=88.2, lock=86.0, crop=WIDE6),
-    dict(id='r1', strip=0, what='the bag held up: name and tasting notes', at=3.5, to=5, a=2.5, b=5.45, crop=WIDE6),
+    dict(id='k1', strip=2, what='the latte, just poured', at=0, to=1, a=409.7, b=411.6, crop=(60, 20, 1800), smooth=24),
+    dict(id='t3', strip=2, what='the grinder running, grounds falling into the dosing cup', at=1, to=4.5, a=82.0, b=88.5, lock=86.0, crop=WIDE6),
+    dict(id='r1', strip=0, what='the bag held up: name and tasting notes', at=3.5, to=5, a=2.5, b=5.45, flow=True, crop=WIDE6),
     dict(id='r2', strip=1, what='beans into the cup on the scale', at=4, to=5.5, a=43.2, crop=WIDE6),
     dict(id='r3', strip=2, what='beans into the hopper', at=4.5, to=6, a=55.45, crop=WIDE6),
     dict(id='r4', strip=0, what='the dosing cup turned over on the portafilter, lifted', at=5, to=6.5, a=110.95, crop=WIDE6),
-    dict(id='r5', strip=1, what='WDT', at=5.5, to=8, a=121.2, b=126.4, crop=WIDE6),
-    dict(id='r6', strip=2, what='the distributor turned, lifted', at=6, to=8.5, a=132.5, b=137.5, crop=RIGHT6),
+    dict(id='r5', strip=1, what='WDT', at=5.5, to=8, a=121.2, b=127.2, flow=True, crop=WIDE6),
+    dict(id='r6', strip=2, what='the distributor turned, lifted', at=6, to=8.5, a=132.5, b=137.3, flow=True, crop=RIGHT6),
     dict(id='r7', strip=0, what='tamping, whole: the tamper in, pressed, its click (139.525), lifted, the puck', at=6.5, to=9.5,
-         a=139.525 - bar6(7.5) + bar6(6.5), crop=RIGHT6),
-    dict(id='r8', strip=1, what='the portafilter into the group head, the glass on its scale', at=8, to=11, a=146.45, crop=WIDE6),
-    dict(id='r9', strip=2, what='the first drops', at=8.5, to=12, a=168.4, b=175.0, crop=WIDE6),
-    dict(id='r10', strip=0, what='the shot lifted up to look at its crema', at=9.5, to=11, a=223.2, crop=WIDE6),
-    dict(id='m1', strip=0, what='milk into the mug', at=11, to=12.75, a=400.5, crop=(1010, 20, 880), size=PANEL6),
-    dict(id='m2', strip=0, what='the shot poured into the milk, the latte', at=12.75, to=16, a=404.75, crop=(800, 20, 880), size=PANEL6),
-    dict(id='r11', strip=2, what='the scale after the shot: 0:51 and 31.0 g', at=12, to=15, a=400.45, b=403.5, lock=402.0, crop=(330, 470, 900)),
-    dict(id='r12', strip=2, what='the counter once more: the tools', at=15, to=16, a=74.2, still=[74.2, 74.47], lock=74.34, crop=(20, 0, 920), size=(1134, 664)),
+         # real time while it is the strip to look at, then slower, to end before the camera swings to the machine (143.9)
+         tmap=[[0, 139.525 - bar6(1), 1.0], [bar6(1.5), 139.525 + bar6(0.5), 1.0], [bar6(3), 143.75, 0.5]], flow=True, crop=RIGHT6),
+    dict(id='r8', strip=1, what='the portafilter into the group head, the glass on its scale', at=8, to=10.5, a=146.45, crop=WIDE6),
+    dict(id='r9', strip=2, what='the first drops', at=8.5, to=11, a=168.4, crop=WIDE6),
+    dict(id='r10', strip=0, what='the shot lifted up to look at its crema', at=9.5, to=10.5, a=223.2, crop=WIDE6),
+    dict(id='m1', strip=0, what='milk into the mug', at=10.5, to=11.5, a=400.7, crop=(1010, 20, 880), size=PANEL6),
+    dict(id='m2', strip=0, what='the shot poured into the milk, the latte', at=11.5, to=14, a=405.1, b=411.6, crop=(800, 20, 880), size=PANEL6),
+    dict(id='r11', strip=2, what='the scale after the shot: 0:51 and 31.0 g', at=11, to=13, a=400.45, b=403.5, lock=402.0, crop=(330, 470, 900)),
+    dict(id='r12', strip=2, what='the counter once more: the tools', at=13, to=14, a=74.2, still=[74.2, 74.47], lock=74.34, crop=(20, 0, 920), size=(1134, 664)),
 ]
 for _s in SEGMENTS_POV6:
     _s['at'], _s['len'] = bar6(_s['at']), bar6(_s['to']) - bar6(_s['at'])
     if 'still' in _s:
         _s['b'] = _s['still'][1]
+    elif 'tmap' in _s:
+        _s['a'], _s['b'] = _s['tmap'][0][1], _s['tmap'][-1][1]
     elif 'b' in _s:                                  # an even speed from a to b
         _v = (_s['b'] - _s['a']) / _s['len']
         _s['tmap'] = [[0, _s['a'], _v], [_s['len'], _s['b'], _v]]
@@ -374,6 +372,20 @@ def src_time(seg, t):
             h00, h10, h01, h11 = 2*u**3 - 3*u**2 + 1, u**3 - 2*u**2 + u, -2*u**3 + 3*u**2, u**3 - u**2
             return h00 * s0 + h10 * d * v0 + h01 * s1 + h11 * d * v1
     return tm[-1][1]
+
+
+def moved(near, other, u, dst):
+    """A slowed cut without repeated frames: the nearest frame, moved the fraction u (up to a half) of the way to its neighbour."""
+    import cv2
+    import numpy as np
+    a, b = cv2.imread(near), cv2.imread(other)
+    H, W = a.shape[:2]
+    small = [cv2.cvtColor(cv2.resize(q, (W // 2, H // 2), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY) for q in (a, b)]
+    f = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(*small, None)
+    f = cv2.GaussianBlur(cv2.resize(f, (W, H)) * 2, (0, 0), 6)
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    out = cv2.remap(a, x - u * f[..., 0], y - u * f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    cv2.imwrite(dst, out, [cv2.IMWRITE_JPEG_QUALITY, 96])
 
 
 def out_len(seg):
@@ -521,8 +533,12 @@ def cut(parts, seg, OUT, cfg):
         picked = []
         for k in range(n):
             s = src_time(seg, k / FPS)
-            i = min(len(have) - 1, max(0, round((s - off - start) * FPS)))
-            shutil.copyfile(os.path.join(frames, have[i]), os.path.join(dst, f'{k:04d}.jpg'))
+            x = min(len(have) - 1, max(0, (s - off - start) * FPS))
+            i, to = round(x), os.path.join(dst, f'{k:04d}.jpg')
+            if seg.get('flow') and abs(x - i) > 0.08:
+                moved(os.path.join(frames, have[i]), os.path.join(frames, have[i + (1 if x > i else -1)]), abs(x - i), to)
+            else:
+                shutil.copyfile(os.path.join(frames, have[i]), to)
             picked.append(round(s, 3))
     if seg.get('soften'):
         W, H = cfg.get('size', (1080, 1920))

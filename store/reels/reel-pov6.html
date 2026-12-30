@@ -136,17 +136,16 @@
   const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
 
   // ---------- timeline (s) ----------
-  // Everything sits on the measured beats of the background track (audio/beats-citypop.json; it speeds up on the way).
+  // Everything sits on the beats of the background track (92 BPM).
   // cuts.json (pov-cut.py --set=pov6) says which cut stands on which strip from which frame.
-  let BEATS = [0, 1];
-  const beat = (n) => { const i = clamp(Math.floor(n), 0, BEATS.length - 2); return BEATS[i] + (n - i) * (BEATS[i + 1] - BEATS[i]); };
-  const LAST = 60, APP = 64, END = 76, DURATION = 44.2;      // beats of the last line, the app, the end card; seconds
+  const beat = (n) => n * 60 / 92;
+  const LAST = 52, APP = 56, END = 64, DURATION = 44.8;      // beats of the last line, the app, the end card; seconds
   let CUTS = [];
   const LABELS = {
     r1: '<span class="t">오늘의 원두</span>하날레이 문 블렌드<span class="u">로스티드 피칸 · 블랙티<br>크리미 · 흑당</span>',
     r2: '원두 계량', r3: '호퍼에 붓고 분쇄<span class="u">스타시커 E55</span>', r4: '도징', r5: 'WDT로 뭉친 가루 풀기', r6: '레벨링',
     r7: [[0, '탬핑'], [139.525, '탬핑, 딸깍']], r8: [[0, '포터필터 장착'], [150.45, '저울 위에 잔']], r9: '추출 시작<span class="u">가찌아 클래식 프로</span>', r10: '크레마 확인',
-    m1: '우유 먼저', m2: [[0, '그 위에 샷'], [409.0, '']], r11: '51초 · 31.0g',
+    m1: '우유 먼저', m2: [[0, '그 위에 샷'], [408.9, '']], r11: '51초 · 31.0g',
   };
   // the ten tools: beat, name, the label's left and middle, the dot on the tool (pixels of the cut's own picture),
   // and what it is when the name is a product's (the machine and the grinder: the user asked for them)
@@ -213,12 +212,12 @@
     // ---- the app ----
     {
       const out = 1 - P(t, beat(END) - 0.04, beat(END) + 0.14, E.io), t0 = beat(APP);
-      const k = P(t, t0 + 0.1, t0 + 0.45), k2 = P(t, beat(APP + 7), beat(APP + 7) + 0.4);
+      const k = P(t, t0 + 0.1, t0 + 0.45), k2 = P(t, beat(APP + 4), beat(APP + 4) + 0.4);
       show(appH, k * out, `translateY(${lerp(22, 0, k)}px)`);
       show(appU, k2 * out, `translateY(${lerp(16, 0, k2)}px)`);
-      cards.forEach((c, i) => { const a = i ? beat(APP + [0, 3, 5, 9][i]) : t0 + 0.16, q = P(t, a, a + 0.36); show(c, q * out, `translateY(${lerp(28, 0, q)}px)`); });
+      cards.forEach((c, i) => { const a = i ? beat(APP + [0, 2, 3, 6][i]) : t0 + 0.16, q = P(t, a, a + 0.36); show(c, q * out, `translateY(${lerp(28, 0, q)}px)`); });
       // the bean's name goes in a syllable at a time, on the captures of the real form
-      const n = clamp(Math.floor((t - t0 - 0.45) / 0.11), 0, TYPED.length - 1), im = $('img', cards[0]);
+      const n = clamp(Math.floor((t - t0 - 0.45) / 0.09), 0, TYPED.length - 1), im = $('img', cards[0]);
       if (im.src !== TYPED[n].src) im.src = TYPED[n].src;
       if (t >= t0) wait.push(im);
     }
@@ -266,7 +265,6 @@
   async function ready() {
     CUTS = Object.values(await (await fetch(F + 'cuts.json')).json());
     for (const c of CUTS) c.times = c.times_src || Array.from({ length: c.frames }, (_, k) => c.src[0] + (c.src[1] - c.src[0]) * (c.frames > 1 ? k / (c.frames - 1) : 0));
-    BEATS = (await (await fetch('audio/beats-citypop.json')).json()).beats;
     // the captures are 390 CSS px wide at 3x; each card shows one row of them, the last one the save button alone
     const rows = [[340, 74], [596, 76], [878, 72], [1208.6, 54, 33, 324]];           // top, height (left, width) in CSS px
     let y = 492;

@@ -1,7 +1,7 @@
 {
  "video": "out/reel-pov6-silent.mp4",
  "out": "out/note-my-coffee-reel-pov6.mp4",
- "duration": 44.2,
+ "duration": 44.8,
  "master": {
   "lufs": -13.6,
   "tp": -2.6,
@@ -9,8 +9,8 @@
  },
  "note": "13편 나의 홈카페 소개. 현장음(pov6-src = 사용자 클립 IMG_6801 · IMG_6802의 오디오, scripts/pov-cut.py --set=pov6 --audio, 커밋하지 않음)은 지금 밝은 칸(방금 바뀐 칸)의 원본 구간.",
  "bgm": {
-  "src": "bgm-citypop",
-  "from": 35.936,
+  "src": "bgm-dailycoffee",
+  "from": 70.458,
   "level": -20,
   "fadeIn": 0.004,
   "fadeOut": 0.5,
@@ -18,28 +18,21 @@
   "duckThreshold": -34,
   "spans": [
    {
-    "from": 16.026,
-    "to": 16.646,
+    "from": 19.145,
+    "to": 19.815,
     "gain": -12,
     "ramp": 0.12,
-    "note": "탬퍼의 딸깍을 위해 화음을 낮춤. 드럼은 이 마디에서 원래 쉬고, 바로 뒤에 필인이 들어온다"
-   },
-   {
-    "from": 34.353,
-    "to": 45.2,
-    "gain": -1.5,
-    "ramp": 0.1,
-    "note": "앱 · 엔드카드: 곡이 뒤로 갈수록 커져서 앞부분과 고르게"
+    "note": "탬퍼의 딸깍을 위해 음악을 낮춤. 이 마디는 후렴 직전이라 바로 앞 박의 스네어가 원래 빠져 있다"
    }
   ],
-  "note": "MellowBeansMusic \"[City Pop] the Flickering Lights\"(Pixabay)의 마지막 44초 그대로. 빠르기가 108에서 116 BPM으로 조금씩 빨라져서 화면이 잰 박(audio/beats-citypop.json)을 따라간다. 영상 0초 = 곡 35.936초(크래시 직전), 드럼이 쉬는 두 마디에 탬핑의 딸깍(7마디)과 완성된 라떼(15마디), 끝은 곡의 진짜 마지막 음."
+  "note": "FASSounds \"Daily Coffee\"(Pixabay, 92 BPM)의 마지막 16마디와 여운 그대로. 영상 0초 = 곡 70.458초(드럼이 다시 들어오는 첫 박 직전), 후렴은 8마디(포터필터 장착)에, 마지막 화음은 16마디(엔드카드)에."
  },
  "cues": [
   {
    "src": "pov6-src",
    "at": 0,
    "from": 186.0,
-   "dur": 6.6616,
+   "dur": 7.8261,
    "level": -33,
    "fadeIn": 0.03,
    "fadeOut": 0.12,
@@ -51,7 +44,7 @@
    "src": "pov6-src",
    "at": 0,
    "from": 409.7,
-   "dur": 2.2337,
+   "dur": 2.6087,
    "level": -30,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -61,9 +54,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 6.6616,
+   "at": 7.8261,
    "from": 85.3,
-   "dur": 1.1011,
+   "dur": 1.3043,
    "level": -24,
    "fadeIn": 0.06,
    "fadeOut": 0.1,
@@ -73,9 +66,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 7.7627,
+   "at": 9.1304,
    "from": 2.5,
-   "dur": 1.0979,
+   "dur": 1.3043,
    "level": -25,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -85,9 +78,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 8.8606,
+   "at": 10.4348,
    "from": 43.2,
-   "dur": 1.0945,
+   "dur": 1.3043,
    "level": -19,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -97,9 +90,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 9.9551,
+   "at": 11.7391,
    "from": 55.45,
-   "dur": 1.0909,
+   "dur": 1.3043,
    "level": -18,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -109,9 +102,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 11.046,
+   "at": 13.0435,
    "from": 110.95,
-   "dur": 1.0871,
+   "dur": 1.3043,
    "level": -20,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -121,9 +114,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 12.1331,
+   "at": 14.3478,
    "from": 121.2,
-   "dur": 1.0834,
+   "dur": 1.3043,
    "level": -25,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -133,9 +126,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 13.2165,
+   "at": 15.6522,
    "from": 132.5,
-   "dur": 1.0797,
+   "dur": 1.3043,
    "level": -23,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -145,21 +138,21 @@
   },
   {
    "src": "pov6-src",
-   "at": 14.2962,
-   "from": 137.376,
-   "dur": 3.2196,
+   "at": 16.9565,
+   "from": 136.916,
+   "dur": 3.913,
    "level": -13,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
    "highpass": 150,
    "lowpass": 14000,
-   "note": "탬핑: 딸깍(원본 139.525초)이 7.5마디, 드럼이 쉬는 마디 한가운데"
+   "note": "탬핑: 딸깍(원본 139.525초)이 7.5마디, 후렴 직전 마디의 셋째 박"
   },
   {
    "src": "pov6-src",
-   "at": 17.5158,
+   "at": 20.8696,
    "from": 146.45,
-   "dur": 1.0677,
+   "dur": 1.3043,
    "level": -20,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -169,9 +162,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 18.5835,
+   "at": 22.1739,
    "from": 168.4,
-   "dur": 2.1292,
+   "dur": 2.6087,
    "level": -24,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -181,9 +174,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 20.7127,
+   "at": 24.7826,
    "from": 223.2,
-   "dur": 3.1828,
+   "dur": 2.6087,
    "level": -30,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -193,9 +186,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 23.8955,
-   "from": 400.5,
-   "dur": 3.7003,
+   "at": 27.3913,
+   "from": 400.7,
+   "dur": 2.6087,
    "level": -24,
    "fadeIn": 0.03,
    "fadeOut": 0.06,
@@ -205,9 +198,9 @@
   },
   {
    "src": "pov6-src",
-   "at": 27.5958,
-   "from": 404.75,
-   "dur": 6.8075,
+   "at": 30.0,
+   "from": 405.1,
+   "dur": 6.5217,
    "level": -24,
    "fadeIn": 0.03,
    "fadeOut": 0.25,
