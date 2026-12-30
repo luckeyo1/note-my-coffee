@@ -50,6 +50,9 @@
   .tag { height: 64px; padding: 0 24px 0 8px; border-radius: 32px; font-size: 38px; line-height: 62px; font-weight: 740; letter-spacing: -0.03em; }
   .tag b { display: inline-block; width: 48px; height: 48px; margin-right: 12px; border-radius: 50%; background: var(--clay); color: var(--cream);
     font-size: 30px; line-height: 48px; font-weight: 800; letter-spacing: -0.04em; text-align: center; vertical-align: 2px; }
+  .tag.two { display: flex; align-items: center; height: 94px; border-radius: 34px; line-height: 1.16; }
+  .tag.two b { flex: none; margin-left: 4px; }
+  .tag.two i { display: block; font-style: normal; font-size: 27px; font-weight: 640; letter-spacing: -0.02em; color: #6F6153; }
 
   /* the title on the first bar, and the last line over the latte */
   .card { left: 0; right: 0; text-align: center; }
@@ -139,15 +142,16 @@
   let CUTS = [];
   const LABELS = {
     r1: '<span class="t">오늘의 원두</span>하날레이 문 블렌드<span class="u">로스티드 피칸 · 블랙티<br>크리미 · 흑당</span>',
-    r2: '원두 계량', r3: '호퍼에 붓고 분쇄', r4: '도징', r5: 'WDT로 뭉친 가루 풀기', r6: '레벨링',
-    r7: [[0, '탬핑'], [139.525, '탬핑, 딸깍']], r8: [[0, '포터필터 장착'], [150.45, '저울 위에 잔']], r9: '추출 시작', r10: '크레마 확인',
+    r2: '원두 계량', r3: '호퍼에 붓고 분쇄<span class="u">스타시커 E55</span>', r4: '도징', r5: 'WDT로 뭉친 가루 풀기', r6: '레벨링',
+    r7: [[0, '탬핑'], [139.525, '탬핑, 딸깍']], r8: [[0, '포터필터 장착'], [150.45, '저울 위에 잔']], r9: '추출 시작<span class="u">가찌아 클래식 프로</span>', r10: '크레마 확인',
     m1: '우유 먼저', m2: [[0, '그 위에 샷'], [409.0, '']], r11: '51초 · 31.0g',
   };
-  // the ten tools: beat, name, the label's left and middle, the dot on the tool (pixels of the cut's own picture)
+  // the ten tools: beat, name, the label's left and middle, the dot on the tool (pixels of the cut's own picture),
+  // and what it is when the name is a product's (the machine and the grinder: the user asked for them)
   const TAGS = {
-    t1: [[4, '에스프레소 머신', 34, 268, 404, 244], [5, '포터필터', 150, 430, 470, 420], [6, '샷잔', 716, 300, 580, 306], [7, '샷 저울', 716, 392, 590, 348]],
+    t1: [[4, '가찌아 클래식 프로', 34, 274, 470, 226, '에스프레소 머신'], [5, '포터필터', 150, 430, 470, 420], [6, '샷잔', 716, 300, 580, 306], [7, '샷 저울', 716, 392, 590, 348]],
     t2: [[8, '원두 저울', 232, 574, 562, 480], [9, 'WDT 툴', 540, 276, 812, 392], [10, '레벨러', 716, 190, 912, 400], [11, '탬퍼', 900, 276, 1022, 408]],
-    t3: [[12, '그라인더', 520, 110, 836, 122], [13, '도징컵', 520, 204, 812, 292]],
+    t3: [[12, '스타시커 E55', 500, 96, 836, 122, '그라인더'], [13, '도징컵', 520, 204, 812, 292]],
   };
   // the strip to look at: from beat on (the others are dimmed); -1 = all
   const FOCUS = [[0, -1], [4, 0], [8, 1], [12, 2]];
@@ -193,7 +197,7 @@
           s.tags.dataset.k = c.id;
           const T = TAGS[c.id] || [];
           s.tags.innerHTML = T.length ? '<svg>' + T.map(([, , x, y, dx, dy]) => `<g><line x1="${x + 40}" y1="${y}" x2="${dx}" y2="${dy}"/><circle cx="${dx}" cy="${dy}" r="11"/></g>`).join('') + '</svg>'
-            + T.map(([b, name, x, y]) => `<div class="abs pill tag" style="left:${x}px;top:${y - 32}px"><b>${b - 3}</b>${name}</div>`).join('') : '';
+            + T.map(([b, name, x, y, , , kind]) => `<div class="abs pill tag${kind ? ' two' : ''}" style="left:${x}px;top:${y - (kind ? 47 : 32)}px"><b>${b - 3}</b><span>${name}${kind ? `<i>${kind}</i>` : ''}</span></div>`).join('') : '';
         }
         (TAGS[c.id] || []).forEach(([b], j) => {
           const q = P(t, b * BEAT - 0.02, b * BEAT + 0.16);
@@ -273,7 +277,7 @@
     makeGrain();
     const text = $('#stage').textContent + JSON.stringify(LABELS) + JSON.stringify(TAGS) + '0123456789.→·—';
     const loads = [];
-    for (const w of [560, 620, 650, 660, 700, 720, 740, 760, 800, 820]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [560, 620, 640, 650, 660, 700, 720, 740, 760, 800, 820]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
     for (const w of [500, 600]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
     await Promise.all(loads);
     await document.fonts.ready;
