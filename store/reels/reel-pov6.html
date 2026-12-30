@@ -105,6 +105,7 @@
   <div id="c0" class="abs shot will"><img alt=""></div>
   <div id="c1" class="abs shot will"><img alt="" src="assets/shots-pov6/console-tall.png"></div>
   <div id="c2" class="abs shot will"><img alt="" src="assets/shots-pov6/console-tall.png"></div>
+  <div id="c3" class="abs shot will"><img alt="" src="assets/shots-pov6/console-tall.png"></div>
 
   <div id="end-by" class="abs will">우리 집 카페에도, 레시피 노트 하나</div>
   <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
@@ -135,10 +136,11 @@
   const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
 
   // ---------- timeline (s) ----------
-  // Everything sits on the beats of the background track (95 BPM). A strip changes every half bar; cuts.json (pov-cut.py --set=pov6)
-  // says which cut stands on which strip from which frame.
-  const BEAT = 60 / 95, BAR = 4 * BEAT;
-  const APP = 14 * BAR, END = 15.75 * BAR, DURATION = 17 * BAR + 1.1;
+  // Everything sits on the measured beats of the background track (audio/beats-citypop.json; it speeds up on the way).
+  // cuts.json (pov-cut.py --set=pov6) says which cut stands on which strip from which frame.
+  let BEATS = [0, 1];
+  const beat = (n) => { const i = clamp(Math.floor(n), 0, BEATS.length - 2); return BEATS[i] + (n - i) * (BEATS[i + 1] - BEATS[i]); };
+  const LAST = 60, APP = 64, END = 76, DURATION = 44.2;      // beats of the last line, the app, the end card; seconds
   let CUTS = [];
   const LABELS = {
     r1: '<span class="t">오늘의 원두</span>하날레이 문 블렌드<span class="u">로스티드 피칸 · 블랙티<br>크리미 · 흑당</span>',
@@ -153,12 +155,12 @@
     t2: [[8, '원두 저울', 232, 574, 562, 480], [9, 'WDT 툴', 540, 276, 812, 392], [10, '레벨러', 716, 190, 912, 400], [11, '탬퍼', 900, 276, 1022, 408]],
     t3: [[12, '스타시커 E55', 500, 96, 836, 122, '그라인더'], [13, '도징컵', 520, 204, 812, 292]],
   };
-  // the strip to look at: from beat on (the others are dimmed); -1 = all
-  const FOCUS = [[0, -1], [4, 0], [8, 1], [12, 2]];
+  // the strip to look at: from beat on (the others are dimmed); -1 = all. From the bag on (STEPS) it is the one that has just changed.
+  const FOCUS = [[0, -1], [4, 0], [8, 1], [12, 2]], STEPS = 14;
 
   const win = $('#win'), grain = $('#grain'), hook = $('#hook'), last = $('#last');
   const S = [0, 1, 2].map((i) => { const el = $('#s' + i); return { el, mv: $('.mv', el), ft: $('.ft', el), dim: $('.dim', el), lab: $('.lab', el), tags: $('.tags', el) }; });
-  const appH = $('#app-h'), appU = $('#app-u'), cards = [$('#c0'), $('#c1'), $('#c2')];
+  const appH = $('#app-h'), appU = $('#app-u'), cards = [$('#c0'), $('#c1'), $('#c2'), $('#c3')];
   const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
   const endSmall = $('#end-small'), endUrl = $('#end-url'), endBy = $('#end-by');
   const pad4 = (n) => String(n).padStart(4, '0');
@@ -166,13 +168,13 @@
 
   async function seek(t) {
     const f = Math.round(t * FPS), wait = [];
-    const foot = 1 - P(t, APP, APP + 0.24, E.io);
+    const foot = 1 - P(t, beat(APP), beat(APP) + 0.24, E.io);
     show(win, foot);
     if (foot > 0) {
       grain.style.backgroundPosition = `${(f * 7919) % 512}px ${(f * 104729) % 512}px`;
       const now = [0, 1, 2].map((i) => CUTS.filter((c) => c.strip === i && c.start <= f).pop());
       // whose turn it is, and the moment it began
-      const turns = [...FOCUS.map(([b, i]) => [Math.round(b * BEAT * FPS), i]), ...CUTS.filter((c) => c.start >= 16 * BEAT * FPS - 1).map((c) => [c.start, c.strip])]
+      const turns = [...FOCUS.map(([b, i]) => [Math.round(beat(b) * FPS), i]), ...CUTS.filter((c) => c.start >= beat(STEPS) * FPS - 1).map((c) => [c.start, c.strip])]
         .sort((a, b) => a[0] - b[0]).filter(([a]) => a <= f);
       const cur = turns[turns.length - 1], prev = turns[turns.length - 2] || cur;
       const lit = (turn, i) => (turn[1] < 0 || turn[1] === i ? 0 : 0.36);
@@ -183,8 +185,8 @@
         const c = now[i], k = clamp(f - c.start, 0, c.frames - 1), src = `${F}${c.id}/${pad4(k)}.jpg`, srcT = c.times[k];
         if (!s.ft.src.endsWith(src)) { s.ft.src = src; }
         wait.push(s.ft);
-        // the counter is one averaged picture: a slow drift, 40 px over its five bars
-        s.mv.style.transform = c.id === 't2' ? `translate(${lerp(-8, -46, t / (5 * BAR))}px, -16px)` : 'none';
+        // the counter is one averaged picture: a slow drift, 38 px while it stands
+        s.mv.style.transform = c.frames === 1 ? `translate(${lerp(-8, -46, clamp((f - c.start) / (c.until - c.start)))}px, -16px)` : 'none';
         // in the second half both the pour and the scale are worth looking at
         const d = panel ? 0 : lerp(lit(prev, i), lit(cur, i), P(f, cur[0], cur[0] + 6, E.io));
         s.dim.style.opacity = d;
@@ -200,30 +202,30 @@
             + T.map(([b, name, x, y, , , kind]) => `<div class="abs pill tag${kind ? ' two' : ''}" style="left:${x}px;top:${y - (kind ? 47 : 32)}px"><b>${b - 3}</b><span>${name}${kind ? `<i>${kind}</i>` : ''}</span></div>`).join('') : '';
         }
         (TAGS[c.id] || []).forEach(([b], j) => {
-          const q = P(t, b * BEAT - 0.02, b * BEAT + 0.16);
+          const q = P(t, beat(b) - 0.02, beat(b) + 0.16);
           show($$('.tag', s.tags)[j], q); show($$('g', s.tags)[j], q);
         });
       });
-      show(hook, 1 - P(t, BAR - 0.1, BAR + 0.06, E.io));
-      show(last, P(t, 13 * BAR - 0.02, 13 * BAR + 0.2));
+      show(hook, 1 - P(t, beat(4) - 0.1, beat(4) + 0.06, E.io));
+      show(last, P(t, beat(LAST) - 0.02, beat(LAST) + 0.2));
     }
 
     // ---- the app ----
     {
-      const out = 1 - P(t, END - 0.04, END + 0.14, E.io);
-      const k = P(t, APP + 0.1, APP + 0.45), k2 = P(t, APP + 4 * BEAT, APP + 4 * BEAT + 0.4);
+      const out = 1 - P(t, beat(END) - 0.04, beat(END) + 0.14, E.io), t0 = beat(APP);
+      const k = P(t, t0 + 0.1, t0 + 0.45), k2 = P(t, beat(APP + 7), beat(APP + 7) + 0.4);
       show(appH, k * out, `translateY(${lerp(22, 0, k)}px)`);
       show(appU, k2 * out, `translateY(${lerp(16, 0, k2)}px)`);
-      cards.forEach((c, i) => { const a = APP + (i ? (i + 1) * BEAT : 0.16), q = P(t, a, a + 0.36); show(c, q * out, `translateY(${lerp(28, 0, q)}px)`); });
+      cards.forEach((c, i) => { const a = i ? beat(APP + [0, 3, 5, 9][i]) : t0 + 0.16, q = P(t, a, a + 0.36); show(c, q * out, `translateY(${lerp(28, 0, q)}px)`); });
       // the bean's name goes in a syllable at a time, on the captures of the real form
-      const n = clamp(Math.floor((t - APP - 0.45) / 0.09), 0, TYPED.length - 1), im = $('img', cards[0]);
+      const n = clamp(Math.floor((t - t0 - 0.45) / 0.11), 0, TYPED.length - 1), im = $('img', cards[0]);
       if (im.src !== TYPED[n].src) im.src = TYPED[n].src;
-      if (t >= APP) wait.push(im);
+      if (t >= t0) wait.push(im);
     }
 
     // ---- end card ----
     {
-      const t0 = END + 0.1;
+      const t0 = beat(END) + 0.1;
       const kl = P(t, t0, t0 + 0.45);
       show(endLogo, kl, `translateY(${lerp(24, 0, kl)}px)`);
       show(endBy, kl, `translateY(${lerp(24, 0, kl)}px)`);
@@ -264,13 +266,14 @@
   async function ready() {
     CUTS = Object.values(await (await fetch(F + 'cuts.json')).json());
     for (const c of CUTS) c.times = c.times_src || Array.from({ length: c.frames }, (_, k) => c.src[0] + (c.src[1] - c.src[0]) * (c.frames > 1 ? k / (c.frames - 1) : 0));
-    // the captures are 390 CSS px wide at 3x; each card shows one row of them
-    const rows = [[340, 74], [596, 76], [878, 72]];           // top and height in CSS px
+    BEATS = (await (await fetch('audio/beats-citypop.json')).json()).beats;
+    // the captures are 390 CSS px wide at 3x; each card shows one row of them, the last one the save button alone
+    const rows = [[340, 74], [596, 76], [878, 72], [1208.6, 54, 33, 324]];           // top, height (left, width) in CSS px
     let y = 492;
     cards.forEach((c, i) => {
-      const [top, h] = rows[i], k = 860 / 350;
-      c.style.top = y + 'px'; c.style.height = Math.round(h * k + 40) + 'px'; y += Math.round(h * k + 40) + 26;
-      Object.assign($('img', c).style, { width: 390 * k + 'px', left: -20 * k + 'px', top: 20 - top * k + 'px' });
+      const [top, h, x = 20, w = 350] = rows[i], k = 860 / w, pad = rows[i].length > 2 ? 0 : 20, H = Math.round(h * k + 2 * pad);
+      c.style.top = y + 'px'; c.style.height = H + 'px'; y += H + 26;
+      Object.assign($('img', c).style, { width: 390 * k + 'px', left: -x * k + 'px', top: pad - top * k + 'px' });
     });
     for (let i = 0; i <= 8; i++) { const im = new Image(); im.src = `${A}save-${i}.png`; TYPED.push(im); }
     $('img', cards[0]).src = TYPED[0].src;
