@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reels 8 to 12 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped frame folders (1080x1920).
+"""Reels 8 to 13 (POV vlogs): cut the user's raw espresso clips into stabilized, cropped frame folders (1080x1920).
 
 The footage itself is NOT in the repository (it shows the user's home, and a mirror on the wall
 catches the user's reflection). Only this edit list is. Every crop window below is chosen so that
@@ -18,12 +18,18 @@ Usage (from store/reels):
   python3 scripts/pov-cut.py P1.mp4@0 P2.mp4@77.373 P3.mp4@140.168 P4.mp4@229.267 IMG_3283.mp4@400 --set=pov5 --audio
                                                  # reel 12 (IMG_3282 sent in four pieces, then IMG_3283): full frame -> out/pov5/, assets/audio/pov5-src.wav
 
+  python3 scripts/pov-cut.py IMG_6801.mp4 IMG_6802.mov@400 --set=pov6 --audio
+                                                 # reel 13 (both filmed sideways): 1080x632 strips and one 1080x1276 panel -> out/pov6/, assets/audio/pov6-src.wav
+
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
 A long clip can be given in pieces, FILE@SECOND: the piece starts at that second of the set's source timeline.
 Each segment: src in/out (seconds), crop window x, y, w (h = w * H/W of the set's output size, 16/9), optionally a second x, y to pan to (same w),
 and optionally a time map for a speed ramp: [[out_s, src_s, speed], ...] knots joined by cubic Hermite pieces,
 so the speed changes smoothly (speed = source seconds per output second at that knot).
 A segment with lock=<source second> is not smoothed but locked: every frame is aligned to that one (a tripod shot, see lock_to).
+A segment with still=[from, to] becomes one picture: the locked frames of those source seconds averaged (compression noise averages out).
+A segment with at=<second> sits at that second of the reel instead of after the one before it (reel 13 shows three strips at once).
+A segment with size=(w, h) has its own output size. A clip in HLG (an iPhone's HDR) is brought to SDR first (see HLG).
 A segment with redact=... has one flat patch of the picture (text on a screen) blurred, tracked through the cut (see redact).
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -268,6 +274,44 @@ SEGMENTS_POV5 = [
 for _s in SEGMENTS_POV5:
     _s['b'] = _s['tmap'][-1][1] if 'tmap' in _s else _s['a'] + _s['len']
 
+# Reel 13 (IMG_6801 and IMG_6802, "my home cafe"): both clips were filmed sideways, so the whole width of the frame fills the width of
+# the reel and three of them stand on top of each other: strips of 1080x632 at y = 0, 644 and 1288, one of them changing every half bar.
+# IMG_6801 arrived squeezed to 960x540 at 0.76 Mbit/s: a strip enlarges it by 1.2, a full-height crop would by 3.6. IMG_6802 (at 400) is
+# the 1920x1080 HDR original; its panel is as tall as two strips.
+# The background is the last 17 bars of "Warm And Soft Guitar" (95.00 BPM). at and len are bars. The tamper's click (139.525) falls on
+# the last beat of bar 7. The scale stops at 0:51 and 31.0 g (readable in IMG_6802).
+BAR6 = 4 * 60 / 95
+STRIP6, PANEL6 = (1080, 632), (1080, 1276)
+WIDE6 = (30, 6, 900)
+SEGMENTS_POV6 = [
+    dict(id='t1', strip=0, what='the machine at work: a shot running into the glass on its scale', at=0, len=4.5, a=186.0, lock=192.0, crop=WIDE6),
+    dict(id='t2', strip=1, what='the counter: scales, tools on the mat, the portafilter', at=0, len=5, a=74.2, still=[74.2, 74.47], lock=74.34,
+         crop=(20, 0, 920), size=(1134, 664)),
+    dict(id='k1', strip=2, what='the latte, just poured', at=0, len=1, crop=(60, 20, 1800), smooth=24, tmap=[[0, 409.7, 0.75], [1, 411.6, 0.75]]),
+    dict(id='t3', strip=2, what='the grinder running, grounds falling into the dosing cup', at=1, len=3, lock=86.0, crop=WIDE6, tmap=[[0, 82.3, 0.79], [3, 88.3, 0.79]]),
+    dict(id='r1', strip=2, what='the bag held up: name and tasting notes', at=4, len=1.5, crop=WIDE6, tmap=[[0, 2.5, 0.78], [1.5, 5.45, 0.78]]),
+    dict(id='r2', strip=0, what='beans into the cup on the scale', at=4.5, len=1.5, a=43.2, crop=WIDE6),
+    dict(id='r3', strip=1, what='beans into the hopper', at=5, len=1.5, a=55.45, crop=WIDE6),
+    dict(id='r4', strip=2, what='the dosing cup turned over on the portafilter, lifted', at=5.5, len=1.5, a=110.95, crop=WIDE6),
+    dict(id='r5', strip=0, what='WDT', at=6, len=2, a=121.2, crop=WIDE6),
+    dict(id='r6', strip=1, what='the distributor turned, lifted', at=6.5, len=2, a=132.5, crop=(60, 6, 900)),
+    dict(id='r7', strip=2, what='tamping, whole: the tamper in, pressed, its click (139.525), lifted, the puck', at=7, len=2, a=139.525 - 0.75 * BAR6, crop=(60, 6, 900)),
+    dict(id='r8', strip=0, what='the portafilter into the group head, the glass on its scale', at=8, len=2, a=146.45, crop=WIDE6),
+    dict(id='r9', strip=1, what='the first drops: 0:05 to 0:11 on the scale', at=8.5, len=1.5, a=169.2, crop=WIDE6),
+    dict(id='r10', strip=2, what='the shot lifted up to look at its crema', at=9, len=2.25, a=222.4, crop=WIDE6),
+    dict(id='m1', strip=0, what='milk into the mug', at=10, len=1.25, a=400.7, crop=(1010, 20, 880), size=PANEL6),
+    dict(id='m2', strip=0, what='the shot poured into the milk, the latte', at=11.25, len=2.75, a=404.7, crop=(800, 20, 880), size=PANEL6),
+    dict(id='r11', strip=2, what='the scale after the shot: 0:51 and 31.0 g', at=11.25, len=2.75, lock=402.0, crop=(330, 470, 900), tmap=[[0, 400.45, 0.44], [2.75, 403.5, 0.44]]),
+]
+for _s in SEGMENTS_POV6:
+    _s['len'] *= BAR6
+    _s['at'] *= BAR6
+    if 'tmap' in _s:
+        _s['tmap'] = [[o * BAR6, *k] for o, *k in _s['tmap']]
+        _s['a'], _s['b'] = _s['tmap'][0][1], _s['tmap'][-1][1]
+    else:
+        _s['b'] = _s['still'][1] if 'still' in _s else _s['a'] + _s['len']
+
 # pre: filters on the stabilized 720x1280 frame before the crop; sharpen: after the upscale.
 # Reel 9's clip is a heavily compressed 720p file (about 1.1 Mbit/s): a light denoise takes the block and mosquito noise
 # out before the upscale (so it isn't enlarged with the picture), and a gentler unsharp doesn't bring it back.
@@ -284,7 +328,14 @@ SETS = {
     'pov5': dict(segments=SEGMENTS_POV5, out=os.path.join(REELS, 'out', 'pov5'), audio='pov5-src.wav', size=(1080, 1920),
                  pre=['hqdn3d=1:1:2:2'], sharpen='unsharp=5:5:0.5:5:5:0',
                  grade='eq=contrast=1.03:saturation=1.10:gamma=1.12'),
+    'pov6': dict(segments=SEGMENTS_POV6, out=os.path.join(REELS, 'out', 'pov6'), audio='pov6-src.wav', size=STRIP6,
+                 pre=['hqdn3d=1.2:1.2:3:3'], sharpen='unsharp=5:5:0.45:5:5:0',
+                 grade='eq=contrast=1.04:saturation=1.10:gamma=1.14'),
 }
+
+# HLG (BT.2020) to SDR (BT.709) with a soft shoulder; without it the picture turns flat and greenish.
+HLG = ('zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=400,format=gbrpf32le,zscale=p=bt709,'
+       'tonemap=mobius:param=0.5:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p')
 
 GRADE = ','.join([
     'eq=contrast=1.05:saturation=1.07:gamma=0.98',
@@ -317,7 +368,7 @@ def out_len(seg):
     return seg.get('len') or seg['tmap'][-1][0]     # a time map shorter than 'len' holds its last frame
 
 
-def lock_to(src, start, length, ref_t, tmp):
+def lock_to(src, start, length, ref_t, tmp, tone=None):
     """Write the source frames of [start, start + length) to tmp/l/%05d.png, each warped onto the frame at ref_t (a tripod
     shot). Frame-to-frame motion: corners tracked with optical flow, a similarity transform (shift, turn, scale) per pair
     with RANSAC, so the moving hands don't pull it; chained, then taken relative to the reference frame."""
@@ -326,7 +377,8 @@ def lock_to(src, start, length, ref_t, tmp):
     raw, out = os.path.join(tmp, 'r'), os.path.join(tmp, 'l')
     os.makedirs(raw)
     os.makedirs(out)
-    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}', os.path.join(raw, '%05d.png')])
+    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}', *(['-vf', tone] if tone else []),
+         os.path.join(raw, '%05d.png')])
     names = sorted(os.listdir(raw))
     imgs = [cv2.imread(os.path.join(raw, n)) for n in names]
     h, w = imgs[0].shape[:2]
@@ -375,6 +427,23 @@ def redact(dst, n, spec):
         cv2.imwrite(name(i), (im * (1 - m) + soft * m).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
 
 
+def is_hlg(src):
+    return 'arib-std-b67' in run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer', '-of', 'csv=p=0', src]).stdout
+
+
+def average(seq, k0, k1, tmp):
+    """One picture from the locked frames k0..k1: their mean, written back as a one-frame sequence."""
+    import cv2
+    import numpy as np
+    d = os.path.dirname(seq)
+    names = sorted(os.listdir(d))[k0:k1 + 1]
+    m = np.mean([cv2.imread(os.path.join(d, n)).astype(np.float32) for n in names], axis=0)
+    out = os.path.join(tmp, 'm')
+    os.makedirs(out)
+    cv2.imwrite(os.path.join(out, '00001.png'), np.clip(m + 0.5, 0, 255).astype(np.uint8))
+    return os.path.join(out, '%05d.png')
+
+
 def parts_of(args):
     """One clip, or a clip sent in pieces: FILE@SECOND says where the piece starts on the set's source timeline."""
     out = []
@@ -392,22 +461,27 @@ def cut(parts, seg, OUT, cfg):
     length = seg['b'] - seg['a'] + 2 * pad
     x0, y0, w0 = seg['crop']
     x1, y1 = seg.get('pan', (x0, y0))
+    tone = HLG if is_hlg(src) else None
     with tempfile.TemporaryDirectory() as tmp:
         trf = os.path.join(tmp, 't.trf')
         # 1) motion analysis, 2) smooth the camera path (keep: borders take the previous frame, never black)
         if seg.get('lock'):
             # a locked camera: every frame aligned to the one at this source second, then cut as an image sequence
-            seq = lock_to(src, start, length, seg['lock'] - off, tmp)
+            seq = lock_to(src, start, length, seg['lock'] - off, tmp, tone)
+            if seg.get('still'):
+                seq = average(seq, *(round((t - off - start) * SRC_FPS) for t in seg['still']), tmp)
             inp, stab = ['-framerate', '30000/1001', '-i', seq], []
         else:
             run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}',
                  '-vf', f'vidstabdetect=shakiness=6:accuracy=15:stepsize=4:result={trf}', '-f', 'null', '-'])
             inp = ['-ss', f'{start:.3f}', '-i', src, '-t', f'{length:.3f}']
             stab = [f"vidstabtransform=input={trf}:smoothing={seg.get('smooth', 24)}:crop=keep:optzoom=0:zoom=0:interpol=bicubic"]
+            if tone:
+                stab = [tone, *stab]
         if seg.get('spp'):   # compression blocks smoothed before anything moves them off their grid
             stab = [f"spp=quality=4:qp={seg['spp']}", *stab]
         T = length
-        W, H = cfg.get('size', (1080, 1920))
+        W, H = seg.get('size') or cfg.get('size', (1080, 1920))
         h0 = round(w0 * H / W)
         if seg.get('tilt'):
             # tilt: [[source second, y], ...], the window's top eased (half cosine) from one key to the next. Scaled up first and
@@ -431,7 +505,7 @@ def cut(parts, seg, OUT, cfg):
         dst = os.path.join(OUT, seg['id'])
         shutil.rmtree(dst, ignore_errors=True)
         os.makedirs(dst)
-        n = seg.get('frames') or round(out_len(seg) * FPS)
+        n = 1 if seg.get('still') else seg.get('frames') or round(out_len(seg) * FPS)
         picked = []
         for k in range(n):
             s = src_time(seg, k / FPS)
@@ -453,6 +527,8 @@ def cut(parts, seg, OUT, cfg):
     if seg.get('redact'):
         redact(dst, n, seg['redact'])
     info = dict(id=seg['id'], what=seg['what'], frames=n, dur=round(n / FPS, 4), src=[picked[0], picked[-1]])
+    if 'strip' in seg:
+        info['strip'], info['start'], info['until'] = seg['strip'], seg['f0'], seg['f0'] + seg['frames']      # reel frames
     if seg.get('tmap'):
         info['times_src'] = picked     # source second of every frame (reel 9's on-screen clock reads it through the speed ramp)
     return info
@@ -483,6 +559,8 @@ def main():
     # frame counts from the exact cut boundaries, so beat-length cuts (0.6977 s) don't drift off the grid one rounding at a time
     t = 0.0
     for seg in segments:
+        t = seg.get('at', t)
+        seg['f0'] = round(t * FPS)
         seg['frames'] = round((t + out_len(seg)) * FPS) - round(t * FPS)
         t += out_len(seg)
     index_file = os.path.join(OUT, 'cuts.json')
@@ -495,6 +573,9 @@ def main():
     index = {s['id']: index[s['id']] for s in segments if s['id'] in index}
     at = 0.0
     for v in index.values():   # where each cut starts in the reel
+        if 'start' in v:
+            v['at'], at = round(v['start'] / FPS, 4), max(at, v['until'] / FPS)
+            continue
         v['at'] = round(at, 4)
         at += v['dur']
     json.dump(index, open(index_file, 'w'), ensure_ascii=False, indent=1)

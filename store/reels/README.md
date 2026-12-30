@@ -42,6 +42,9 @@
   한국 카페야, 약간 설명하며". 새 봉투를 뜯어 첫 샷(51.6초 · 32.8g)을 내리고, 마셔 보고, 맛까지 저장해 브루 카드로 남기기까지(IMG_3283으로 끝 세 컷). 위쪽 카드는 순위 · 카페 · 원두 이야기, 아래쪽은 단계 이름, 둘이 함께. 끝에 저장용 명단(한국 카페 13곳).
   배경음은 Pixabay "G-Funk Beat"(95 BPM): 드럼이 쉬는 두 마디에 탬퍼의 딸깍과 브루 카드. 순위 · 카페 정보의 출처는 스토리보드에. 동네 이름이 보이는 화면은 쓰지 않음.
   원본에서 나온 것은 커밋하지 않는다. `reel-pov5.html`, `STORYBOARD-pov5.md`
+- **13편 · 나의 홈카페를 소개합니다**(44초): 가로로 찍은 새 원본 두 개(IMG_6801, IMG_6802)를 "최신 유행하는 나의 홈카페 소개" 형식으로. 가로 화면을 자르지 않고 세 단으로 쌓고,
+  번호 이름표로 도구 열 개를 소개한 뒤 반 마디마다 한 칸씩 다음 단계로 넘어가 라떼 한 잔까지. 저울 값(51초 · 31.0g)을 앱에 적고 끝. 배경음은 Pixabay "Warm And Soft Guitar"(95 BPM)에
+  직접 합성한 킥 · 핑거스냅 · 셰이커를 얹음. 배경음 없는 판도 함께. 원본에서 나온 것은 커밋하지 않는다. `reel-pov6.html`, `STORYBOARD-pov6.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -71,6 +74,7 @@
 | `reel-pov3.html`, `STORYBOARD-pov3.md`, `assets/reel-pov3/`, `audio/cues-pov3.json` | 10편: `pov-cut.py --set=pov3`의 컷 목록(모두 실제 속도, 원본 화면 전체를 1080×1920에(1.54배, 사용자 선택), 캐릭터 타이머 · 포스터를 피한 원본 구간, 멈춘 프레임 없이, 컷 길이는 배경음 140 BPM의 마디) → `out/pov3/`(커밋하지 않음), 같은 캡처 스크립트에 이 샷의 값(27.0초 · 39.5g, 콘솔과 브루 카드만), 현장음 + Pixabay 펑크 큐 시트(`fit-funk.py`로 맞춘 곡) |
 | `reel-pov4.html`, `STORYBOARD-pov4.md`, `scripts/capture-timer.js`, `audio/cues-pov4.json` | 11편: `pov-cut.py --set=pov4`의 컷 목록(98 BPM의 마디 · 반 마디, 원본 화면 전체, 밝힌 색, 동네 이름을 프레임마다 따라가며 가리는 `redact`) → `out/pov4/`(커밋하지 않음), 앱 타이머를 원본과 같은 순간의 값으로 0.1초마다 캡처 → `assets/reel-pov4/`(커밋하지 않음), 현장음 + Pixabay 라틴 힙합 큐 시트 |
 | `reel-pov5.html`, `STORYBOARD-pov5.md`, `audio/cues-pov5.json` | 12편: `pov-cut.py --set=pov5`의 컷 목록(95 BPM의 마디 · 반 마디, 원본 화면 전체, 손이 빠른 컷에만 압축 깨짐을 펴는 `spp`) → `out/pov5/`(커밋하지 않음), 앱 타이머는 `capture-timer.js --set=pov5` → `assets/reel-pov5/`(커밋하지 않음), 현장음 + Pixabay G-Funk Beat 큐 시트 |
+| `reel-pov6.html`, `STORYBOARD-pov6.md`, `audio/cues-pov6.json`, `scripts/fit-warmguitar.py` | 13편: `pov-cut.py --set=pov6`의 컷 목록(가로 띠 1080×632와 두 띠 높이의 판, HDR 원본의 톤 변환, 칸 번호와 시작 프레임) → `out/pov6/`(커밋하지 않음), 앱 화면은 `capture-pov.js` → `assets/shots-pov6/`(커밋하지 않음), 배경음에 타악기를 얹는 스크립트, 현장음 큐 시트 |
 | `scripts/fit-bossa.py` | 9편 배경음: 보사노바의 도입부 3–4마디(D–E)를 한 번 더 연주하게 이어 2마디 길게(탬핑 · 추출을 늘린 만큼), 원곡 9마디가 그대로 엔드카드에 → `assets/audio/bgm-bossa-fit.wav`(커밋하지 않음) |
 | `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
 | `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
@@ -153,6 +157,12 @@ python3 scripts/pov-cut.py 조각1.mp4@0 조각2.mp4@77.373 조각3.mp4@140.168 
 node scripts/capture-timer.js --set=pov5                                # 앱 타이머 → assets/reel-pov5/
 node scripts/render.js out/reel-pov5-silent.mp4 --page=reel-pov5.html --crf=16
 
+# 13편 (사용자의 원본 IMG_6801, IMG_6802가 있어야 함 — 리포지토리에 없음. store/reels에서)
+python3 scripts/pov-cut.py IMG_6801.mp4 IMG_6802.mov@400 --set=pov6 --audio   # 컷 17개 → out/pov6/, 현장음 → assets/audio/pov6-src.wav — 둘 다 커밋하지 않음
+(cd ../.. && node store/reels/scripts/capture-pov.js store/reels/assets/shots-pov6 --time=51.0 --yield=31.0 --bean='하날레이 문 블렌드')
+python3 scripts/fit-warmguitar.py                                       # 기타 + 타악기 → assets/audio/bgm-warmguitar-fit.wav
+node scripts/render.js out/reel-pov6-silent.mp4 --page=reel-pov6.html --crf=16
+
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
 python3 store/reels/scripts/mix-audio.py audio/cues-intro.json --plot intro.png
@@ -176,6 +186,7 @@ python3 store/reels/scripts/fit-funk.py                                    # 10�
 python3 store/reels/scripts/mix-audio.py audio/cues-pov3.json               # 10편: 원본 현장음(pov3-src) + Pixabay Upbeat Funk Groove(bgm-funk-fit) + click · pop → out/note-my-coffee-reel-pov3.mp4(커밋하지 않음)
 python3 store/reels/scripts/mix-audio.py audio/cues-pov4.json               # 11편: 원본 현장음(pov4-src) + Pixabay 라틴 힙합(bgm-latin) → out/note-my-coffee-reel-pov4.mp4(커밋하지 않음)
 python3 store/reels/scripts/mix-audio.py audio/cues-pov5.json               # 12편: 원본 현장음(pov5-src) + Pixabay G-Funk Beat(bgm-wc-djgshot) → out/note-my-coffee-reel-pov5.mp4(커밋하지 않음)
+python3 store/reels/scripts/mix-audio.py audio/cues-pov6.json               # 13편: 원본 현장음(pov6-src) + 기타와 타악기(bgm-warmguitar-fit) → out/note-my-coffee-reel-pov6.mp4(커밋하지 않음)
 ```
 
 ## 랜딩 페이지

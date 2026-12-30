@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 13 나의 홈카페를 소개합니다 (1080×1920)</title>
+<!-- 장면 순서 · 문구는 STORYBOARD-pov6.md. 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov6.html).
+     영상 프레임(out/pov6/)은 사용자가 찍은 원본(IMG_6801, IMG_6802)에서 scripts/pov-cut.py --set=pov6로 만든 것이라 리포지토리에 없다.
+     형식: 가로로 찍은 화면을 자르지 않고 세 단으로 쌓는다. 첫 네 마디는 도구 이름표 열 개(박마다 하나), 그다음은 반 마디마다 한 칸씩
+     다음 단계로 바뀐다. 지금 볼 칸만 밝다. 앱 화면은 지금 앱의 실제 화면(게스트 모드, scripts/capture-pov.js)이고 값은 원본 저울의 값이다. -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FCFAF6; --paper: #F4EEE6; --ink: #241C15; --muted: #9A8B7C; --clay: #B4532A;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --lift: brightness(1.02);   /* the cut frames are already graded (pov-cut.py, set pov5) */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0e0b09; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0;
+    font-family: var(--sans); color: var(--ink); background: var(--paper); }
+  .abs { position: absolute; }
+  .will { will-change: transform, opacity, filter; }
+
+  /* the footage: three strips, each the whole width of a frame filmed sideways; a panel is as tall as two strips */
+  #win { left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+  .strip { left: 0; width: 1080px; height: 632px; overflow: hidden; background: #1a1410; }
+  #s0 { top: 0; } #s1 { top: 644px; } #s2 { top: 1288px; }
+  #s0.panel { height: 1276px; }
+  .strip .mv { left: 0; top: 0; }
+  .strip .ft { display: block; filter: var(--lift); }
+  .strip .dim { inset: 0; background: #0e0b09; }
+  #grain { left: 0; top: 0; width: 1080px; height: 1920px; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
+
+  .pill { display: inline-block; border-radius: 30px; background: rgba(252, 250, 246, .95); white-space: nowrap;
+    box-shadow: 0 14px 34px rgba(20, 14, 10, .28), 0 3px 8px rgba(20, 14, 10, .16); }
+  /* the step a strip shows: top left of the strip; on the top strip under Instagram's header */
+  .lab { left: 34px; top: 34px; padding: 16px 32px 18px; font-size: 48px; line-height: 1.2; font-weight: 760; letter-spacing: -0.03em; }
+  #s0 .lab { top: 236px; }
+  .lab .t, .lab .u { display: block; font-size: 31px; line-height: 1.3; font-weight: 720; letter-spacing: -0.02em; color: var(--clay); }
+  .lab .u { margin-top: 5px; font-size: 32px; font-weight: 620; color: #6F6153; }
+  /* the ten tools: a numbered name, a line, a dot on the tool */
+  .tags { left: 0; top: 0; width: 1080px; height: 632px; }
+  .tags svg { position: absolute; left: 0; top: 0; width: 1080px; height: 632px; overflow: visible; }
+  .tags line { stroke: var(--cream); stroke-width: 4; filter: drop-shadow(0 1px 3px rgba(20, 14, 10, .7)); }
+  .tags circle { fill: var(--clay); stroke: var(--cream); stroke-width: 5; filter: drop-shadow(0 1px 3px rgba(20, 14, 10, .7)); }
+  .tag { height: 64px; padding: 0 24px 0 8px; border-radius: 32px; font-size: 38px; line-height: 62px; font-weight: 740; letter-spacing: -0.03em; }
+  .tag b { display: inline-block; width: 48px; height: 48px; margin-right: 12px; border-radius: 50%; background: var(--clay); color: var(--cream);
+    font-size: 30px; line-height: 48px; font-weight: 800; letter-spacing: -0.04em; text-align: center; vertical-align: 2px; }
+
+  /* the title on the first bar, and the last line over the latte */
+  .card { left: 0; right: 0; text-align: center; }
+  .card .pill { padding: 32px 56px 36px; border-radius: 40px; }
+  .card .t { display: block; font-size: 36px; line-height: 1.3; font-weight: 720; letter-spacing: -0.02em; color: var(--clay); }
+  .card .h { display: block; margin-top: 6px; font-size: 84px; line-height: 1.18; font-weight: 820; letter-spacing: -0.04em; }
+  .card .h em { font-style: normal; color: var(--clay); }
+  .card .u { display: block; margin-top: 14px; font-size: 46px; line-height: 1.25; font-weight: 700; letter-spacing: -0.025em; color: #6F6153; }
+  #hook { top: 768px; }
+  #last { top: 250px; }
+  #last .h { margin-top: 0; font-size: 74px; }
+  #last .u { margin-top: 8px; }
+
+  /* the app: real captures of this shot's record on the paper background */
+  #app-h { left: 0; right: 0; top: 262px; text-align: center; font-size: 72px; line-height: 1.2; font-weight: 800; letter-spacing: -0.04em; }
+  #app-u { left: 0; right: 0; top: 364px; text-align: center; font-size: 42px; font-weight: 660; letter-spacing: -0.02em; color: #6F6153; }
+  .shot { left: 110px; width: 860px; border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 26px 60px rgba(36, 28, 21, .16), 0 6px 16px rgba(36, 28, 21, .08); }
+  .shot img { position: absolute; }
+
+  /* end card, on the paper background */
+  #end-by { left: 0; right: 0; top: 446px; text-align: center; font-size: 38px; font-weight: 650; letter-spacing: -0.02em; color: #6F6153; }
+  #end-logo { left: 460px; top: 520px; width: 160px; height: 160px; filter: drop-shadow(0 14px 24px rgba(36, 28, 21, .25)); }
+  #end-name { left: 0; right: 0; top: 724px; text-align: center; font-size: 66px; font-weight: 740; letter-spacing: -0.03em; }
+  #end-slogan { left: 0; right: 0; top: 838px; text-align: center; font-size: 58px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; }
+  #end-slogan em { font-style: normal; color: var(--clay); }
+  #end-slogan .ln { display: block; overflow: hidden; }
+  #end-slogan .ln > span { display: inline-block; }
+  #end-cta { left: 50%; top: 1074px; white-space: nowrap; background: var(--clay); color: var(--cream);
+    font-size: 40px; font-weight: 700; letter-spacing: -0.02em; padding: 26px 54px; border-radius: 999px;
+    box-shadow: 0 18px 40px rgba(36, 28, 21, .25); }
+  #end-small { left: 0; right: 0; top: 1236px; text-align: center; font-size: 31px; font-weight: 560; color: #6F6153; }
+  #end-url { left: 0; right: 0; top: 1296px; text-align: center; font-family: var(--mono); font-size: 32px; font-weight: 500; color: var(--ink); }
+
+  #hud { position: fixed; right: 8px; bottom: 8px; font: 12px/1 monospace; color: #888; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="win" class="abs will">
+    <div id="s0" class="abs strip"><div class="abs mv will"><img class="ft" alt=""><div class="abs tags"></div></div><div class="abs dim"></div><div class="abs pill lab"></div></div>
+    <div id="s1" class="abs strip"><div class="abs mv will"><img class="ft" alt=""><div class="abs tags"></div></div><div class="abs dim"></div><div class="abs pill lab"></div></div>
+    <div id="s2" class="abs strip"><div class="abs mv will"><img class="ft" alt=""><div class="abs tags"></div></div><div class="abs dim"></div><div class="abs pill lab"></div></div>
+    <div id="grain" class="abs"></div>
+    <div id="hook" class="abs card"><span class="pill"><span class="t">영업시간은 커피 당길 때</span><span class="h">나의 <em>홈카페</em>를<br>소개합니다</span><span class="u">라떼 한 잔에 도구 10개</span></span></div>
+    <div id="last" class="abs card"><span class="pill"><span class="h">도구 10개로 <em>라떼 한 잔</em></span><span class="u">여러분은 몇 개 쓰세요?</span></span></div>
+  </div>
+
+  <div id="app-h" class="abs will">레시피는 앱에 적어 둬요</div>
+  <div id="app-u" class="abs will">51초 · 31g, 다음 잔은 조금 더 굵게</div>
+  <div id="c0" class="abs shot will"><img alt=""></div>
+  <div id="c1" class="abs shot will"><img alt="" src="assets/shots-pov6/console-tall.png"></div>
+  <div id="c2" class="abs shot will"><img alt="" src="assets/shots-pov6/console-tall.png"></div>
+
+  <div id="end-by" class="abs will">우리 집 카페에도, 레시피 노트 하나</div>
+  <img id="end-logo" class="abs will" src="../../favicon.svg" alt="">
+  <div id="end-name" class="abs will">Note My Coffee</div>
+  <div id="end-slogan" class="abs"><span class="ln"><span>오늘의 좋은 한 잔,</span></span><span class="ln"><span><em>내일의 기준으로.</em></span></span></div>
+  <div id="end-cta" class="abs will">첫 기록은 로그인 없이 →</div>
+  <div id="end-small" class="abs will">무료 · 설치 없이 · 프로필 링크에서</div>
+  <div id="end-url" class="abs will">note-my-coffee.web.app</div>
+
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const RENDER = new URLSearchParams(location.search).has('render');
+  const FPS = 30;
+  const A = 'assets/shots-pov6/', F = 'out/pov6/';
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const E = {
+    lin: (x) => x,
+    out: (x) => 1 - Math.pow(1 - x, 3),
+    out5: (x) => 1 - Math.pow(1 - x, 5),
+    in: (x) => x * x * x,
+    io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  };
+  const P = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const show = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+
+  // ---------- timeline (s) ----------
+  // Everything sits on the beats of the background track (95 BPM). A strip changes every half bar; cuts.json (pov-cut.py --set=pov6)
+  // says which cut stands on which strip from which frame.
+  const BEAT = 60 / 95, BAR = 4 * BEAT;
+  const APP = 14 * BAR, END = 15.75 * BAR, DURATION = 17 * BAR + 1.1;
+  let CUTS = [];
+  const LABELS = {
+    r1: '<span class="t">오늘의 원두</span>하날레이 문 블렌드<span class="u">로스티드 피칸 · 블랙티<br>크리미 · 흑당</span>',
+    r2: '원두 계량', r3: '호퍼에 붓고 분쇄', r4: '도징', r5: 'WDT로 뭉친 가루 풀기', r6: '레벨링',
+    r7: [[0, '탬핑'], [139.525, '탬핑, 딸깍']], r8: [[0, '포터필터 장착'], [150.45, '저울 위에 잔']], r9: '추출 시작', r10: '크레마 확인',
+    m1: '우유 먼저', m2: [[0, '그 위에 샷'], [409.0, '']], r11: '51초 · 31.0g',
+  };
+  // the ten tools: beat, name, the label's left and middle, the dot on the tool (pixels of the cut's own picture)
+  const TAGS = {
+    t1: [[4, '에스프레소 머신', 34, 268, 404, 244], [5, '포터필터', 150, 430, 470, 420], [6, '샷잔', 716, 300, 580, 306], [7, '샷 저울', 716, 392, 590, 348]],
+    t2: [[8, '원두 저울', 232, 574, 562, 480], [9, 'WDT 툴', 540, 276, 812, 392], [10, '레벨러', 716, 190, 912, 400], [11, '탬퍼', 900, 276, 1022, 408]],
+    t3: [[12, '그라인더', 520, 110, 836, 122], [13, '도징컵', 520, 204, 812, 292]],
+  };
+  // the strip to look at: from beat on (the others are dimmed); -1 = all
+  const FOCUS = [[0, -1], [4, 0], [8, 1], [12, 2]];
+
+  const win = $('#win'), grain = $('#grain'), hook = $('#hook'), last = $('#last');
+  const S = [0, 1, 2].map((i) => { const el = $('#s' + i); return { el, mv: $('.mv', el), ft: $('.ft', el), dim: $('.dim', el), lab: $('.lab', el), tags: $('.tags', el) }; });
+  const appH = $('#app-h'), appU = $('#app-u'), cards = [$('#c0'), $('#c1'), $('#c2')];
+  const endLogo = $('#end-logo'), endName = $('#end-name'), endSlogan = $('#end-slogan'), endCta = $('#end-cta');
+  const endSmall = $('#end-small'), endUrl = $('#end-url'), endBy = $('#end-by');
+  const pad4 = (n) => String(n).padStart(4, '0');
+  const TYPED = [];
+
+  async function seek(t) {
+    const f = Math.round(t * FPS), wait = [];
+    const foot = 1 - P(t, APP, APP + 0.24, E.io);
+    show(win, foot);
+    if (foot > 0) {
+      grain.style.backgroundPosition = `${(f * 7919) % 512}px ${(f * 104729) % 512}px`;
+      const now = [0, 1, 2].map((i) => CUTS.filter((c) => c.strip === i && c.start <= f).pop());
+      // whose turn it is, and the moment it began
+      const turns = [...FOCUS.map(([b, i]) => [Math.round(b * BEAT * FPS), i]), ...CUTS.filter((c) => c.start >= 16 * BEAT * FPS - 1).map((c) => [c.start, c.strip])]
+        .sort((a, b) => a[0] - b[0]).filter(([a]) => a <= f);
+      const cur = turns[turns.length - 1], prev = turns[turns.length - 2] || cur;
+      const lit = (turn, i) => (turn[1] < 0 || turn[1] === i ? 0 : 0.36);
+      const panel = now[0] && now[0].id[0] === 'm';
+      S[0].el.className = 'abs strip' + (panel ? ' panel' : '');
+      S[1].el.style.display = panel ? 'none' : 'block';          // not visibility: the labels inside set their own
+      S.forEach((s, i) => {
+        const c = now[i], k = clamp(f - c.start, 0, c.frames - 1), src = `${F}${c.id}/${pad4(k)}.jpg`, srcT = c.times[k];
+        if (!s.ft.src.endsWith(src)) { s.ft.src = src; }
+        wait.push(s.ft);
+        // the counter is one averaged picture: a slow drift, 40 px over its five bars
+        s.mv.style.transform = c.id === 't2' ? `translate(${lerp(-8, -46, t / (5 * BAR))}px, -16px)` : 'none';
+        // in the second half both the pour and the scale are worth looking at
+        const d = panel ? 0 : lerp(lit(prev, i), lit(cur, i), P(f, cur[0], cur[0] + 6, E.io));
+        s.dim.style.opacity = d;
+        // the step
+        const L = LABELS[c.id], txt = !L ? '' : typeof L === 'string' ? L : L.filter(([a]) => srcT >= a).pop()[1];
+        if (s.lab.dataset.k !== txt) { s.lab.dataset.k = txt; s.lab.innerHTML = txt; }
+        show(s.lab, txt ? 1 : 0);
+        // the tools
+        if (s.tags.dataset.k !== c.id) {
+          s.tags.dataset.k = c.id;
+          const T = TAGS[c.id] || [];
+          s.tags.innerHTML = T.length ? '<svg>' + T.map(([, , x, y, dx, dy]) => `<g><line x1="${x + 40}" y1="${y}" x2="${dx}" y2="${dy}"/><circle cx="${dx}" cy="${dy}" r="11"/></g>`).join('') + '</svg>'
+            + T.map(([b, name, x, y]) => `<div class="abs pill tag" style="left:${x}px;top:${y - 32}px"><b>${b - 3}</b>${name}</div>`).join('') : '';
+        }
+        (TAGS[c.id] || []).forEach(([b], j) => {
+          const q = P(t, b * BEAT - 0.02, b * BEAT + 0.16);
+          show($$('.tag', s.tags)[j], q); show($$('g', s.tags)[j], q);
+        });
+      });
+      show(hook, 1 - P(t, BAR - 0.1, BAR + 0.06, E.io));
+      show(last, P(t, 13 * BAR - 0.02, 13 * BAR + 0.2));
+    }
+
+    // ---- the app ----
+    {
+      const out = 1 - P(t, END - 0.04, END + 0.14, E.io);
+      const k = P(t, APP + 0.1, APP + 0.45), k2 = P(t, APP + 4 * BEAT, APP + 4 * BEAT + 0.4);
+      show(appH, k * out, `translateY(${lerp(22, 0, k)}px)`);
+      show(appU, k2 * out, `translateY(${lerp(16, 0, k2)}px)`);
+      cards.forEach((c, i) => { const a = APP + (i ? (i + 1) * BEAT : 0.16), q = P(t, a, a + 0.36); show(c, q * out, `translateY(${lerp(28, 0, q)}px)`); });
+      // the bean's name goes in a syllable at a time, on the captures of the real form
+      const n = clamp(Math.floor((t - APP - 0.45) / 0.09), 0, TYPED.length - 1), im = $('img', cards[0]);
+      if (im.src !== TYPED[n].src) im.src = TYPED[n].src;
+      if (t >= APP) wait.push(im);
+    }
+
+    // ---- end card ----
+    {
+      const t0 = END + 0.1;
+      const kl = P(t, t0, t0 + 0.45);
+      show(endLogo, kl, `translateY(${lerp(24, 0, kl)}px)`);
+      show(endBy, kl, `translateY(${lerp(24, 0, kl)}px)`);
+      const kn = P(t, t0 + 0.1, t0 + 0.5);
+      show(endName, kn, `translateY(${lerp(24, 0, kn)}px)`);
+      $$('.ln > span', endSlogan).forEach((sp, i) => {
+        const k = P(t, t0 + 0.2 + i * 0.08, t0 + 0.65 + i * 0.08, E.out5);
+        sp.style.transform = `translateY(${(1 - k) * 105}%)`; sp.style.opacity = k;
+      });
+      endSlogan.style.visibility = t < t0 + 0.15 ? 'hidden' : 'visible';
+      const kc = P(t, t0 + 0.4, t0 + 0.8);
+      show(endCta, kc, `translateX(-50%) translateY(${lerp(20, 0, kc)}px)`);
+      const ks = P(t, t0 + 0.5, t0 + 0.8);
+      show(endSmall, ks, `translateY(${lerp(14, 0, ks)}px)`);
+      const ku = P(t, t0 + 0.55, t0 + 0.85);
+      show(endUrl, ku, `translateY(${lerp(14, 0, ku)}px)`);
+    }
+
+    for (const im of wait) {
+      if (!im.complete) await new Promise((r) => { im.onload = im.onerror = r; });
+      try { await im.decode(); } catch (e) { /* already decoded */ }
+    }
+  }
+
+  function makeGrain() {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d'), d = g.createImageData(512, 512);
+    let s = 1234567;                                   // fixed seed: the same grain on every render
+    const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = 128 + (rnd() + rnd() + rnd() - 1.5) * 120;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0);
+    grain.style.backgroundImage = `url(${c.toDataURL()})`;
+  }
+
+  async function ready() {
+    CUTS = Object.values(await (await fetch(F + 'cuts.json')).json());
+    for (const c of CUTS) c.times = c.times_src || Array.from({ length: c.frames }, (_, k) => c.src[0] + (c.src[1] - c.src[0]) * (c.frames > 1 ? k / (c.frames - 1) : 0));
+    // the captures are 390 CSS px wide at 3x; each card shows one row of them
+    const rows = [[340, 74], [596, 76], [878, 72]];           // top and height in CSS px
+    let y = 492;
+    cards.forEach((c, i) => {
+      const [top, h] = rows[i], k = 860 / 350;
+      c.style.top = y + 'px'; c.style.height = Math.round(h * k + 40) + 'px'; y += Math.round(h * k + 40) + 26;
+      Object.assign($('img', c).style, { width: 390 * k + 'px', left: -20 * k + 'px', top: 20 - top * k + 'px' });
+    });
+    for (let i = 0; i <= 8; i++) { const im = new Image(); im.src = `${A}save-${i}.png`; TYPED.push(im); }
+    $('img', cards[0]).src = TYPED[0].src;
+    makeGrain();
+    const text = $('#stage').textContent + JSON.stringify(LABELS) + JSON.stringify(TAGS) + '0123456789.→·—';
+    const loads = [];
+    for (const w of [560, 620, 650, 660, 700, 720, 740, 760, 800, 820]) loads.push(document.fonts.load(`${w} 40px "Pretendard Variable"`, text));
+    for (const w of [500, 600]) loads.push(document.fonts.load(`${w} 40px "IBM Plex Mono"`, text));
+    await Promise.all(loads);
+    await document.fonts.ready;
+    await Promise.all([...$$('#stage img').filter((im) => im.src), ...TYPED].map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+
+  window.REEL = { duration: DURATION, fps: FPS, seek };
+  window.REEL.ready = ready();
+
+  if (!RENDER) {
+    const fit = () => {
+      const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage');
+      st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px';
+    };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => {
+        if (!paused) pt = ((now - start) / 1000) % DURATION;
+        seek(pt); $('#hud').textContent = pt.toFixed(2) + 's  (space: pause)';
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>

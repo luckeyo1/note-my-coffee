@@ -19,7 +19,7 @@
 | `bgm-chimes.mp3` | 4편 일러스트 캐스트 배경음 | "Jazzy Soul x Boom Bap x Hip Hop Instrumental - \"Chimes\"" — 808xri · https://pixabay.com/music/beats-jazzy-soul-x-boom-bap-x-hip-hop-instrumental-quotchimesquot-220606/ |
 | `bgm-bossa.mp3` | 9편 배경음 — `scripts/fit-bossa.py`가 `bgm-bossa-fit.wav`로 맞춤(도입부 2마디 반복) | "Morning Jazz Bossa Nova Podcast Coffee" — Denis-Pavlov-Music · https://pixabay.com/music/bossa-nova-morning-jazz-bossa-nova-podcast-coffee-211551/ |
 | `bgm-funk.mp3` | 10편 배경음(여덟째 판, 140 BPM, 컷은 모두 마디 첫 박) — `scripts/fit-funk.py`가 `bgm-funk-fit.wav`로 맞춤. **Content ID 등록 곡**(아래) | "Upbeat Funk Groove" — AlexGuz · https://pixabay.com/music/funk-upbeat-funk-groove-279023/ |
-| `bgm-warmguitar.mp3` | 10편 배경음(일곱째 판까지, 95 BPM) | "Warm And Soft Guitar" — Alex_Kizenkov · https://pixabay.com/music/acoustic-group-warm-and-soft-guitar-144450/ |
+| `bgm-warmguitar.mp3` | 13편 배경음(95 BPM) — `scripts/fit-warmguitar.py`가 킥 · 핑거스냅 · 셰이커(직접 합성)를 얹어 `bgm-warmguitar-fit.wav`로 맞춤. 10편의 일곱째 판까지도 이 곡. Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "Warm And Soft Guitar" — Alex_Kizenkov · https://pixabay.com/music/acoustic-group-warm-and-soft-guitar-144450/ |
 | `bgm-latin.mp3` | 11편 배경음(98 BPM, 전곡 그대로, 컷은 모두 마디 · 반 마디 선 위). Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "Funny background music for short video. Playful latino hip hop" — White_Records · https://pixabay.com/music/beats-funny-background-music-for-short-video-playful-latino-hip-hop-147543/ |
 | `bgm-wc-djgshot.mp3` | 12편 배경음(95 BPM, 곡의 8마디 첫 박부터 23마디, 컷은 모두 마디 · 반 마디 선 위). Content ID 등록 여부는 확인하지 못함: 내려받은 페이지의 표시를 보고 증명서를 보관할 것 | "G-Funk Beat" — DJGShot · Pixabay 음악 번호 143218(받은 파일 이름에서, 페이지 주소는 확인하지 못함) |
 | `bubble.mp3` | 4편 일러스트: 말풍선 6개(셋째 "찾았다"는 `ding`) | "Bubble Pop 04" — Universfield · https://pixabay.com/sound-effects/people-bubble-pop-04-323580/ |
@@ -117,3 +117,6 @@ Content ID: Pixabay 일부 곡은 Content ID에 등록되어 있어 플랫폼에
 12편(원두 이야기, `cues-pov5.json`)의 현장음은 사용자가 찍은 다섯 번째 원본 클립(IMG_3282, IMG_3283)의 소리입니다(`pov5-src.wav`, `scripts/pov-cut.py --set=pov5 --audio`가 만듦).
 커밋하지 않습니다. 배경음 `bgm-wc-djgshot`은 곡 20.381초(8마디 첫 박)를 릴스 0초에 둡니다: 일곱 마디 뒤 드럼이 쉬는 마디(17.7–20.2초)에 탬퍼의 딸깍,
 열한 마디 뒤 다음 쉬는 마디의 첫 박(48.0초)에서 끝납니다.
+
+13편(나의 홈카페, `cues-pov6.json`)의 현장음은 사용자가 찍은 원본 클립(IMG_6801, IMG_6802)의 소리입니다(`pov6-src.wav`, `scripts/pov-cut.py --set=pov6 --audio`가 만듦). 커밋하지 않습니다.
+배경음 `bgm-warmguitar-fit`은 곡의 19마디 첫 박을 릴스 0초에 두고 마지막 화음(36마디)에서 끝나며, 타악기는 외부 음원 없이 스크립트가 합성합니다.

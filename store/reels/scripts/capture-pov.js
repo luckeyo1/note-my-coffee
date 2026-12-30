@@ -5,6 +5,8 @@
 // Reel 9 (IMG_3138) is the same flow with its own shot: 18.0 g · 92 °C (the user: same as before), 31.0 s · 38.5 g off the scale (1 : 2.1).
 // Usage: node store/reels/scripts/capture-pov.js [outDir]   (default store/reels/assets/shots-pov, 3x PNG + rects.json)
 //        node store/reels/scripts/capture-pov.js store/reels/assets/shots-pov2 --time=31.0 --yield=38.5
+//        node store/reels/scripts/capture-pov.js store/reels/assets/shots-pov6 --time=51.0 --yield=31.0 --bean='하날레이 문 블렌드'
+//        (reel 13: time and yield off the scale, the name off the bag; the dose and the temperature are the app's defaults and are not shown)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +21,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const VIEW = { width: 390, height: 844 };
 const SHOT = { time: arg('time') || '30.0', yield: arg('yield') || '36.2' };   // dose 18.0 and 92.0 °C are the app's defaults already
-const BEAN = '오늘의 블렌드';
+const BEAN = arg('bean') || '오늘의 블렌드';
 
 const CLEAN_CSS = `
   .trust-bar, .demo-banner, .install-banner, #install-banner, .a2hs, .pwa-install { display: none !important; }
@@ -101,7 +103,8 @@ const setSlider = (page, id, v) => page.evaluate(([id, v]) => {
   await click(page, '#btn-save');
   await settle(page, 900, 900);
   await page.evaluate(() => { document.querySelector('#recipe-modal .modal-content').scrollTop = 0; });
-  const steps = ['', '오', '오늘', '오늘의', '오늘의 블', '오늘의 블렌', '오늘의 블렌드'];
+  const steps = [...BEAN].map((_, i) => BEAN.slice(0, i + 1)).filter(v => !v.endsWith(' '));
+  steps.unshift('');
   for (let i = 0; i < steps.length; i++) {
     await page.evaluate((v) => {
       const e = document.getElementById('modal-bean-name');

@@ -1,0 +1,219 @@
+{
+ "video": "out/reel-pov6-silent.mp4",
+ "out": "out/note-my-coffee-reel-pov6.mp4",
+ "duration": 44.047,
+ "master": {
+  "lufs": -13.6,
+  "tp": -2.6,
+  "aac": "256k"
+ },
+ "note": "13편 나의 홈카페 소개. 현장음(pov6-src = 사용자 클립 IMG_6801 · IMG_6802의 오디오, scripts/pov-cut.py --set=pov6 --audio, 커밋하지 않음)은 지금 밝은 칸(방금 바뀐 칸)의 원본 구간.",
+ "bgm": {
+  "src": "bgm-warmguitar-fit",
+  "from": 0,
+  "level": -20,
+  "fadeIn": 0.01,
+  "fadeOut": 0.6,
+  "duck": 3,
+  "duckThreshold": -34,
+  "spans": [
+   {
+    "from": 19.079,
+    "to": 19.999,
+    "gain": -14,
+    "ramp": 0.12,
+    "note": "탬퍼의 딸깍을 위해 기타를 낮춤(타악기는 쉼)"
+   },
+   {
+    "from": 35.318,
+    "to": 45.047,
+    "gain": 1,
+    "ramp": 0.1,
+    "note": "앱 · 엔드카드: 현장음이 없는 구간"
+   }
+  ],
+  "note": "Alex Kizenkov \"Warm And Soft Guitar\"(Pixabay) 95.00 BPM + 직접 합성한 킥 · 핑거스냅 · 셰이커(scripts/fit-warmguitar.py). 영상 0초 = 곡 19마디, 곡의 마지막 화음이 영상 17마디. 칸이 바뀌는 순간은 모두 반 마디 선 위."
+ },
+ "cues": [
+  {
+   "src": "pov6-src",
+   "at": 0.0,
+   "from": 186.0,
+   "dur": 7.5789,
+   "level": -33,
+   "fadeIn": 0.03,
+   "fadeOut": 0.12,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "머신이 샷을 내리는 소리(맨 위 칸)"
+  },
+  {
+   "src": "pov6-src",
+   "at": 0.0,
+   "from": 409.7,
+   "dur": 2.5263,
+   "level": -30,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "빈 샷잔을 저울에 내려놓는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 7.5789,
+   "from": 85.3,
+   "dur": 2.5263,
+   "level": -25,
+   "fadeIn": 0.06,
+   "fadeOut": 0.1,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "그라인더 도는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 10.1053,
+   "from": 2.5,
+   "dur": 1.2632,
+   "level": -25,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "봉투를 드는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 11.3684,
+   "from": 43.2,
+   "dur": 1.2632,
+   "level": -20,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "원두 쏟는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 12.6316,
+   "from": 55.45,
+   "dur": 1.2632,
+   "level": -18,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "호퍼에 원두 붓는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 13.8947,
+   "from": 110.95,
+   "dur": 1.2632,
+   "level": -20,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "도징컵을 엎어 톡톡"
+  },
+  {
+   "src": "pov6-src",
+   "at": 15.1579,
+   "from": 121.2,
+   "dur": 1.2632,
+   "level": -25,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "WDT 툴을 드는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 16.4211,
+   "from": 132.5,
+   "dur": 1.2632,
+   "level": -23,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "레벨러"
+  },
+  {
+   "src": "pov6-src",
+   "at": 17.6842,
+   "from": 137.63,
+   "dur": 2.5263,
+   "level": -14,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 14000,
+   "note": "탬핑: 딸깍(원본 139.525초)이 7.75마디"
+  },
+  {
+   "src": "pov6-src",
+   "at": 20.2105,
+   "from": 146.45,
+   "dur": 1.2632,
+   "level": -21,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "포터필터 체결"
+  },
+  {
+   "src": "pov6-src",
+   "at": 21.4737,
+   "from": 169.2,
+   "dur": 1.2632,
+   "level": -25,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 8000,
+   "note": "펌프 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 22.7368,
+   "from": 222.4,
+   "dur": 2.5263,
+   "level": -30,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "잔을 드는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 25.2632,
+   "from": 400.7,
+   "dur": 3.1579,
+   "level": -25,
+   "fadeIn": 0.03,
+   "fadeOut": 0.06,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "우유 붓는 소리"
+  },
+  {
+   "src": "pov6-src",
+   "at": 28.4211,
+   "from": 404.7,
+   "dur": 6.9474,
+   "level": -25,
+   "fadeIn": 0.03,
+   "fadeOut": 0.25,
+   "highpass": 150,
+   "lowpass": 11000,
+   "note": "우유에 샷 붓는 소리, 잔을 내려놓는 소리"
+  }
+ ]
+}
