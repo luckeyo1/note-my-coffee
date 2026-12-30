@@ -270,8 +270,8 @@
       const out = 1 - P(t, beat(END) - 0.04, beat(END) + 0.14, E.io), t0 = beat(APP);
       const k = P(t, t0 + 0.08, t0 + 0.4);
       show(appH, k * out, `translateY(${lerp(20, 0, k)}px)`); show(appU, k * out, `translateY(${lerp(20, 0, k)}px)`);
-      const taps = [71, 72, 73, 74].filter((b) => t >= beat(b) - 0.01).length;
-      const ty = clamp(Math.floor((t - beat(74) - 0.26) / 0.14) + 1, 0, 6);
+      const taps = [71, 71.5, 72, 72.5].filter((b) => t >= lerp(beat(Math.floor(b)), beat(Math.floor(b) + 1), b % 1) - 0.01).length;
+      const ty = clamp(Math.floor((t - beat(73)) / 0.13) + 1, 0, 6);
       [['origin-' + taps, 0.12], ['taste-' + ty, 0.3]].forEach(([n, d], i) => {
         const im = $('img', cards[i]), q = P(t, t0 + d, t0 + d + 0.36);
         if (im.dataset.k !== n) { im.dataset.k = n; im.src = IMG[n].src; }
