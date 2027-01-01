@@ -47,6 +47,7 @@
   후렴 직전 스네어가 한 번 빠지는 자리에 탬퍼의 딸깍, 후렴 첫 박에 포터필터 장착, 마지막 화음에 엔드카드. 배경음 없는 판도 함께. 원본에서 나온 것은 커밋하지 않는다. `reel-pov6.html`, `STORYBOARD-pov6.md`
 - **14편 · 봉투에 적힌 맛 4가지, 진짜 날까?**(44초): 13편과 같은 원본으로 원두 하나(키헤이의 하날레이 문 블렌드)를 소개. 위에는 원두 이야기, 가운데는 내리는 과정, 아래는 진짜 라벨. 달이 블렌드 비율(브라질 40 · 과테말라 30 · 콜롬비아 15 · 에티오피아 15%)대로 차고,
   라벨에 적힌 네 가지 맛 중 직접 찾은 하나(로스티드 피칸)를 드럼이 돌아오는 박에 연다. 시티팝. 배경음 없는 판도 함께. 원본에서 나온 것은 커밋하지 않는다. `reel-pov7.html`, `STORYBOARD-pov7.md`
+- **15편 · 탁, 탁, 탁**(22초, 초안): 10편과 같은 원본을 41컷으로 짧게. 컷 하나에 소리 하나, 낱말 하나. 배경음은 정하는 중(지금은 현장음만, 120 BPM 기준). 원본에서 나온 것은 커밋하지 않는다. `reel-pov8.html`, `STORYBOARD-pov8.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -78,6 +79,7 @@
 | `reel-pov5.html`, `STORYBOARD-pov5.md`, `audio/cues-pov5.json` | 12편: `pov-cut.py --set=pov5`의 컷 목록(95 BPM의 마디 · 반 마디, 원본 화면 전체, 손이 빠른 컷에만 압축 깨짐을 펴는 `spp`) → `out/pov5/`(커밋하지 않음), 앱 타이머는 `capture-timer.js --set=pov5` → `assets/reel-pov5/`(커밋하지 않음), 현장음 + Pixabay G-Funk Beat 큐 시트 |
 | `reel-pov6.html`, `STORYBOARD-pov6.md`, `audio/cues-pov6.json` | 13편: `pov-cut.py --set=pov6`의 컷 목록(가로 띠 1080×632와 두 띠 높이의 판, HDR 원본의 톤 변환, 칸 번호와 시작 프레임) → `out/pov6/`(커밋하지 않음), 앱 화면은 `capture-pov.js` → `assets/shots-pov6/`(커밋하지 않음), 현장음 큐 시트 |
 | `reel-pov7.html`, `STORYBOARD-pov7.md`, `audio/cues-pov7.json`, `audio/beats-citypop.json` | 14편: `pov-cut.py --set=pov7`의 컷 목록 → `out/pov7/`, 라벨 사진은 `scripts/bean-label.py` → `assets/pov7/`, 앱 화면은 `scripts/capture-bean.js` → `assets/shots-pov7/`(모두 커밋하지 않음), 점점 빨라지는 곡의 잰 박, 현장음 큐 시트 |
+| `reel-pov8.html`, `STORYBOARD-pov8.md`, `audio/cut-pov8.json`, `scripts/cues-pov8.py` | 15편: 컷 목록 · 박 · 낱말 · bpm은 `cut-pov8.json` 한 곳. `pov-cut.py --set=pov8` → `out/pov8/`(커밋하지 않음), `cues-pov8.py` → 큐 시트. 앱 화면은 `assets/reel-pov3/` |
 | `scripts/fit-bossa.py` | 9편 배경음: 보사노바의 도입부 3–4마디(D–E)를 한 번 더 연주하게 이어 2마디 길게(탬핑 · 추출을 늘린 만큼), 원곡 9마디가 그대로 엔드카드에 → `assets/audio/bgm-bossa-fit.wav`(커밋하지 않음) |
 | `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
 | `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
@@ -170,6 +172,12 @@ python3 scripts/pov-cut.py IMG_6801.mp4 IMG_6802.mov@400 --set=pov7      # 컷 1
 python3 scripts/bean-label.py IMG_6834.jpg                              # 봉투 사진 · 편 라벨 → assets/pov7/ — 커밋하지 않음
 node scripts/capture-bean.js                                            # 원산지 태그 · 테이스팅 노트 → assets/shots-pov7/
 node scripts/render.js out/reel-pov7-silent.mp4 --page=reel-pov7.html --crf=16
+
+# 15편 (10편의 원본이 있어야 함. store/reels에서)
+python3 scripts/pov-cut.py IMG_2870.mp4 --set=pov8                       # 컷 41개 → out/pov8/ (현장음은 10편의 pov3-src.wav)
+python3 scripts/cues-pov8.py audio/cues-pov8-nomusic.json
+node scripts/render.js out/reel-pov8-silent.mp4 --page=reel-pov8.html --crf=16
+python3 scripts/mix-audio.py audio/cues-pov8-nomusic.json
 
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트

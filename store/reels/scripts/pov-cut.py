@@ -22,6 +22,7 @@ Usage (from store/reels):
                                                  # reel 13 (both filmed sideways): 1080x632 strips and one 1080x1276 panel -> out/pov6/, assets/audio/pov6-src.wav
   python3 scripts/pov-cut.py IMG_6801.mp4 IMG_6802.mov@400 --set=pov7
                                                 # reel 14 (the bean, same clips): 1080x632, the latte 1080x1316 -> out/pov7/
+  python3 scripts/pov-cut.py IMG_2870.mp4 --set=pov8    # reel 15 (very short cuts): full frame -> out/pov8/, list and bpm in audio/cut-pov8.json
 
 Source: 1280x720 rotated -90 (shown 720x1280), 29.97 fps. Coordinates below are in the shown 720x1280 frame.
 A long clip can be given in pieces, FILE@SECOND: the piece starts at that second of the set's source timeline.
@@ -351,6 +352,20 @@ for _s in SEGMENTS_POV7:
     _s['at'], _s['len'] = BEATS7[_s['at']], BEATS7[_s['to']] - BEATS7[_s['at']]
     _s['b'], _s['strip'] = _s['a'] + _s['len'], 0
 
+# Reel 15 (IMG_2870 again, the clip of reel 10): "탁, 탁, 탁" - the same espresso in about 40 very short cuts (a beat or half a beat
+# each), every one starting on the sound it shows: a tap, the tamper's click, the portafilter knocking. The list (beats, source
+# second, the word on screen) is audio/cut-pov8.json, shared with reel-pov8.html and the cue sheet; when the music changes, only
+# its bpm does. Whole camera frame as in reel 10 (the user's pick), real speed, no zooms.
+CUT8 = json.load(open(os.path.join(REELS, 'audio', 'cut-pov8.json')))
+SEGMENTS_POV8 = []
+_b = 0
+for _c in CUT8['cuts']:
+    _len = _c['beats'] * 60 / CUT8['bpm']
+    SEGMENTS_POV8.append(dict(id=_c['id'], what=_c['what'], a=_c['a'], b=_c['a'] + _len, len=_len, at=_b * 60 / CUT8['bpm'],
+                              crop=FULL3, smooth=_c.get('smooth', 12)))
+    _b += _c['beats']
+
+
 # pre: filters on the stabilized 720x1280 frame before the crop; sharpen: after the upscale.
 # Reel 9's clip is a heavily compressed 720p file (about 1.1 Mbit/s): a light denoise takes the block and mosquito noise
 # out before the upscale (so it isn't enlarged with the picture), and a gentler unsharp doesn't bring it back.
@@ -373,6 +388,9 @@ SETS = {
     'pov7': dict(segments=SEGMENTS_POV7, out=os.path.join(REELS, 'out', 'pov7'), audio='pov6-src.wav', size=STRIP6,
                  pre=['hqdn3d=1.2:1.2:3:3'], sharpen='unsharp=5:5:0.45:5:5:0',
                  grade='eq=contrast=1.04:saturation=1.10:gamma=1.14'),
+    'pov8': dict(segments=SEGMENTS_POV8, out=os.path.join(REELS, 'out', 'pov8'), audio='pov3-src.wav', size=(1080, 1920),
+                 pre=['hqdn3d=1.5:1.5:3:3'], sharpen='unsharp=5:5:0.35:5:5:0',
+                 grade='eq=contrast=1.04:saturation=1.10:gamma=1.10,colortemperature=temperature=5900:mix=0.3'),   # no vignette: brighter, for cuts this short
 }
 
 # HLG (BT.2020) to SDR (BT.709) with a soft shoulder; without it the picture turns flat and greenish.

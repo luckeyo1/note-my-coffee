@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 15 짧은 컷: 탁, 탁, 탁 (1080×1920)</title>
+<!-- 시간 t로 모든 프레임을 계산한다(scripts/render.js --page=reel-pov8.html). 컷 · 박 · 낱말은 audio/cut-pov8.json 한 곳에 있다
+     (pov-cut.py --set=pov8과 소리 큐도 같은 파일을 읽는다). 곡이 바뀌면 그 파일의 bpm만 바꾼다.
+     영상 프레임(out/pov8/)은 사용자가 찍은 원본(IMG_2870)에서 만든 것이라 리포지토리에 없다.
+     모든 화면과 글자는 움직임 없이 박에 맞춰 바뀐다(튀어 오름 · 흔들림 · 확대 없음). 앱 화면은 assets/reel-pov3/(게스트 모드 실제 캡처). -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<style>
+  :root { --cream: #FCFAF6; --paper: #F4EEE6; --ink: #17110C; --clay: #B4532A; --amber: #FFC76B;
+    --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif; --lift: brightness(1.06) contrast(1.03) saturate(1.04); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0e0b09; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0;
+    font-family: var(--sans); color: var(--ink); background: var(--paper); }
+  .abs { position: absolute; }
+  #ft { left: 0; top: 0; width: 1080px; height: 1920px; filter: var(--lift); }
+
+  /* one word a cut, always on the same line (the floor and the legs are behind it), so the eye stays put while the cuts go by */
+  .line { left: 0; right: 0; top: 1150px; text-align: center; white-space: nowrap; }
+  .line span { display: inline-block; background: var(--ink); color: var(--cream); letter-spacing: -0.035em; line-height: 1; }
+  #word { font-size: 138px; font-weight: 800; padding: 30px 48px 36px; border-radius: 20px; }
+  #word.hit { font-size: 186px; padding: 30px 52px 40px; }
+  #word.num { font-size: 170px; color: var(--amber); font-variant-numeric: tabular-nums; }
+  #sub { font-size: 50px; font-weight: 700; padding: 16px 28px 19px; border-radius: 14px; margin-top: 14px; }
+
+  #hook { left: 0; right: 0; top: 1040px; text-align: center; }
+  #hook span { display: inline-block; background: var(--ink); color: var(--cream); letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+  #hook .a { font-size: 76px; font-weight: 750; padding: 24px 38px 28px; border-radius: 18px; }
+  #hook .b { font-size: 164px; font-weight: 820; padding: 30px 50px 42px; border-radius: 22px; margin-top: 14px; color: var(--amber); }
+
+  #app { left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--cream); }
+  #con { left: 0; width: 1080px; }
+  #ring { border: 8px solid var(--clay); border-radius: 26px; }
+
+  #end { left: 0; top: 0; width: 1080px; height: 1920px; background: var(--paper); text-align: center; }
+  #end .abs { left: 0; right: 0; }
+  #e-logo img { width: 170px; height: 170px; }
+  #e-logo { top: 470px; }
+  #e-name { top: 680px; font-size: 70px; font-weight: 740; letter-spacing: -0.03em; }
+  #e-slogan { top: 812px; font-size: 92px; line-height: 1.2; font-weight: 800; letter-spacing: -0.04em; }
+  #e-slogan em { font-style: normal; color: var(--clay); }
+  #e-cta { top: 1092px; }
+  #e-cta b { display: inline-block; background: var(--clay); color: var(--cream); font-size: 44px; font-weight: 700; letter-spacing: -0.02em;
+    padding: 28px 56px 30px; border-radius: 999px; }
+  #e-small { top: 1254px; font-size: 34px; font-weight: 600; color: #6F6153; letter-spacing: -0.01em; }
+  #hud { position: fixed; right: 8px; bottom: 8px; font: 12px/1 monospace; color: #888; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="ft" class="abs" alt="">
+  <div id="hook" class="abs"><span class="a">에스프레소 한 잔</span><br><span class="b">탁, 탁, 탁</span></div>
+  <div id="app" class="abs"><img id="con" class="abs" src="assets/reel-pov3/console.webp" alt=""><div id="ring" class="abs"></div></div>
+  <div id="cap" class="abs line"><span id="word"></span><br><span id="sub"></span></div>
+  <div id="end" class="abs">
+    <div id="e-logo" class="abs"><img src="../../favicon.svg" alt=""></div>
+    <div id="e-name" class="abs">Note My Coffee</div>
+    <div id="e-slogan" class="abs">커피도 탁탁,<br><em>기록도 탁탁.</em></div>
+    <div id="e-cta" class="abs"><b>첫 기록은 로그인 없이 →</b></div>
+    <div id="e-small" class="abs">무료 · 설치 없이 · 프로필 링크에서</div>
+  </div>
+</div>
+<div id="hud"></div>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const RENDER = new URLSearchParams(location.search).has('render');
+  const FPS = 30, F = 'out/pov8/', A = 'assets/reel-pov3/', K = 1080 / 390;     // K: app capture CSS px -> reel px
+  const APP_BEATS = 5, END_BEATS = 7;
+  let CUTS = [], CUT = {}, R = {}, FB = 0, BEAT = 0.5;
+  const fr = (b) => Math.round(b * BEAT * FPS);                 // a beat's first frame, rounded as in pov-cut.py
+  const on = (el, v) => { el.style.visibility = v ? 'visible' : 'hidden'; };
+  const text = (w, cls, sub) => {
+    const k = w + '|' + cls + '|' + sub;
+    if (text.k === k) return; text.k = k;
+    const el = $('#word'), s = $('#sub');
+    el.textContent = w; el.className = cls; el.style.display = w ? '' : 'none';
+    s.textContent = sub; s.style.display = sub ? '' : 'none';
+  };
+
+  async function seek(t) {
+    const f = Math.round(t * FPS), b = (x) => f >= fr(x);
+    const foot = !b(FB), app = b(FB) && !b(FB + APP_BEATS), end = b(FB + APP_BEATS);
+    on($('#ft'), foot); on($('#app'), app); on($('#ring'), app); on($('#end'), end);
+    on($('#hook'), foot && !b(CUTS[0].beats)); on($('#cap'), !end && b(CUTS[0].beats));
+    if (foot) {
+      const c = CUTS.filter((x) => f >= fr(x.beat)).pop(), k = Math.min(CUT[c.id].frames - 1, f - fr(c.beat));
+      const src = `${F}${c.id}/${String(k).padStart(4, '0')}.jpg`;
+      if (!$('#ft').src.endsWith(src)) $('#ft').src = src;
+      text(c.word, /\d/.test(c.word) ? 'num' : /^(탁|톡|딸깍)/.test(c.word) ? 'hit' : '', c.sub);
+    }
+    if (app) {
+      // the four numbers of the shot, then the save button: one a beat, the page jumps to each (no scrolling in between)
+      const i = [0, 1, 2, 3, 4].filter((x) => b(FB + x)).pop();
+      const r = [R.v_dosing, R.v_temp, R.v_time, R.v_yield, R.save][i], y = r.y + R.tall_save.y - R.save.y - R.consoleCrop.top;
+      const s = Math.max(0, y + r.h / 2 - 270), pad = 5;
+      $('#con').style.top = -s * K + 'px';
+      Object.assign($('#ring').style, { left: (r.x - pad) * K + 'px', top: (y - s - pad) * K + 'px', width: (r.w + pad * 2) * K + 'px', height: (r.h + pad * 2) * K + 'px' });
+      text(i < 4 ? '기록도' : '탁!', i < 4 ? '' : 'hit', i < 4 ? '숫자 네 개만' : '');
+    }
+    if (end) [['#e-logo', 0], ['#e-name', 0], ['#e-slogan', 1], ['#e-cta', 2], ['#e-small', 2]].forEach(([q, n]) => on($(q), b(FB + APP_BEATS + n)));
+    else ['#e-logo', '#e-name', '#e-slogan', '#e-cta', '#e-small'].forEach((q) => on($(q), false));
+    const im = $('#ft');
+    if (foot && !im.complete) await new Promise((r) => { im.onload = im.onerror = r; });
+    if (foot) try { await im.decode(); } catch (e) { /* already decoded */ }
+  }
+
+  async function ready() {
+    const d = await (await fetch('audio/cut-pov8.json')).json();
+    CUT = await (await fetch(F + 'cuts.json')).json();
+    R = await (await fetch(A + 'rects.json')).json();
+    BEAT = 60 / d.bpm; CUTS = d.cuts;
+    for (const c of CUTS) { c.beat = FB; FB += c.beats; }
+    window.REEL.duration = (FB + APP_BEATS + END_BEATS) * BEAT;
+    const all = $('#stage').textContent + CUTS.map((c) => c.word + c.sub).join('') + '기록도숫자네개만탁!0123456789.:';
+    await Promise.all([600, 700, 740, 750, 800, 820].map((w) => document.fonts.load(`${w} 40px "Pretendard Variable"`, all)));
+    await document.fonts.ready;
+    await Promise.all([...document.querySelectorAll('#stage img')].filter((x) => x.src).map((im) => im.decode().catch(() => {})));
+    await seek(0);
+  }
+  window.REEL = { duration: 22, fps: FPS, seek };
+  window.REEL.ready = ready();
+
+  if (!RENDER) {
+    const fit = () => { const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('#stage'); st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1080 * s) / 2 + 'px'; };
+    addEventListener('resize', fit); fit();
+    window.REEL.ready.then(() => {
+      let start = performance.now(), paused = false, pt = 0;
+      addEventListener('keydown', (e) => { if (e.code === 'Space') { paused = !paused; if (!paused) start = performance.now() - pt * 1000; } });
+      const loop = (now) => { if (!paused) pt = ((now - start) / 1000) % window.REEL.duration; seek(pt); $('#hud').textContent = pt.toFixed(2) + 's'; requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>
