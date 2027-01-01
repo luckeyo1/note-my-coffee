@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>Note My Coffee — 새해 피드: 양의 해니까, 양부터</title>
+<title>Note My Coffee — 새해 피드: 작심삼일이면 충분해요</title>
 <!-- 인스타그램 캐러셀(1080×1350) · ?n=1..6. 사진은 사용자가 찍은 것(assets/newyear/, 커밋하지 않음, scripts/newyear-photos.py),
-     앱 화면은 실제 게스트 모드 캡처(assets/reel-pov3/console.webp), 양은 이 페이지의 SVG. 문구와 근거: POST-newyear.md -->
+     앱 화면은 실제 게스트 모드 캡처(assets/reel-newyear/), 양은 이 페이지의 SVG. 문구와 근거: POST-newyear.md -->
 <link rel="stylesheet" href="../../font/pretendard/pretendard.css">
 <style>
   :root { --ink: #241C15; --cream: #FCFAF6; --clay: #B4532A; --clay-text: #9E421D; --ghost: #5A4F44; --mustard: #F2C14E; --line: rgba(36, 28, 21, .16); }
@@ -40,6 +40,16 @@
   .shot { overflow: hidden; background: #fff; border: 2px solid var(--line); border-radius: 18px; }
   .shot img { position: absolute; }
   .ring { position: absolute; border: 5px solid var(--clay); border-radius: 18px; }
+  .shot img { position: static !important; display: block; width: 100%; }
+  .shot.pick { border: 6px solid var(--clay); background: var(--cream); }
+  .small { font-size: 28px; font-weight: 550; color: var(--ghost); }
+  .day { left: 72px; top: 76px; background: var(--clay); color: var(--cream); font-size: 42px; font-weight: 800; padding: 10px 26px; border-radius: 14px; }
+  .ask::after { background: linear-gradient(180deg, rgba(20, 15, 11, .86) 0, rgba(20, 15, 11, .66) 36%, rgba(20, 15, 11, 0) 54%); }
+  .blank { top: 1090px; width: 417px; height: 184px; background: var(--cream); border-radius: 18px; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; }
+  .blank span { font-size: 44px; font-weight: 700; } .blank b { font-size: 104px; font-weight: 850; color: var(--clay-text); letter-spacing: -.05em; }
+  .card { left: 72px; top: 644px; width: 936px; height: 404px; background: var(--cream); border-radius: 22px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 12px; align-items: center; }
+  .cell { text-align: center; } .cell .sheep { display: block; margin: 40px auto 0; } .cell i { display: block; width: 196px; height: 196px; margin: 0 auto 22px; overflow: hidden; border: 5px dashed rgba(36, 28, 21, .3); border-radius: 50%; } .cell.on i { border: 6px solid var(--clay); }
+  .cell b { font-size: 42px; font-weight: 800; color: var(--ghost); } .cell.on b { color: var(--clay-text); }
   .btn { background: var(--cream); color: var(--ink); font-size: 42px; font-weight: 800; padding: 28px 40px; border-radius: 16px; }
 </style>
 </head>
@@ -60,48 +70,62 @@ function sheep(x, y, w, { wool = '#B4532A', face = '#241C15', eye = '#FCFAF6', c
     <g fill="${wool}"><circle cx="33" cy="45" r="12"/><circle cx="46" cy="39" r="14"/><circle cx="59" cy="45" r="12"/></g>${eyes}</svg>`;
 }
 const brand = (x, y, color = 'var(--ink)') => `<div class="brand" style="left:${x}px;top:${y}px;color:${color}"><img src="../../icon-192.png" width="46" height="46" style="border-radius:11px" alt="">Note My Coffee</div>`;
-// a piece of the app capture (1170 px wide): x, y, w, h in capture pixels, shown at the given place and width; rings in capture pixels too
-const shot = (left, top, width, [x, y, w, h], ring) => { const k = width / w; return `<div class="shot" style="left:${left}px;top:${top}px;width:${width}px;height:${h * k}px"><img src="assets/reel-pov3/console.webp" alt="" style="width:${1170 * k}px;left:${-x * k}px;top:${-y * k}px">${ring ? `<div class="ring" style="left:${(ring[0] - x) * k - 16}px;top:${(ring[1] - y) * k - 14}px;width:${ring[2] * k + 32}px;height:${ring[3] * k + 28}px"></div>` : ''}</div>`; };
+// a piece of the real app, its own file in assets/reel-newyear/
+const shot = (name, left, top, width, extra = '') => `<div class="shot" style="left:${left}px;top:${top}px;width:${width}px;${extra}"><img src="assets/reel-newyear/${name}.webp" alt=""></div>`;
+// three small sheep, one per day: done days in clay, the rest pale
+const days = (n, pale) => [0, 1, 2].map(i => sheep(744 + i * 92, 72, 80, i < n ? { face: pale ? '#FCFAF6' : '#241C15', eye: pale ? '#241C15' : '#FCFAF6' } : { wool: pale || '#E6DDD0', face: pale || '#E6DDD0', eye: 'none', curl: 'none' })).join('');
+const day = (n, color) => `<div class="day" style="${color}">${n}일차</div>`;
+const LIGHT = { face: '#FCFAF6', eye: '#241C15' };
 
 const SLIDES = [
+  // 1. the promise: a small goal nobody fails
   () => `<div class="cover"><img src="assets/newyear/pour-a.jpg" alt=""></div>
     ${brand(72, 72, 'var(--cream)')}
-    <h1 style="left:68px;top:168px;font-size:148px;color:var(--cream)">양의 해니까<br><em style="color:var(--mustard)">양</em>부터 적어요</h1>
-    <p style="left:74px;top:536px;font-size:44px;font-weight:650;color:var(--cream)">2027 새해 커피 다짐</p>
-    <svg style="left:0;top:0" width="1080" height="1350" fill="none" stroke="#F2C14E" stroke-width="8" stroke-linecap="round"><ellipse cx="833" cy="1036" rx="92" ry="58" transform="rotate(-8 833 1036)"/></svg>
-    ${sheep(64, 1096, 250, { flip: true, face: '#FCFAF6', eye: '#241C15' })}`,
+    <h1 style="left:66px;top:166px;font-size:152px;color:var(--cream)"><em style="color:var(--mustard)">작심삼일</em>이면<br>충분해요</h1>
+    <p style="left:74px;top:540px;font-size:46px;font-weight:650;color:var(--cream)">딱 3일, 3잔으로 만드는 내 커피 기준</p>
+    <p style="right:72px;top:76px;font-size:32px;font-weight:650;color:var(--cream)">2027 새해 커피 다짐</p>
+    ${sheep(56, 1096, 232, { flip: true, ...LIGHT })}${sheep(500, 1112, 232, { flip: true, ...LIGHT })}${sheep(946, 1096, 232, { flip: true, ...LIGHT })}`,
 
-  () => `<div class="photo" style="left:288px;top:0;width:792px;height:808px"><img src="assets/newyear/dose.jpg" alt="" style="width:862px;left:-34px;top:0"></div>
-    ${sheep(36, 624, 300, { flip: true })}
-    <div class="text" style="top:884px"><h1>양 한 마리,<br><em>원두의 양</em></h1><p>바스켓에 담는 원두의 무게예요.<br><b>마실 때마다 맛이 다르다면</b> 여기부터 저울로.</p></div>
-    <div class="amount" style="right:72px;top:930px;font-size:168px">18g</div>`,
+  // 2. the loss: everyone has one cup they could not repeat
+  () => `<div class="cover ask"><img src="assets/newyear/pour-b.jpg" alt="" style="top:-60px"></div>
+    <h1 style="left:68px;top:84px;font-size:108px;color:var(--cream)">작년 그 인생 커피,<br><em style="color:var(--mustard)">몇 g</em>이었어요?</h1>
+    <p style="left:74px;top:356px;font-size:42px;line-height:1.4;font-weight:600;color:var(--cream)">맛은 기억나는데<br>숫자는 저울을 끄면 사라져요.</p>
+    ${sheep(-134, 1096, 232, { flip: true, ...LIGHT })}
+    <div class="blank" style="left:150px"><span>원두</span><b>?g</b></div><div class="blank" style="left:591px"><span>커피</span><b>?g</b></div>`,
 
-  () => `<div class="photo" style="left:288px;top:0;width:792px;height:808px"><img src="assets/newyear/pour-b.jpg" alt="" style="width:980px;left:-188px;top:-318px"></div>
-    ${sheep(36, 624, 300, { flip: true })}${sheep(66, 495, 196, { flip: true })}
-    <div class="text" style="top:884px"><h1>양 두 마리,<br><em>커피의 양</em></h1><p>잔에 내려온 커피의 무게예요.<br><b>눈대중은 크레마에 속아요.</b> 저울은 안 속고요.</p></div>
-    <div class="amount" style="right:72px;top:930px;font-size:168px">7.5g</div><p class="label" style="right:72px;top:888px;font-size:32px">아직 내려오는 중</p>`,
+  // 3. day one: nothing to change, two numbers to write
+  () => `${day(1)}${days(1)}
+    <div class="text" style="top:184px"><h1>평소대로 내리고<br><em>양 두 마리</em>만 적기</h1><p style="margin-top:16px;font-size:38px">양의 해니까, 원두의 양과 커피의 양.</p></div>
+    ${sheep(188, 498, 224, { flip: true })}${sheep(668, 498, 224)}
+    ${shot('dose', 72, 676, 456)}${shot('yield', 552, 676, 456)}
+    <p class="label" style="left:76px;top:872px">원두의 양 <span>도징량</span></p><p class="label" style="left:556px;top:872px">커피의 양 <span>추출량</span></p>
+    ${shot('ratio', 72, 952, 936)}
+    <p class="small" style="left:72px;top:1256px">비율은 앱이 바로 계산해요</p><p class="small" style="right:72px;top:1256px">실제 앱 화면</p>`,
 
-  () => `<div style="inset:0;background:var(--ink)"></div>
-    <div class="text" style="top:96px"><h1 style="color:var(--cream)">두 마리는 그대로,<br><em style="color:var(--mustard)">분쇄도만 한 칸</em></h1></div>
-    <div class="rows" style="top:384px"><div class="row"><span>시고 날카롭다</span><b>한 칸 곱게</b></div><div class="row"><span>쓰고 텁텁하다</span><b>한 칸 굵게</b></div><div class="row"><span>마실 때마다 다르다</span><b>원두의 양부터 저울로</b></div></div>
-    <svg style="left:0;top:0" width="1080" height="1350" stroke="#FCFAF6" stroke-width="12" stroke-linecap="round" fill="none"><path d="M0 1180H1080" stroke-width="4" opacity=".35"/><path d="M500 1068V1180M580 1068V1180M476 1096H604M476 1138H604"/></svg>
-    ${sheep(108, 1034, 184, { flip: true, face: '#FCFAF6', eye: '#241C15' })}${sheep(440, 896, 200, { flip: true, rot: -8, run: true, face: '#FCFAF6', eye: '#241C15' })}${sheep(800, 1034, 184, { flip: true, sleep: true, face: '#FCFAF6', eye: '#241C15' })}
-    <p style="left:72px;right:72px;top:1222px;text-align:center;font-size:40px;font-weight:650;color:var(--cream)">양 세다 잠들기 전에, 저장부터</p>`,
+  // 4. day two: one change, chosen by yesterday's taste
+  () => `<div style="inset:0;background:var(--ink)"></div>${day(2, 'background:var(--mustard);color:var(--ink)')}${days(2, '#4A3F36')}
+    <div class="text" style="top:184px"><h1 style="color:var(--cream)">양은 그대로,<br><em style="color:var(--mustard)">분쇄도만 한 칸</em></h1></div>
+    <div class="rows" style="top:456px"><div class="row"><span>어제 시고 날카로웠다면</span><b>한 칸 곱게</b></div><div class="row"><span>어제 쓰고 텁텁했다면</span><b>한 칸 굵게</b></div><div class="row"><span>어제 맛있었다면</span><b>그대로 한 번 더</b></div></div>
+    <svg style="left:0;top:0" width="1080" height="1350" stroke="#FCFAF6" stroke-width="12" stroke-linecap="round" fill="none"><path d="M0 1198H1080" stroke-width="4" opacity=".35"/><path d="M500 1094V1198M580 1094V1198M476 1120H604M476 1160H604"/></svg>
+    ${sheep(118, 1055, 180, { flip: true, ...LIGHT })}${sheep(442, 930, 196, { flip: true, rot: -8, run: true, ...LIGHT })}${sheep(790, 1055, 180, { flip: true, ...LIGHT })}
+    <p style="left:72px;right:72px;top:1234px;text-align:center;font-size:40px;font-weight:650;color:var(--cream)">저장해 두고 내일 꺼내 보세요</p>`,
 
-  () => `<div class="text" style="top:96px"><h1>양치기는<br><em>앱이 할게요</em></h1><p>두 숫자만 넣으면 비율은 바로 나와요.</p></div>
-    ${shot(72, 640, 456, [618, 392, 478, 184])}${shot(552, 640, 456, [618, 2591, 478, 184])}
-    ${sheep(150, 462, 224, { flip: true })}${sheep(700, 462, 224)}
-    <p class="label" style="left:76px;top:836px">원두의 양 <span>도징량</span></p><p class="label" style="left:556px;top:836px">커피의 양 <span>추출량</span></p>
-    ${shot(72, 940, 936, [106, 2823, 958, 288], [158, 3021, 172, 30])}
-    <p style="left:72px;right:72px;top:1262px;text-align:right;font-size:28px;font-weight:550;color:var(--ghost)">Note My Coffee 실제 앱 화면</p>`,
+  // 5. day three: the reward, a recipe of your own
+  () => `${day(3)}${days(3)}
+    <div class="text" style="top:184px"><h1>더 맛있던 쪽이<br><em>올해 내 기준</em></h1></div>
+    <p class="label" style="left:76px;top:444px">1일차 <span>신맛이 튀던 잔</span></p>${shot('sour', 72, 496, 936, 'opacity:.62;padding:12px 0;background:var(--cream)')}
+    <p class="label" style="left:76px;top:804px">2일차 <span>한 칸 곱게, 단맛이 또렷한 잔</span></p>
+    <div class="shot pick" style="left:72px;top:856px;width:936px;padding-top:12px"><img src="assets/reel-newyear/best.webp" alt=""><img src="assets/reel-newyear/rebrew.webp" alt="" style="margin:6px 0 20px"></div>
+    <p class="small" style="right:72px;top:1262px">실제 앱 화면 · 예시 기록</p>`,
 
+  // 6. the start: one box is already filled
   () => `<div style="inset:0;background:var(--clay)"></div>
-    ${brand(72, 72, 'var(--cream)')}
-    <h1 style="left:68px;top:176px;font-size:136px;color:var(--cream)">새해 복<br>많이 받으세요</h1>
-    <p style="left:74px;top:526px;font-size:46px;line-height:1.42;font-weight:600;color:var(--cream)">올해 첫 커피, 원두는 몇 g이었나요?<br>댓글로 알려 주세요.</p>
-    ${[[70, 770, 190], [300, 742, 216], [560, 764, 200], [812, 740, 210], [170, 896, 226], [438, 912, 236], [716, 894, 232]].map(([x, y, w], i) => sheep(x, y, w, { wool: '#FCFAF6', eye: '#FCFAF6', curl: 'rgba(36,28,21,.28)', flip: i % 3 === 1, sleep: i === 3 })).join('')}
-    <div class="btn" style="left:72px;top:1162px">첫 기록은 로그인 없이 →</div>
-    <p style="left:604px;top:1170px;font-size:34px;line-height:1.4;font-weight:600;color:var(--cream)">무료 · 설치 없이<br>프로필 링크에서</p>`,
+    ${brand(72, 72, 'var(--cream)')}<p style="right:72px;top:74px;font-size:34px;font-weight:650;color:var(--cream)">새해 복 많이 받으세요</p>
+    <h1 style="left:68px;top:190px;font-size:124px;color:var(--cream)">댓글에 ‘1일차’<br>남기고 시작해요</h1>
+    <p style="left:74px;top:516px;font-size:44px;line-height:1.42;font-weight:600;color:var(--cream)">여기까지 읽었으니 첫 칸은 이미 채웠어요.</p>
+    <div class="card">${['다짐', '1일차', '2일차', '3일차'].map((x, i) => `<div class="cell${i ? '' : ' on'}"><i>${sheep(0, 0, 132, i ? { wool: '#E6DDD0', face: '#D8CCBC', curl: 'none' } : {})}</i><b>${x}</b></div>`).join('')}</div>
+    <div class="btn" style="left:72px;top:1142px">첫 기록은 로그인 없이 →</div>
+    <p style="left:604px;top:1150px;font-size:34px;line-height:1.4;font-weight:600;color:var(--cream)">무료 · 설치 없이<br>프로필 링크에서</p>`,
 ];
 window.SLIDE_READY = (async () => {
   document.getElementById('slide').innerHTML = SLIDES[(Number(new URLSearchParams(location.search).get('n')) || 1) - 1]();
