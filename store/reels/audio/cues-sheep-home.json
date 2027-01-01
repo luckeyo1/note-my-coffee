@@ -1,0 +1,115 @@
+{
+ "video": "out/reel-sheep-home-silent.mp4",
+ "out": "out/note-my-coffee-reel-sheep-home.mp4",
+ "duration": 15.6,
+ "master": {
+  "lufs": -15,
+  "tp": -2.0,
+  "aac": "256k"
+ },
+ "note": "16편 양 조절 실패. 소리는 모두 직접 합성(scripts/synth-lullaby.py, synth-sfx.py)",
+ "cues": [
+  {
+   "src": "lullaby",
+   "at": 0,
+   "level": -15,
+   "note": "브람스 자장가 오르골(직접 합성). 마디마다 빨라지다 마지막 음 앞에서 멈춘다"
+  },
+  {
+   "src": "sfx-pomf",
+   "at": 2.767,
+   "level": -15,
+   "note": "양이 이불에 내려앉음"
+  },
+  {
+   "src": "sfx-clink",
+   "at": 2.787,
+   "level": -27,
+   "dur": 0.5,
+   "fadeOut": 0.2,
+   "note": "커피 잔"
+  },
+  {
+   "src": "sfx-pomf",
+   "at": 4.433,
+   "level": -15,
+   "note": "양이 이불에 내려앉음"
+  },
+  {
+   "src": "sfx-clink",
+   "at": 4.453,
+   "level": -27,
+   "dur": 0.5,
+   "fadeOut": 0.2,
+   "note": "커피 잔"
+  },
+  {
+   "src": "sfx-pomf",
+   "at": 5.967,
+   "level": -15,
+   "note": "양이 이불에 내려앉음"
+  },
+  {
+   "src": "sfx-clink",
+   "at": 5.987,
+   "level": -27,
+   "dur": 0.5,
+   "fadeOut": 0.2,
+   "note": "커피 잔"
+  },
+  {
+   "src": "sfx-pomf",
+   "at": 7.333,
+   "level": -15,
+   "note": "양이 이불에 내려앉음"
+  },
+  {
+   "src": "sfx-clink",
+   "at": 7.353,
+   "level": -27,
+   "dur": 0.5,
+   "fadeOut": 0.2,
+   "note": "커피 잔"
+  },
+  {
+   "src": "sfx-pomf",
+   "at": 8.6,
+   "level": -15,
+   "note": "양이 이불에 내려앉음"
+  },
+  {
+   "src": "sfx-clink",
+   "at": 8.62,
+   "level": -27,
+   "dur": 0.5,
+   "fadeOut": 0.2,
+   "note": "커피 잔"
+  },
+  {
+   "src": "sfx-pomf",
+   "at": 9.8,
+   "level": -15,
+   "note": "양이 이불에 내려앉음"
+  },
+  {
+   "src": "sfx-clink",
+   "at": 9.82,
+   "level": -27,
+   "dur": 0.5,
+   "fadeOut": 0.2,
+   "note": "커피 잔"
+  },
+  {
+   "src": "sfx-blinks",
+   "at": 10.95,
+   "level": -22,
+   "note": "정적 속 깜빡, 깜빡"
+  },
+  {
+   "src": "sfx-cricket",
+   "at": 11.7,
+   "level": -30,
+   "note": "할 말 없음: 귀뚜라미"
+  }
+ ]
+}

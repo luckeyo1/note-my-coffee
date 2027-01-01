@@ -49,6 +49,7 @@
   라벨에 적힌 네 가지 맛 중 직접 찾은 하나(로스티드 피칸)를 드럼이 돌아오는 박에 연다. 시티팝. 배경음 없는 판도 함께. 원본에서 나온 것은 커밋하지 않는다. `reel-pov7.html`, `STORYBOARD-pov7.md`
 - **15편 · 탁, 탁, 탁**(22초, 초안): 10편과 같은 원본을 41컷으로 짧게. 컷 하나에 소리 하나, 낱말 하나. 배경음은 정하는 중(지금은 현장음만, 120 BPM 기준). 원본에서 나온 것은 커밋하지 않는다. `reel-pov8.html`, `STORYBOARD-pov8.md`
 - **새해 피드 · 작심삼일이면 충분해요**(6장, 1080×1350): 3일, 3잔으로 내 커피 기준을 만드는 캐러셀. 양띠 해의 양이 날짜를 센다. 사진은 사용자 것이라 커밋하지 않는다. `carousel-newyear.html`, `scripts/newyear-photos.py`, `scripts/newyear-screens.py`, 글은 `POST-newyear.md`
+- **16편 · 양 조절 실패**(바리스타 편 · 홈카페 편, 각 15.6초): 잠이 안 와 양을 세는데 그 양이 오늘 마신 커피의 양. 직접 그린 SVG와 직접 합성한 자장가. `reel-sheep.html`, `scripts/synth-lullaby.py`, `STORYBOARD-sheep.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -81,6 +82,7 @@
 | `reel-pov6.html`, `STORYBOARD-pov6.md`, `audio/cues-pov6.json` | 13편: `pov-cut.py --set=pov6`의 컷 목록(가로 띠 1080×632와 두 띠 높이의 판, HDR 원본의 톤 변환, 칸 번호와 시작 프레임) → `out/pov6/`(커밋하지 않음), 앱 화면은 `capture-pov.js` → `assets/shots-pov6/`(커밋하지 않음), 현장음 큐 시트 |
 | `reel-pov7.html`, `STORYBOARD-pov7.md`, `audio/cues-pov7.json`, `audio/beats-citypop.json` | 14편: `pov-cut.py --set=pov7`의 컷 목록 → `out/pov7/`, 라벨 사진은 `scripts/bean-label.py` → `assets/pov7/`, 앱 화면은 `scripts/capture-bean.js` → `assets/shots-pov7/`(모두 커밋하지 않음), 점점 빨라지는 곡의 잰 박, 현장음 큐 시트 |
 | `reel-pov8.html`, `STORYBOARD-pov8.md`, `audio/cut-pov8.json`, `scripts/cues-pov8.py` | 15편: 컷 목록 · 박 · 낱말 · bpm은 `cut-pov8.json` 한 곳. `pov-cut.py --set=pov8` → `out/pov8/`(커밋하지 않음), `cues-pov8.py` → 큐 시트. 앱 화면은 `assets/reel-pov3/` |
+| `reel-sheep.html`, `STORYBOARD-sheep.md`, `audio/cues-sheep-barista.json`, `audio/cues-sheep-home.json`, `scripts/synth-lullaby.py` | 16편: 한 페이지에 두 편(`ed=barista` · `ed=home`, `cover=1`이면 표지). 자장가의 마디와 양이 뛰는 시각이 같다 |
 | `scripts/fit-bossa.py` | 9편 배경음: 보사노바의 도입부 3–4마디(D–E)를 한 번 더 연주하게 이어 2마디 길게(탬핑 · 추출을 늘린 만큼), 원곡 9마디가 그대로 엔드카드에 → `assets/audio/bgm-bossa-fit.wav`(커밋하지 않음) |
 | `scripts/fit-jinglejoy.py` | 7편 배경음(v3): Pixabay "Jingle Joy"(173 BPM 스윙)를 음높이 유지한 채 160 BPM으로 늘려 한 마디 = 1.5초, 21.0초에 같은 화성의 40마디로 건너뛰어 곡의 끝맺음으로 → `assets/audio/bgm-jinglejoy-fit.wav`(커밋하지 않음) |
 | `scripts/synth-lounge.py`, `audio/cues-trend.json` | 7편 소리: 효과음과 이전 배경음(직접 작곡 · 합성한 120 BPM 홀리데이 라운지, v2까지)의 원두 · 필터 · 물 · 잔 효과음, v2의 폰으로 들어가는 공기음 `sfx-air` · 긴 물줄기 `sfx-pour-long` → `assets/audio/bgm-lounge.wav`, `sfx-*.wav`(커밋하지 않음) |
@@ -179,6 +181,11 @@ python3 scripts/pov-cut.py IMG_2870.mp4 --set=pov8                       # 컷 4
 python3 scripts/cues-pov8.py audio/cues-pov8-nomusic.json
 node scripts/render.js out/reel-pov8-silent.mp4 --page=reel-pov8.html --crf=16
 python3 scripts/mix-audio.py audio/cues-pov8-nomusic.json
+
+# 16편 (store/reels에서, home도 같은 방법)
+python3 scripts/synth-lullaby.py
+node scripts/render.js out/reel-sheep-barista-silent.mp4 --page=reel-sheep.html --query=ed=barista --crf=15
+python3 scripts/mix-audio.py audio/cues-sheep-barista.json
 
 # 새해 피드 (store/reels에서, 마지막 줄만 저장소 루트에서)
 python3 scripts/newyear-photos.py 사진A.jpg 사진B.jpg                     # → assets/newyear/ — 커밋하지 않음 (앱 조각은 newyear-screens.py → assets/reel-newyear/)

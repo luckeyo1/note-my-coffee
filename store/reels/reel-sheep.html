@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 릴스 16 양 조절 실패 (1080×1920)</title>
+<!-- 시간 t로 모든 프레임을 계산한다: scripts/render.js OUT --page=reel-sheep.html --query=ed=barista|home (&cover=1이면 표지).
+     침대 머리판이 울타리. 양 한 마리 = 오늘 마신 커피 한 잔. 시간표 S는 scripts/synth-lullaby.py와 같다(마디 하나에 양 한 마리).
+     그림은 모두 이 페이지의 SVG. 튀어 오름 · 흔들림 · 확대 없이 포물선으로만 움직인다. -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0c1020; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; transform-origin: 0 0; font-family: 'Pretendard Variable', Pretendard, sans-serif; color: #FCFAF6; word-break: keep-all; }
+  #stage > svg { position: absolute; inset: 0; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; letter-spacing: -0.04em; white-space: nowrap; }
+  #count { top: 262px; font-size: 58px; font-weight: 750; color: #F2C14E; }
+  #main { top: 342px; font-size: 104px; font-weight: 850; line-height: 1.16; }
+  #main.big { top: 330px; font-size: 176px; color: #F2C14E; line-height: 1.1; }
+  #send { top: 548px; } #send span { display: inline-block; background: #FCFAF6; color: #241C15; font-size: 42px; font-weight: 800; padding: 15px 30px 17px; border-radius: 16px; letter-spacing: -0.03em; }
+  #brand { top: 1556px; font-size: 38px; font-weight: 700; letter-spacing: -0.025em; }
+  #brand img { width: 50px; height: 50px; border-radius: 12px; vertical-align: -12px; margin-right: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="art" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+  <div class="t" id="count"></div><div class="t" id="main"></div>
+  <div class="t" id="send"><span></span></div><div class="t" id="brand"><img src="../../icon-192.png" alt="">내일은 양부터 적어요 · 프로필 링크</div>
+</div>
+<script>
+const FPS = 30, q = new URLSearchParams(location.search), COVER = q.get('cover') === '1';
+const S = [2.2, 3.9, 5.5, 6.9, 8.2, 9.4], STOP = 10.6, DENY = 11.0, FAIL = 12.9, DUR = 15.6;   // six bars, six sheep; the lullaby stops one note short
+const ED = {
+  barista: {
+    hook: '새해엔 커피 줄이기로 한<br>바리스타의 밤', deny: '마신 거 아니에요,<br>맛본 거예요', send: '같이 못 자는 동료에게 보내기',
+    lines: [['오픈 세팅하느라<br>한 잔', 'demi'], ['한 칸 곱게,<br>또 한 잔', 'shot'], ['비 와서 다시 잡느라<br>한 잔', 'umbrella'], ['잘못 나온 라떼,<br>아까워서 한 잔', 'latte'], ['새 원두 왔대서<br>한 잔', 'bag'], ['마감 전, 진짜 마지막<br>한 잔', 'paper']],
+    blanket: '#3F5384', seam: '#536AA0',
+  },
+  home: {
+    hook: '새해엔 커피 줄이기로 한<br>홈카페 유저의 밤', deny: '이 원두만 다 마시면<br>진짜 줄일게요', send: '같이 못 자는 홈카페 친구에게 보내기',
+    lines: [['아침이니까<br>한 잔', 'mug'], ['첫 샷이 시어서<br>다시 한 잔', 'shot'], ['한 칸 곱게,<br>또 한 잔', 'demi'], ['버리기 아까워서<br>한 잔', 'latte'], ['새 원두 택배 와서<br>한 잔', 'box'], ['밤 10시, 맛만 본다고<br>한 잔', 'night']],
+    blanket: '#4B6A55', seam: '#61836B',
+  },
+}[q.get('ed') || 'barista'];
+const KIND = q.get('ed') || 'barista';
+const NUM = ['한', '두', '세', '네', '다섯', '여섯'];
+
+// what each sheep carries; drawn in the sheep's own units, standing on the wool at (116, 30)
+const steam = (x, y) => `<path d="M${x} ${y}q-7-9 0-17t0-17" fill="none" stroke="#FCFAF6" stroke-width="4" stroke-linecap="round" opacity=".7"/>`;
+const cup = (c) => `<path d="M90 -12h52c0 26-9 44-26 44S90 14 90 -12z" fill="${c}"/><path d="M141 -5c17-3 18 21-5 20" fill="none" stroke="${c}" stroke-width="7"/><ellipse cx="116" cy="-12" rx="26" ry="7" fill="#6B3A1E"/>`;
+const PROPS = {
+  demi: cup('#C3D3EF') + steam(108, -24) + steam(124, -24),
+  mug: `<rect x="88" y="-26" width="54" height="58" rx="9" fill="#F2C14E"/><path d="M141 -14c20-3 20 30 0 28" fill="none" stroke="#F2C14E" stroke-width="8"/><ellipse cx="115" cy="-26" rx="27" ry="7" fill="#6B3A1E"/>` + steam(106, -38) + steam(124, -38),
+  shot: `<path d="M94 -28h44l-5 60h-34z" fill="#DCE6F2" opacity=".55"/><path d="M96 -6h40l-3 36h-34z" fill="#6B3A1E"/><path d="M95.5 -13h41l-.7 10h-39.6z" fill="#E0A04A"/><path d="M94 -28h44l-5 60h-34z" fill="none" stroke="#EEF3FA" stroke-width="4"/>`,
+  umbrella: `<path d="M116 -66V34" stroke="#FCFAF6" stroke-width="6" stroke-linecap="round"/><path d="M44 -34c4-64 140-64 144 0q-18-16-36 0-18-16-36 0-18-16-36 0-18-16-36 0z" fill="#F2C14E"/><g stroke="#9DB6E0" stroke-width="5" stroke-linecap="round"><path d="M36 -84l-6 16M80 -112l-6 16M140 -114l-6 16M190 -86l-6 16"/></g>`,
+  latte: `<path d="M78 -16h76c0 30-14 48-38 48S78 14 78 -16z" fill="#FCFAF6"/><path d="M153 -8c20-3 20 24-7 22" fill="none" stroke="#FCFAF6" stroke-width="8"/><ellipse cx="116" cy="-16" rx="38" ry="11" fill="#A9693A"/><path d="M116 -9c-16-6-15-14-8-14 4 0 8 3 8 5 0-2 4-5 8-5 7 0 8 8-8 14z" fill="#FFF3E0"/>`,
+  bag: `<path d="M88 -44h56l5 76H83z" fill="#E9D9BE"/><path d="M88 -44h56v13H88z" fill="#CDB68F"/><rect x="99" y="-18" width="34" height="32" rx="4" fill="#B4532A"/><path d="M116 -12c8 3 8 17 0 20-8-3-8-17 0-20z" fill="#FCFAF6"/>`,
+  paper: `<path d="M92 -40h48l-7 72h-34z" fill="#FCFAF6"/><path d="M94.5 -18h43l-3 28h-37z" fill="#C79A6B"/><rect x="88" y="-49" width="56" height="12" rx="5" fill="#F2C14E"/>`,
+  box: `<rect x="78" y="-32" width="76" height="64" rx="5" fill="#C79A6B"/><path d="M78 -12h76" stroke="#AE8253" stroke-width="4"/><rect x="107" y="-32" width="18" height="64" fill="#EBD9B8"/>`,
+  night: cup('#C3D3EF') + `<path d="M131 -62a22 22 0 1 0 12 32 18 18 0 0 1-12-32z" fill="#F2C14E"/>`,
+};
+function sheepParts(prop) {
+  const puff = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * Math.PI * 2; return `<circle cx="${112 + Math.cos(a) * 53}" cy="${78 + Math.sin(a) * 33}" r="${i % 2 ? 23 : 26}"/>`; }).join('');
+  return `${PROPS[prop]}<g class="legs" fill="#FCFAF6">${[70, 90, 124, 144].map(x => `<rect x="${x}" y="112" width="12" height="44" rx="6"/>`).join('')}</g>
+    <g fill="#B4532A"><circle cx="182" cy="70" r="13"/>${puff}<ellipse cx="112" cy="78" rx="56" ry="38"/></g>
+    <path d="M132 92c-20 9-38-4-32-20 5-13 25-13 28 0 2 9-9 14-15 8" fill="none" stroke="#FCFAF6" opacity=".55" stroke-width="6" stroke-linecap="round"/>
+    <g fill="#FCFAF6"><ellipse cx="17" cy="62" rx="14" ry="7" transform="rotate(-24 17 62)"/><ellipse cx="73" cy="62" rx="14" ry="7" transform="rotate(24 73 62)"/><path d="M45 44c19 0 26 13 25 30-1 19-12 32-25 32S21 93 20 74c-1-17 6-30 25-30z"/></g>
+    <g fill="#B4532A"><circle cx="33" cy="45" r="12"/><circle cx="46" cy="39" r="14"/><circle cx="59" cy="45" r="12"/></g>
+    <g class="eyes" fill="#241C15"><ellipse cx="37" cy="76" rx="5" ry="5"/><ellipse cx="54" cy="76" rx="5" ry="5"/></g>`;
+}
+const picket = (x) => `<path d="M${x} 1170V838q0-10 6-16l25-25 25 25q6 6 6 16v332z"/>`;
+const BEANIE = `<path d="M402 1000c-4-92 54-146 138-146s142 54 138 146z" fill="#E2A93B"/><path d="M470 872c-16 26-22 62-22 96M540 856v112M610 872c16 26 22 62 22 96" stroke="#C98F25" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="392" y="958" width="296" height="58" rx="26" fill="#F2C14E"/>`;
+const HAIR = `<path d="M398 1040c-24-96 20-182 92-190-6-14-2-26 10-34 4 16 18 24 40 26 10-16 26-24 46-22-10 10-12 20-8 30 78 14 124 92 104 190-10-34-22-54-40-68-60 22-150 22-206 0-18 14-30 34-38 68z" fill="#3A2519"/>
+  <path d="M396 972q144 30 288 0" stroke="#241C15" stroke-width="12" fill="none"/><path d="M424 938q116-16 232 0c20 4 24 74-12 80-40 6-74 2-88-18-6-8-26-8-32 0-14 20-48 24-88 18-36-6-32-76-12-80z" fill="#B4532A"/>
+  <path d="M452 974q28 22 56 0M572 974q28 22 56 0" stroke="#FCFAF6" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+const SKIN = '#F2C7A0', star = [[120, 420], [70, 700], [980, 640], [1010, 430], [210, 200], [860, 190], [560, 150], [960, 860], [60, 960]];
+document.getElementById('art').innerHTML = `
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141A33"/><stop offset=".62" stop-color="#232D52"/></linearGradient>
+    <clipPath id="eL"><ellipse id="eLc" cx="488" cy="1058" rx="36" ry="36"/></clipPath><clipPath id="eR"><ellipse id="eRc" cx="592" cy="1058" rx="36" ry="36"/></clipPath></defs>
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+  <g fill="#FCFAF6" opacity=".55">${star.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 4 : 6}"/>`).join('')}</g>
+  <path d="M170 92a78 78 0 1 0 74 112 66 66 0 0 1-74-112z" fill="#F2C14E"/>
+  <g id="behind"></g>
+  <g fill="#DCCDB4">${[72, 184, 296, 408, 520, 632, 744, 856, 968].map(x => picket(x - 20)).join('')}</g>
+  <g fill="#C4B293"><rect x="30" y="880" width="1020" height="30" rx="10"/><rect x="30" y="1040" width="1020" height="30" rx="10"/></g>
+  <path d="M236 1010c0-44 30-66 78-62 150-14 302-14 452 0 48-4 78 18 78 62v170H236z" fill="#FBF7EF"/><path d="M268 1016c0-26 18-38 46-36" stroke="#E3DBCB" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse cx="404" cy="1070" rx="24" ry="32" fill="${SKIN}"/><ellipse cx="676" cy="1070" rx="24" ry="32" fill="${SKIN}"/>
+  <path d="M540 890c92 0 136 62 136 150 0 96-50 176-136 176s-136-80-136-176c0-88 44-150 136-150z" fill="${SKIN}"/>
+  ${KIND === 'home' ? HAIR : BEANIE}
+  <g id="bags" fill="none" stroke="#B98A68" stroke-width="7" stroke-linecap="round"><path d="M456 1106q32 22 64 0"/><path d="M560 1106q32 22 64 0"/></g>
+  <ellipse id="wL" cx="488" cy="1058" rx="36" ry="36" fill="#fff"/><ellipse id="wR" cx="592" cy="1058" rx="36" ry="36" fill="#fff"/>
+  <g clip-path="url(#eL)"><circle id="pL" cx="488" cy="1058" r="17" fill="#241C15"/></g><g clip-path="url(#eR)"><circle id="pR" cx="592" cy="1058" r="17" fill="#241C15"/></g>
+  <path id="lid" fill="none" stroke="#3A2519" stroke-width="8" stroke-linecap="round"/>
+  <path id="brow" fill="none" stroke="#3A2519" stroke-width="11" stroke-linecap="round"/>
+  <path d="M528 1118q12 12 24 0" stroke="#D39B72" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M-10 1216q550-70 1100 0V1930H-10z" fill="${ED.blanket}"/>
+  <g stroke="${ED.seam}" stroke-width="7" fill="none"><path d="M-10 1420q550-60 1100 0M-10 1640q550-50 1100 0M-10 1850q550-40 1100 0M180 1210q-50 360-60 720M420 1196q-20 360-24 740M660 1196q20 360 24 740M900 1210q50 360 60 720"/></g>
+  <path d="M-10 1206q550-72 1100 0v64q-550-72-1100 0z" fill="#F6EFE2"/>
+  <g fill="${SKIN}" stroke="#D39B72" stroke-width="4">${[372, 398, 424, 450].map((x, i) => `<rect x="${x}" y="${1166 - i * 2}" width="27" height="58" rx="13.5"/>`).join('')}${[603, 629, 655, 681].map((x, i) => `<rect x="${x}" y="${1160 + i * 2}" width="27" height="58" rx="13.5"/>`).join('')}</g>
+  <g id="front"></g>`;
+
+const $ = (s) => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u, ease = (u) => u * u * (3 - 2 * u);
+// six sheep: where they wait behind the fence (feet) and where they land (feet); the last one lands on the head
+const W = 1.36, TO = [[272, 1398], [808, 1398], [540, 1536], [908, 1536], [172, 1536], [540, KIND === 'home' ? 866 : 872]], BARS = S.map((s, i) => (S[i + 1] || STOP) - s);
+const Z = [2, 3, 4, 5, 6, 1];
+const sheep = ED.lines.map(([, prop], i) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = sheepParts(prop); g.left = i % 2 === 0; return g; });
+const BLINK = [0.9, 10.95, 11.3, 14.35];
+const shut = (t) => BLINK.reduce((m, b) => Math.max(m, 1 - Math.abs(t - b) / 0.1), 0);
+// caught: the eyes slide away from the viewer, and back
+const GLANCE = [[0, 0], [12.0, 0], [12.16, -1], [12.75, -1], [12.9, 0], [13.6, 0], [13.76, -1], [14.25, -1], [14.45, 1], [14.95, 1], [15.1, 0], [99, 0]];
+const glance = (t) => { const i = GLANCE.findIndex(([a]) => a > t); return lerp(GLANCE[i - 1][1], GLANCE[i][1], ease((t - GLANCE[i - 1][0]) / (GLANCE[i][0] - GLANCE[i - 1][0]))); };
+const set = (el, html) => { if (el.h !== html) { el.h = html; el.innerHTML = html; } };
+
+function seek(t) {
+  if (COVER) t = FAIL - 0.5;
+  // sheep
+  let look = null;
+  sheep.forEach((g, i) => {
+    const D = BARS[i] / 3, s = S[i], x0 = g.left ? 150 : 930, y0 = 1040, [x1, y1] = TO[i], wait = i ? S[i - 1] + BARS[i - 1] / 3 : -9;
+    const u = (t - s) / D; let x, y, rot = 0, run = 0, front = false, on = true;
+    if (u < 0) { const k = i ? clamp((t - wait) / (s - wait - 0.12)) : 1; x = lerp(g.left ? -190 : 1270, x0, ease(k)); y = y0; run = k < 1 && k > 0 ? Math.sin(t * 22) * 16 : 0; on = t >= wait; }
+    else if (u < 1) { const c = i === 5 ? 560 : 385; x = lerp(x0, x1, u); y = (1 - u) ** 2 * y0 + 2 * u * (1 - u) * c + u * u * y1; rot = lerp(-10, 8, u) * (g.left ? 1 : -1); run = 30 * Math.sin(Math.PI * clamp(u * 1.1)); front = u > 0.36; look = [x, y - 90]; }
+    else { x = x1; y = y1; front = true; }
+    g.style.display = on ? '' : 'none';
+    const host = front ? $('#front') : $('#behind'); if (g.parentNode !== host) host.appendChild(g);
+    g.z = u >= 1 ? Z[i] : 20;
+    g.setAttribute('transform', `translate(${x} ${y}) rotate(${rot}) scale(${g.left ? -W : W} ${W}) translate(-110 -156)`);
+    g.querySelectorAll('.legs rect').forEach((r, k) => { const a = run * (k < 2 ? 1 : -1) * (u >= 0 || k % 2 ? 1 : -1); r.setAttribute('transform', `rotate(${a} ${[70, 90, 124, 144][k] + 6} 116)`); });
+    const e = 1 - shut(t) * 0.9; g.querySelectorAll('.eyes ellipse').forEach(el => el.setAttribute('ry', 5 * e));
+  });
+  const f = $('#front'), order = [...f.children].sort((a, b) => a.z - b.z); if (order.some((g, i) => f.children[i] !== g)) order.forEach(g => f.appendChild(g));
+  // eyes: a little wider with every cup
+  const n = S.reduce((m, s, i) => m + clamp((t - s - BARS[i] / 3) / 0.12), 0), k = n / 6;
+  const open = lerp(0.36, 1.18, Math.pow(k, 0.8)), ry = Math.max(1.5, 36 * open * (1 - shut(t))), cy = 1058;
+  ['L', 'R'].forEach((c, j) => {
+    const cx = j ? 592 : 488; $('#w' + c).setAttribute('ry', ry); $('#e' + c + 'c').setAttribute('ry', ry);
+    const a = look ? Math.atan2(look[1] - cy, look[0] - cx) : Math.PI / 2, d = look ? 15 : 0, prev = $('#p' + c);
+    prev.setAttribute('cx', cx + Math.cos(a) * d + (COVER ? 0 : glance(t) * 17)); prev.setAttribute('cy', cy + Math.sin(a) * d * Math.min(1, open)); prev.setAttribute('r', lerp(19, 10, k));
+  });
+  $('#lid').setAttribute('d', [488, 592].map(cx => `M${cx - 36} ${cy - ry * 0.12}Q${cx} ${cy - ry * 1.95} ${cx + 36} ${cy - ry * 0.12}`).join(''));
+  const by = lerp(1024, 1006, k), tilt = lerp(-3, 10, k);
+  $('#brow').setAttribute('d', KIND === 'home' && k > 0.99 ? '' : `M458 ${by + tilt}L512 ${by - tilt * 0.4}M568 ${by - tilt * 0.4}L622 ${by + tilt}`);
+  $('#bags').style.opacity = k;
+  // words
+  let i = -1; S.forEach((s, j) => { if (t >= s) i = j; });
+  const fail = !COVER && t >= FAIL, deny = !COVER && t >= STOP && !fail;
+  set($('#count'), COVER || i < 0 ? '' : fail ? '새해 다짐 결과' : deny ? '' : `양 ${NUM[i]} 마리`);
+  set($('#main'), COVER || i < 0 ? ED.hook : fail ? '양 조절 실패' : deny ? (t >= DENY ? ED.deny : '') : ED.lines[i][0]);
+  $('#main').className = 't' + (fail ? ' big' : ''); $('#main').style.top = (COVER || i < 0 || deny) ? '300px' : '';
+  $('#main').style.fontSize = (COVER || i < 0) ? '98px' : '';
+  $('#send').style.display = $('#brand').style.display = fail ? '' : 'none'; set($('#send span'), ED.send);
+}
+window.REEL = { duration: DUR, fps: FPS, seek, ready: (async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode())); seek(0); await document.fonts.ready; })() };
+if (q.get('render') !== '1') { const s = Math.min(innerWidth / 1080, innerHeight / 1920); $('#stage').style.transform = `scale(${s})`; const t0 = performance.now(); const loop = (n) => { seek(((n - t0) / 1000) % DUR); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script>
+</body>
+</html>
