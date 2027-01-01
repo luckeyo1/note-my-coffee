@@ -36,3 +36,6 @@ out/ps2/*
 !out/ps2/slide-*.jpg
 # Python bytecode (scripts/mix-audio.py is imported for checks)
 __pycache__/
+# New Year feed post: crops of the user's own photos — regenerate with scripts/newyear-photos.py
+assets/newyear/
+out/newyear/

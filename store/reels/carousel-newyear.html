@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Note My Coffee — 새해 피드: 양의 해니까, 양부터</title>
+<!-- 인스타그램 캐러셀(1080×1350) · ?n=1..6. 사진은 사용자가 찍은 것(assets/newyear/, 커밋하지 않음, scripts/newyear-photos.py),
+     앱 화면은 실제 게스트 모드 캡처(assets/reel-pov3/console.webp), 양은 이 페이지의 SVG. 문구와 근거: POST-newyear.md -->
+<link rel="stylesheet" href="../../font/pretendard/pretendard.css">
+<style>
+  :root { --ink: #241C15; --cream: #FCFAF6; --clay: #B4532A; --clay-text: #9E421D; --ghost: #5A4F44; --mustard: #F2C14E; --line: rgba(36, 28, 21, .16); }
+  html, body { margin: 0; background: #000; }
+  * { box-sizing: border-box; }
+  #slide { position: relative; overflow: hidden; width: 1080px; height: 1350px; font-family: 'Pretendard Variable', Pretendard, sans-serif; color: var(--ink); background: var(--cream); word-break: keep-all; letter-spacing: -0.025em; }
+  #slide > * { position: absolute; margin: 0; }
+  h1 { font-weight: 850; line-height: 1.14; letter-spacing: -0.045em; }
+  em { font-style: normal; color: var(--clay-text); }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 750; }
+  .sheep { overflow: visible; }
+
+  .cover img { position: absolute; width: 1080px; left: 0; top: -66px; }
+  .cover { inset: 0; }
+  .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 15, 11, .78) 0, rgba(20, 15, 11, .6) 34%, rgba(20, 15, 11, 0) 52%); }
+
+  .photo { overflow: hidden; }
+  .photo img { position: absolute; }
+  .text { left: 72px; right: 72px; }
+  .text h1 { margin: 0; font-size: 96px; }
+  .text p { margin: 26px 0 0; font-size: 42px; line-height: 1.42; font-weight: 500; color: var(--ghost); }
+  .text p b { color: var(--ink); font-weight: 750; }
+  .amount { font-weight: 850; letter-spacing: -0.05em; color: var(--clay-text); line-height: 1; text-align: right; }
+
+  .rows { left: 72px; right: 72px; }
+  .row { display: flex; align-items: center; justify-content: space-between; height: 138px; border-top: 2px solid rgba(252, 250, 246, .2); font-size: 46px; }
+  .row:last-child { border-bottom: 2px solid rgba(252, 250, 246, .2); }
+  .row span { font-weight: 550; color: rgba(252, 250, 246, .82); }
+  .row b { font-weight: 800; color: var(--mustard); }
+
+  .label { font-size: 36px; font-weight: 700; color: var(--ink); }
+  .label span { margin-left: 8px; font-weight: 500; color: var(--ghost); }
+  .shot { overflow: hidden; background: #fff; border: 2px solid var(--line); border-radius: 18px; }
+  .shot img { position: absolute; }
+  .ring { position: absolute; border: 5px solid var(--clay); border-radius: 18px; }
+  .btn { background: var(--cream); color: var(--ink); font-size: 42px; font-weight: 800; padding: 28px 40px; border-radius: 16px; }
+</style>
+</head>
+<body>
+<div id="slide"></div>
+<script>
+// A sheep: wool, face and legs in flat colour, one curl like a swirl of crema. Faces left; flip turns it.
+function sheep(x, y, w, { wool = '#B4532A', face = '#241C15', eye = '#FCFAF6', curl = 'rgba(252,250,246,.55)', flip = false, rot = 0, run = false, sleep = false } = {}) {
+  const puff = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * Math.PI * 2; return `<circle cx="${112 + Math.cos(a) * 53}" cy="${78 + Math.sin(a) * 33}" r="${i % 2 ? 23 : 26}"/>`; }).join('');
+  const leg = (lx, r) => `<rect x="${lx}" y="112" width="12" height="44" rx="6" transform="rotate(${r} ${lx + 6} 114)"/>`;
+  const legs = run ? leg(68, 42) + leg(86, 30) + leg(128, -32) + leg(146, -44) : leg(70, 0) + leg(90, 0) + leg(124, 0) + leg(144, 0);
+  const eyes = sleep ? `<path d="M31 77q6 6 12 0M49 77q6 6 12 0" fill="none" stroke="${eye}" stroke-width="3.6" stroke-linecap="round"/>` : `<circle cx="37" cy="76" r="4.6" fill="${eye}"/><circle cx="54" cy="76" r="4.6" fill="${eye}"/>`;
+  return `<svg class="sheep" aria-hidden="true" viewBox="0 0 200 160" width="${w}" height="${w * .8}" style="left:${x}px;top:${y}px;transform:${flip ? 'scaleX(-1) ' : ''}rotate(${rot}deg)">
+    <g fill="${face}">${legs}</g>
+    <g fill="${wool}"><circle cx="182" cy="70" r="13"/>${puff}<ellipse cx="112" cy="78" rx="56" ry="38"/></g>
+    <path d="M132 92c-20 9-38-4-32-20 5-13 25-13 28 0 2 9-9 14-15 8" fill="none" stroke="${curl}" stroke-width="6" stroke-linecap="round"/>
+    <g fill="${face}"><ellipse cx="17" cy="62" rx="14" ry="7" transform="rotate(-24 17 62)"/><ellipse cx="73" cy="62" rx="14" ry="7" transform="rotate(24 73 62)"/><path d="M45 44c19 0 26 13 25 30-1 19-12 32-25 32S21 93 20 74c-1-17 6-30 25-30z"/></g>
+    <g fill="${wool}"><circle cx="33" cy="45" r="12"/><circle cx="46" cy="39" r="14"/><circle cx="59" cy="45" r="12"/></g>${eyes}</svg>`;
+}
+const brand = (x, y, color = 'var(--ink)') => `<div class="brand" style="left:${x}px;top:${y}px;color:${color}"><img src="../../icon-192.png" width="46" height="46" style="border-radius:11px" alt="">Note My Coffee</div>`;
+// a piece of the app capture (1170 px wide): x, y, w, h in capture pixels, shown at the given place and width; rings in capture pixels too
+const shot = (left, top, width, [x, y, w, h], ring) => { const k = width / w; return `<div class="shot" style="left:${left}px;top:${top}px;width:${width}px;height:${h * k}px"><img src="assets/reel-pov3/console.webp" alt="" style="width:${1170 * k}px;left:${-x * k}px;top:${-y * k}px">${ring ? `<div class="ring" style="left:${(ring[0] - x) * k - 16}px;top:${(ring[1] - y) * k - 14}px;width:${ring[2] * k + 32}px;height:${ring[3] * k + 28}px"></div>` : ''}</div>`; };
+
+const SLIDES = [
+  () => `<div class="cover"><img src="assets/newyear/pour-a.jpg" alt=""></div>
+    ${brand(72, 72, 'var(--cream)')}
+    <h1 style="left:68px;top:168px;font-size:148px;color:var(--cream)">양의 해니까<br><em style="color:var(--mustard)">양</em>부터 적어요</h1>
+    <p style="left:74px;top:536px;font-size:44px;font-weight:650;color:var(--cream)">2027 새해 커피 다짐</p>
+    <svg style="left:0;top:0" width="1080" height="1350" fill="none" stroke="#F2C14E" stroke-width="8" stroke-linecap="round"><ellipse cx="833" cy="1036" rx="92" ry="58" transform="rotate(-8 833 1036)"/></svg>
+    ${sheep(64, 1096, 250, { flip: true, face: '#FCFAF6', eye: '#241C15' })}`,
+
+  () => `<div class="photo" style="left:288px;top:0;width:792px;height:808px"><img src="assets/newyear/dose.jpg" alt="" style="width:862px;left:-34px;top:0"></div>
+    ${sheep(36, 624, 300, { flip: true })}
+    <div class="text" style="top:884px"><h1>양 한 마리,<br><em>원두의 양</em></h1><p>바스켓에 담는 원두의 무게예요.<br><b>마실 때마다 맛이 다르다면</b> 여기부터 저울로.</p></div>
+    <div class="amount" style="right:72px;top:930px;font-size:168px">18g</div>`,
+
+  () => `<div class="photo" style="left:288px;top:0;width:792px;height:808px"><img src="assets/newyear/pour-b.jpg" alt="" style="width:980px;left:-188px;top:-318px"></div>
+    ${sheep(36, 624, 300, { flip: true })}${sheep(66, 495, 196, { flip: true })}
+    <div class="text" style="top:884px"><h1>양 두 마리,<br><em>커피의 양</em></h1><p>잔에 내려온 커피의 무게예요.<br><b>눈대중은 크레마에 속아요.</b> 저울은 안 속고요.</p></div>
+    <div class="amount" style="right:72px;top:930px;font-size:168px">7.5g</div><p class="label" style="right:72px;top:888px;font-size:32px">아직 내려오는 중</p>`,
+
+  () => `<div style="inset:0;background:var(--ink)"></div>
+    <div class="text" style="top:96px"><h1 style="color:var(--cream)">두 마리는 그대로,<br><em style="color:var(--mustard)">분쇄도만 한 칸</em></h1></div>
+    <div class="rows" style="top:384px"><div class="row"><span>시고 날카롭다</span><b>한 칸 곱게</b></div><div class="row"><span>쓰고 텁텁하다</span><b>한 칸 굵게</b></div><div class="row"><span>마실 때마다 다르다</span><b>원두의 양부터 저울로</b></div></div>
+    <svg style="left:0;top:0" width="1080" height="1350" stroke="#FCFAF6" stroke-width="12" stroke-linecap="round" fill="none"><path d="M0 1180H1080" stroke-width="4" opacity=".35"/><path d="M500 1068V1180M580 1068V1180M476 1096H604M476 1138H604"/></svg>
+    ${sheep(108, 1034, 184, { flip: true, face: '#FCFAF6', eye: '#241C15' })}${sheep(440, 896, 200, { flip: true, rot: -8, run: true, face: '#FCFAF6', eye: '#241C15' })}${sheep(800, 1034, 184, { flip: true, sleep: true, face: '#FCFAF6', eye: '#241C15' })}
+    <p style="left:72px;right:72px;top:1222px;text-align:center;font-size:40px;font-weight:650;color:var(--cream)">양 세다 잠들기 전에, 저장부터</p>`,
+
+  () => `<div class="text" style="top:96px"><h1>양치기는<br><em>앱이 할게요</em></h1><p>두 숫자만 넣으면 비율은 바로 나와요.</p></div>
+    ${shot(72, 640, 456, [618, 392, 478, 184])}${shot(552, 640, 456, [618, 2591, 478, 184])}
+    ${sheep(150, 462, 224, { flip: true })}${sheep(700, 462, 224)}
+    <p class="label" style="left:76px;top:836px">원두의 양 <span>도징량</span></p><p class="label" style="left:556px;top:836px">커피의 양 <span>추출량</span></p>
+    ${shot(72, 940, 936, [106, 2823, 958, 288], [158, 3021, 172, 30])}
+    <p style="left:72px;right:72px;top:1262px;text-align:right;font-size:28px;font-weight:550;color:var(--ghost)">Note My Coffee 실제 앱 화면</p>`,
+
+  () => `<div style="inset:0;background:var(--clay)"></div>
+    ${brand(72, 72, 'var(--cream)')}
+    <h1 style="left:68px;top:176px;font-size:136px;color:var(--cream)">새해 복<br>많이 받으세요</h1>
+    <p style="left:74px;top:526px;font-size:46px;line-height:1.42;font-weight:600;color:var(--cream)">올해 첫 커피, 원두는 몇 g이었나요?<br>댓글로 알려 주세요.</p>
+    ${[[70, 770, 190], [300, 742, 216], [560, 764, 200], [812, 740, 210], [170, 896, 226], [438, 912, 236], [716, 894, 232]].map(([x, y, w], i) => sheep(x, y, w, { wool: '#FCFAF6', eye: '#FCFAF6', curl: 'rgba(36,28,21,.28)', flip: i % 3 === 1, sleep: i === 3 })).join('')}
+    <div class="btn" style="left:72px;top:1162px">첫 기록은 로그인 없이 →</div>
+    <p style="left:604px;top:1170px;font-size:34px;line-height:1.4;font-weight:600;color:var(--cream)">무료 · 설치 없이<br>프로필 링크에서</p>`,
+];
+window.SLIDE_READY = (async () => {
+  document.getElementById('slide').innerHTML = SLIDES[(Number(new URLSearchParams(location.search).get('n')) || 1) - 1]();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode()));
+})();
+</script>
+</body>
+</html>

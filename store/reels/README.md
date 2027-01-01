@@ -48,6 +48,7 @@
 - **14편 · 봉투에 적힌 맛 4가지, 진짜 날까?**(44초): 13편과 같은 원본으로 원두 하나(키헤이의 하날레이 문 블렌드)를 소개. 위에는 원두 이야기, 가운데는 내리는 과정, 아래는 진짜 라벨. 달이 블렌드 비율(브라질 40 · 과테말라 30 · 콜롬비아 15 · 에티오피아 15%)대로 차고,
   라벨에 적힌 네 가지 맛 중 직접 찾은 하나(로스티드 피칸)를 드럼이 돌아오는 박에 연다. 시티팝. 배경음 없는 판도 함께. 원본에서 나온 것은 커밋하지 않는다. `reel-pov7.html`, `STORYBOARD-pov7.md`
 - **15편 · 탁, 탁, 탁**(22초, 초안): 10편과 같은 원본을 41컷으로 짧게. 컷 하나에 소리 하나, 낱말 하나. 배경음은 정하는 중(지금은 현장음만, 120 BPM 기준). 원본에서 나온 것은 커밋하지 않는다. `reel-pov8.html`, `STORYBOARD-pov8.md`
+- **새해 피드 · 양의 해니까, 양부터 적어요**(6장, 1080×1350): 양띠 해와 커피의 양(도징량 · 추출량)을 겹친 캐러셀. 사진은 사용자 것이라 커밋하지 않는다. `carousel-newyear.html`, `scripts/newyear-photos.py`, 글은 `POST-newyear.md`
 
 | 파일 | 내용 |
 |---|---|
@@ -178,6 +179,10 @@ python3 scripts/pov-cut.py IMG_2870.mp4 --set=pov8                       # 컷 4
 python3 scripts/cues-pov8.py audio/cues-pov8-nomusic.json
 node scripts/render.js out/reel-pov8-silent.mp4 --page=reel-pov8.html --crf=16
 python3 scripts/mix-audio.py audio/cues-pov8-nomusic.json
+
+# 새해 피드 (store/reels에서, 마지막 줄만 저장소 루트에서)
+python3 scripts/newyear-photos.py 사진A.jpg 사진B.jpg IMG_2870.mp4        # → assets/newyear/ — 커밋하지 않음
+node store/reels/scripts/render-slides.js --page=carousel-newyear.html --count=6 --out=store/reels/out/newyear/slide
 
 # 사운드 (음원을 assets/audio/에 둔 뒤) — 렌더한 영상에 배경음 · 효과음을 얹어 같은 파일로 씀
 python3 store/reels/scripts/audio-info.py                                   # 길이 · 음량 흐름 · 템포와 비트
